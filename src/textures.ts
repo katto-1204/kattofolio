@@ -1966,11 +1966,12 @@ export const LAPTOP_PROJECT_REGIONS: ClickableRegion[] = [
 ];
 
 export const PHONE_NOTIF_REGIONS: ClickableRegion[] = [
-  { uMin: 0.03, uMax: 0.97, vMin: 0.317, vMax: 0.376, label: 'GitHub', href: 'https://github.com/katto-1204' },
-  { uMin: 0.03, uMax: 0.97, vMin: 0.260, vMax: 0.317, label: 'Mail', href: 'mailto:g11arnadoc@gmail.com' },
-  { uMin: 0.03, uMax: 0.97, vMin: 0.203, vMax: 0.260, label: 'Calendar', href: 'https://cal.com/catherine-arnado-qjp0c2' },
-  { uMin: 0.03, uMax: 0.97, vMin: 0.146, vMax: 0.203, label: 'Instagram', href: 'https://instagram.com/katto.jsx' },
-  { uMin: 0.03, uMax: 0.97, vMin: 0.088, vMax: 0.146, label: 'FGWB PH', href: 'https://forgirlswhobuild.com/card/FGWB-34799' },
+  { uMin: 0.03, uMax: 0.97, vMin: 0.317, vMax: 0.376, label: 'Katto.jsx Portfolio', href: 'https://kattojsx.vercel.app' },
+  { uMin: 0.03, uMax: 0.97, vMin: 0.260, vMax: 0.317, label: 'GitHub', href: 'https://github.com/katto-1204' },
+  { uMin: 0.03, uMax: 0.97, vMin: 0.203, vMax: 0.260, label: 'LinkedIn', href: 'https://www.linkedin.com/in/catherinearnado/' },
+  { uMin: 0.03, uMax: 0.50, vMin: 0.146, vMax: 0.203, label: 'Instagram (@kattonova.xii)', href: 'https://www.instagram.com/kattonova.xii/' },
+  { uMin: 0.50, uMax: 0.97, vMin: 0.146, vMax: 0.203, label: 'Instagram (@twelve.the_casanova)', href: 'https://www.instagram.com/twelve.the_casanova/' },
+  { uMin: 0.03, uMax: 0.97, vMin: 0.088, vMax: 0.146, label: 'Facebook', href: 'https://www.facebook.com/katto.jsx/' },
   { uMin: 0.72, uMax: 0.96, vMin: 0.015, vMax: 0.095, label: 'Camera', action: 'camera' },
 ];
 
@@ -2202,14 +2203,14 @@ export function createPhoneScreenTexture(): THREE.CanvasTexture {
     ctx.fillStyle = botScrim;
     ctx.fillRect(0, 740, W, H - 740);
 
-    // 4. 5 Sleek Bottom-Stacked iOS 18 Frosted-Glass Notifications (keeps her entire face 100% uncovered!)
-    type IconKind = 'github' | 'mail' | 'cal' | 'ig' | 'fgwb';
+    // 4. 5 Sleek Bottom-Stacked iOS 18 Frosted-Glass Notifications (Full Portfolio, GitHub, LinkedIn, Instagram x2, Facebook!)
+    type IconKind = 'portfolio' | 'github' | 'linkedin' | 'ig' | 'facebook';
     const notifs: { kind: IconKind; app: string; sub: string; time: string }[] = [
-      { kind: 'github', app: 'GitHub', sub: '@katto-1204 — See my repositories', time: 'now' },
-      { kind: 'mail', app: 'Mail', sub: 'g11arnadoc@gmail.com — Open for collabs', time: '4m ago' },
-      { kind: 'cal', app: 'Calendar', sub: 'Book a quick call · cal.com/catherine-arnado', time: '12m ago' },
-      { kind: 'ig', app: 'Instagram', sub: '@katto.jsx — Visual design & 3D builds', time: '28m ago' },
-      { kind: 'fgwb', app: 'FGWB PH', sub: 'Verified Builder Card #FGWB-34799', time: '1h ago' },
+      { kind: 'portfolio', app: 'Full Portfolio', sub: 'kattojsx.vercel.app — Visit full site', time: 'now' },
+      { kind: 'github', app: 'GitHub', sub: '@katto-1204 — See my repositories', time: '4m ago' },
+      { kind: 'linkedin', app: 'LinkedIn', sub: 'in/catherinearnado — Connect with me', time: '12m ago' },
+      { kind: 'ig', app: 'Instagram', sub: '@kattonova.xii · @twelve.the_casanova', time: '28m ago' },
+      { kind: 'facebook', app: 'Facebook', sub: 'fb.com/katto.jsx — Message & updates', time: '1h ago' },
     ];
 
     const drawAppIcon = (kind: IconKind, x: number, y: number, s: number) => {
@@ -2218,7 +2219,18 @@ export function createPhoneScreenTexture(): THREE.CanvasTexture {
       ctx.roundRect(x, y, s, s, 10);
       ctx.clip();
 
-      if (kind === 'github') {
+      if (kind === 'portfolio') {
+        const pg = ctx.createLinearGradient(x, y, x + s, y + s);
+        pg.addColorStop(0, '#dc2626');
+        pg.addColorStop(1, '#111114');
+        ctx.fillStyle = pg;
+        ctx.fillRect(x, y, s, s);
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '900 20px -apple-system, BlinkMacSystemFont, "Manrope", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('K.', x + s / 2 + 1, y + s / 2 + 1);
+      } else if (kind === 'github') {
         ctx.fillStyle = '#141418';
         ctx.fillRect(x, y, s, s);
         ctx.fillStyle = '#ffffff';
@@ -2235,30 +2247,14 @@ export function createPhoneScreenTexture(): THREE.CanvasTexture {
         ctx.fill();
         ctx.fillStyle = '#141418';
         ctx.fillRect(x + s * 0.36, y + s * 0.68, s * 0.28, s * 0.14);
-      } else if (kind === 'mail') {
-        const g = ctx.createLinearGradient(x, y, x, y + s);
-        g.addColorStop(0, '#38bdf8');
-        g.addColorStop(1, '#2563eb');
-        ctx.fillStyle = g;
+      } else if (kind === 'linkedin') {
+        ctx.fillStyle = '#0a66c2';
         ctx.fillRect(x, y, s, s);
-        ctx.strokeStyle = '#ffffff';
-        ctx.lineWidth = 2.4;
-        ctx.lineJoin = 'round';
-        ctx.strokeRect(x + 8, y + 11.5, s - 16, s - 23);
-        ctx.beginPath();
-        ctx.moveTo(x + 8, y + 12.5);
-        ctx.lineTo(x + s / 2, y + s * 0.54);
-        ctx.lineTo(x + s - 8, y + 12.5);
-        ctx.stroke();
-      } else if (kind === 'cal') {
         ctx.fillStyle = '#ffffff';
-        ctx.fillRect(x, y, s, s);
-        ctx.fillStyle = '#ef4444';
-        ctx.fillRect(x, y, s, s * 0.32);
-        ctx.fillStyle = '#111114';
-        ctx.font = '800 19px -apple-system, BlinkMacSystemFont, "Manrope", sans-serif';
+        ctx.font = '800 22px -apple-system, BlinkMacSystemFont, "Manrope", sans-serif';
         ctx.textAlign = 'center';
-        ctx.fillText('27', x + s / 2, y + s * 0.79);
+        ctx.textBaseline = 'middle';
+        ctx.fillText('in', x + s / 2, y + s / 2 + 1);
       } else if (kind === 'ig') {
         const ig = ctx.createLinearGradient(x, y + s, x + s, y);
         ig.addColorStop(0, '#facc15');
@@ -2279,19 +2275,13 @@ export function createPhoneScreenTexture(): THREE.CanvasTexture {
         ctx.arc(x + s - 13, y + 13, 1.8, 0, Math.PI * 2);
         ctx.fill();
       } else {
-        const fg = ctx.createLinearGradient(x, y, x + s, y + s);
-        fg.addColorStop(0, '#dc2626');
-        fg.addColorStop(1, '#7f1d1d');
-        ctx.fillStyle = fg;
+        ctx.fillStyle = '#1877f2';
         ctx.fillRect(x, y, s, s);
         ctx.fillStyle = '#ffffff';
-        ctx.beginPath();
-        ctx.moveTo(x + s * 0.5, y + s * 0.18);
-        ctx.quadraticCurveTo(x + s * 0.52, y + s * 0.48, x + s * 0.82, y + s * 0.5);
-        ctx.quadraticCurveTo(x + s * 0.52, y + s * 0.52, x + s * 0.5, y + s * 0.82);
-        ctx.quadraticCurveTo(x + s * 0.48, y + s * 0.52, x + s * 0.18, y + s * 0.5);
-        ctx.quadraticCurveTo(x + s * 0.48, y + s * 0.48, x + s * 0.5, y + s * 0.18);
-        ctx.fill();
+        ctx.font = '900 28px -apple-system, BlinkMacSystemFont, "Manrope", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('f', x + s / 2 + 1, y + s / 2 + 3);
       }
       ctx.restore();
     };
