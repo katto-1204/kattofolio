@@ -128,14 +128,6 @@ export function createWalnutDeskTexture(): THREE.CanvasTexture {
     ctx.stroke();
   }
 
-  // Fine wood pore texture
-  for (let i = 0; i < 12000; i++) {
-    const px = (i * 193) % S;
-    const py = (i * 317) % S;
-    ctx.fillStyle = i % 2 === 0 ? 'rgba(14, 7, 3, 0.12)' : 'rgba(180, 122, 74, 0.06)';
-    ctx.fillRect(px, py, 5, 1);
-  }
-
   return toTexture(c, 3, 2, true);
 }
 
