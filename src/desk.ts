@@ -10,6 +10,7 @@ import { MegadeskPropCollection, type MegadeskCallbacks, type MegadeskPropId } f
 import {
   createBadgeStickerTexture,
   createBioSheetTexture,
+  createConcreteDeskTexture,
   createContactShadowTexture,
   createFolderCoverTexture,
   createKeyboardTexture,
@@ -180,20 +181,47 @@ export function buildDeskScene(scene: THREE.Scene, megadeskCallbacks: MegadeskCa
   const rectShadowTex = createContactShadowTexture(false);
   const circleShadowTex = createContactShadowTexture(true);
 
-  // 1. Oversized Photorealistic Charcoal Wool Felt Desk Mat
-  const desk = new THREE.Mesh(
+  // 1. Brutalist Concrete Studio Tabletop + Centered Rounded Matte Obsidian Desk Mat!
+  const concreteTex = createConcreteDeskTexture();
+  const concreteTable = new THREE.Mesh(
     new THREE.PlaneGeometry(36, 24),
     new THREE.MeshStandardMaterial({
+      map: concreteTex,
+      roughness: 0.88,
+      metalness: 0.06,
+    })
+  );
+  concreteTable.rotation.x = -Math.PI / 2;
+  concreteTable.position.y = -0.032;
+  concreteTable.receiveShadow = true;
+  scene.add(concreteTable);
+
+  // Centered rounded obsidian felt desk mat sitting flush on the brutalist concrete slab (top surface at y = 0!)
+  const deskMat = new THREE.Mesh(
+    makeRoundedSlab(10.85, 5.75, 0.024, 0.34),
+    new THREE.MeshStandardMaterial({
+      color: '#1b1b1f',
       map: feltPhotoMap,
       bumpMap: feltPhotoBump,
-      bumpScale: 0.032,
+      bumpScale: 0.022,
       roughness: 0.94,
       metalness: 0.02,
     })
   );
-  desk.rotation.x = -Math.PI / 2;
-  desk.receiveShadow = true;
-  scene.add(desk);
+  deskMat.position.set(-0.48, -0.014, 0.08);
+  deskMat.castShadow = true;
+  deskMat.receiveShadow = true;
+  scene.add(deskMat);
+
+  // Soft architectural contact shadow under the obsidian mat onto the concrete tabletop
+  const matShadow = new THREE.Mesh(
+    new THREE.PlaneGeometry(11.35, 6.25),
+    new THREE.MeshBasicMaterial({ map: rectShadowTex, transparent: true, opacity: 0.58, depthWrite: false })
+  );
+  matShadow.rotation.x = -Math.PI / 2;
+  matShadow.position.set(-0.48, -0.029, 0.12);
+  matShadow.raycast = () => {};
+  scene.add(matShadow);
 
   // 2. Anodized Space-Grey Laptop with Keyboard & Katto.jsx Vinyl Stickers
   const laptopGroup = new THREE.Group();

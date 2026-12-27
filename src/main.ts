@@ -74,12 +74,19 @@ controls.minAzimuthAngle = -0.55;
 controls.maxAzimuthAngle = 0.55;
 controls.target.copy(DEFAULT_TARGET);
 
-// AAA 3-Point Studio Lighting Rig (balanced exposure — zero blown-out white paper!)
-const hemiLight = new THREE.HemisphereLight('#f2eee8', '#18141c', 0.48);
+// Brutalist Gallery Studio Lighting Rig (focused warm gallery spotlight + deep obsidian edge falloff!)
+const hemiLight = new THREE.HemisphereLight('#e8e4dc', '#0b0b0e', 0.28);
 scene.add(hemiLight);
 
+// Focused overhead warm gallery spotlight pooling over the concrete table & obsidian mat!
+const gallerySpot = new THREE.SpotLight('#fff6ea', 46, 24, Math.PI * 0.34, 0.82, 1.35);
+gallerySpot.position.set(-0.2, 10.5, 0.6);
+gallerySpot.target.position.set(-0.48, 0, 0.08);
+scene.add(gallerySpot);
+scene.add(gallerySpot.target);
+
 // Warm overhead softbox key light (1024 shadow map = 4x lighter GPU shadow pass!)
-const keyLight = new THREE.DirectionalLight('#fff4e8', 1.42);
+const keyLight = new THREE.DirectionalLight('#fff4e8', 1.05);
 keyLight.position.set(3.4, 9.6, 3.1);
 keyLight.castShadow = true;
 keyLight.shadow.mapSize.set(1024, 1024);
@@ -94,13 +101,13 @@ keyLight.shadow.normalBias = 0.015;
 keyLight.shadow.radius = 3.2;
 scene.add(keyLight);
 
-// Cool slate-blue studio bounce fill
-const fillLight = new THREE.DirectionalLight('#b4c8e8', 0.35);
+// Cool architectural slate fill
+const fillLight = new THREE.DirectionalLight('#b4c8e8', 0.24);
 fillLight.position.set(5.5, 4.5, -4.5);
 scene.add(fillLight);
 
-// Signature Katto.jsx crimson rim edge light
-const crimsonRim = new THREE.DirectionalLight('#ef4444', 0.48);
+// Subtle signature Katto.jsx crimson rim edge light
+const crimsonRim = new THREE.DirectionalLight('#ef4444', 0.36);
 crimsonRim.position.set(-5.8, 4.0, -3.2);
 scene.add(crimsonRim);
 
@@ -116,9 +123,9 @@ let idCardFlipped = false;
 
 // Studio lighting presets toggled via the Macro Pad LIGHT key
 const LIGHT_MODES = [
-  { name: 'Studio Warm', key: '#fff4e8', keyInt: 1.42, fill: '#b4c8e8', rim: '#ef4444', rimInt: 0.48, bg: '#09090b' },
-  { name: 'Crimson Cyber', key: '#ffccd5', keyInt: 1.22, fill: '#ef4444', rim: '#dc2626', rimInt: 1.35, bg: '#0c0608' },
-  { name: 'Midnight Neon', key: '#dbeafe', keyInt: 1.18, fill: '#a855f7', rim: '#38bdf8', rimInt: 1.15, bg: '#070811' },
+  { name: 'Gallery Concrete', key: '#fff4e8', keyInt: 1.05, fill: '#b4c8e8', rim: '#ef4444', rimInt: 0.36, bg: '#09090b' },
+  { name: 'Crimson Cyber', key: '#ffccd5', keyInt: 0.95, fill: '#ef4444', rim: '#dc2626', rimInt: 1.25, bg: '#0c0608' },
+  { name: 'Midnight Neon', key: '#dbeafe', keyInt: 0.92, fill: '#a855f7', rim: '#38bdf8', rimInt: 1.08, bg: '#070811' },
 ];
 let lightModeIdx = 0;
 const tmpColor = new THREE.Color();

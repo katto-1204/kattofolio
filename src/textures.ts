@@ -80,6 +80,55 @@ export function createContactShadowTexture(isCircle = false): THREE.CanvasTextur
   return toTexture(c, 1, 1, true);
 }
 
+/** Brutalist Architectural Micro-Cement Concrete Studio Tabletop Texture */
+export function createConcreteDeskTexture(): THREE.CanvasTexture {
+  const S = 1024;
+  const [c, ctx] = makeCanvas(S, S);
+
+  // Base cool architectural concrete tone
+  ctx.fillStyle = '#47494f';
+  ctx.fillRect(0, 0, S, S);
+
+  // Soft trowel clouding & tonal mineral washes
+  for (let i = 0; i < 42; i++) {
+    const x = (i * 197 + 83) % S;
+    const y = (i * 313 + 47) % S;
+    const r = 120 + (i % 5) * 55;
+    const g = ctx.createRadialGradient(x, y, 8, x, y, r);
+    const bright = i % 2 === 0;
+    g.addColorStop(0, bright ? 'rgba(135, 138, 146, 0.16)' : 'rgba(20, 21, 25, 0.18)');
+    g.addColorStop(1, 'rgba(71, 73, 79, 0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, S, S);
+  }
+
+  // Fine mineral aggregate & micro-cement speckles
+  for (let i = 0; i < 24000; i++) {
+    const px = (i * 173 + (i >> 3) * 29) % S;
+    const py = (i * 257 + (i >> 2) * 41) % S;
+    const tone = i % 3 === 0 ? 'rgba(220,224,232,0.08)' : 'rgba(12,13,16,0.11)';
+    ctx.fillStyle = tone;
+    ctx.fillRect(px, py, (i % 2) + 1, (i % 2) + 1);
+  }
+
+  // Subtle architectural expansion seam & hairline micro-fissures
+  ctx.strokeStyle = 'rgba(15, 16, 20, 0.22)';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.moveTo(0, S * 0.5);
+  ctx.lineTo(S, S * 0.5);
+  ctx.stroke();
+
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.05)';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(0, S * 0.5 + 2);
+  ctx.lineTo(S, S * 0.5 + 2);
+  ctx.stroke();
+
+  return toTexture(c, 3, 2, true);
+}
+
 /** True RGB normal map for creased paper */
 export function createPaperNormalMap(): THREE.CanvasTexture {
   const [hCanvas, ctx] = makeCanvas(512, 512);
