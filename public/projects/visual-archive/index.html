@@ -541,7 +541,7 @@
     const CATS = ['ALL', 'PUBMATS', 'MERCH', 'ROSTERS', 'LOGOS'];
     let activeCat = 'ALL';
     let filtered = [...WORKS];
-    let activeIdx = 7;
+    let activeIdx = -1; // Start with all spines closed until clicked!
 
     const filterBar = document.getElementById('filter-bar');
     const shelf = document.getElementById('shelf');
@@ -559,7 +559,7 @@
         btn.addEventListener('click', () => {
           activeCat = cat;
           filtered = cat === 'ALL' ? [...WORKS] : WORKS.filter((w) => w.cat === cat);
-          activeIdx = Math.min(Math.floor(filtered.length / 2), filtered.length - 1);
+          activeIdx = -1;
           renderFilters();
           renderShelf(true);
         });
@@ -628,7 +628,7 @@
         shelf.appendChild(item);
       });
 
-      const cur = filtered[activeIdx];
+      const cur = activeIdx >= 0 ? filtered[activeIdx] : null;
       if (cur) {
         // Sync dynamic ambient aura color to active artwork!
         document.body.style.setProperty('--glow-color', cur.accent + '44');
@@ -641,6 +641,10 @@
         capYear.textContent = cur.year;
         capTitle.classList.add('cap-swap');
         capYear.classList.add('cap-swap');
+      } else {
+        document.body.style.setProperty('--glow-color', 'rgba(220, 38, 38, 0.22)');
+        capTitle.textContent = 'Visual Archive';
+        capYear.textContent = 'Select a spine to pull out';
       }
 
       if (activeEl) {
@@ -659,19 +663,19 @@
     }, { passive: false });
 
     document.getElementById('prev-btn').addEventListener('click', () => {
-      activeIdx = (activeIdx - 1 + filtered.length) % filtered.length;
+      activeIdx = activeIdx < 0 ? filtered.length - 1 : (activeIdx - 1 + filtered.length) % filtered.length;
       renderShelf(false);
     });
     document.getElementById('next-btn').addEventListener('click', () => {
-      activeIdx = (activeIdx + 1) % filtered.length;
+      activeIdx = activeIdx < 0 ? 0 : (activeIdx + 1) % filtered.length;
       renderShelf(false);
     });
     document.getElementById('modal-close').addEventListener('click', () => modal.classList.remove('open'));
     modal.addEventListener('click', (e) => { if (e.target === modal) modal.classList.remove('open'); });
     window.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') modal.classList.remove('open');
-      if (e.key === 'ArrowLeft') { activeIdx = (activeIdx - 1 + filtered.length) % filtered.length; renderShelf(false); }
-      if (e.key === 'ArrowRight') { activeIdx = (activeIdx + 1) % filtered.length; renderShelf(false); }
+      if (e.key === 'ArrowLeft') { activeIdx = activeIdx < 0 ? filtered.length - 1 : (activeIdx - 1 + filtered.length) % filtered.length; renderShelf(false); }
+      if (e.key === 'ArrowRight') { activeIdx = activeIdx < 0 ? 0 : (activeIdx + 1) % filtered.length; renderShelf(false); }
     });
 
     renderFilters();
