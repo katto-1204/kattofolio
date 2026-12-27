@@ -8,6 +8,7 @@ import type { MegadeskPropId } from './megadeskProps';
 import { startArcadeLoader } from './arcadeLoader';
 import { LaptopChromeController } from './laptopBrowser';
 import { IphoneCameraController } from './iphoneCamera';
+import { DeskCursorGuide } from './deskTour';
 import { foley } from './sound';
 import {
   BIO_LINK_REGIONS,
@@ -116,6 +117,7 @@ scene.add(crimsonRim);
 let rig!: ReturnType<typeof buildDeskScene>;
 const laptopChrome = new LaptopChromeController();
 const iphoneCamera = new IphoneCameraController();
+const cursorGuide = new DeskCursorGuide();
 type InspectableTarget = 'laptop' | 'folder' | 'tools' | 'phone' | 'idcard' | 'ipad' | null;
 let activeTarget: InspectableTarget = null;
 let hoveredTarget: InteractiveTarget = null;
@@ -645,6 +647,9 @@ function animate() {
   rig.ipad.update(dt, activeTarget === 'ipad', activeTarget === null && hoveredTarget === 'ipad');
   rig.megadesk.update(dt);
 
+  // Step Figma-style Catherine cursor guide (both guided tour & live hover follow!)
+  cursorGuide.update(dt, hoveredTarget, activeTarget === null && !iphoneCamera.isOpen());
+
   controls.update();
   renderer.render(scene, camera);
 
@@ -663,47 +668,62 @@ function initDevWelcome() {
   const form = document.getElementById('dev-name-form') as HTMLFormElement | null;
   const input = document.getElementById('dev-name-input') as HTMLInputElement | null;
   const messagesWrap = document.getElementById('dev-messages') as HTMLDivElement | null;
+  const typingEl = document.getElementById('dev-typing') as HTMLDivElement | null;
   const guestSpan = document.getElementById('dev-guest-name') as HTMLSpanElement | null;
-  const enterBtn = document.getElementById('dev-enter-btn') as HTMLButtonElement | null;
-  if (!overlay || !form || !input || !messagesWrap || !guestSpan || !enterBtn) return;
+  const noTourBtn = document.getElementById('dev-no-tour') as HTMLButtonElement | null;
+  const yesTourBtn = document.getElementById('dev-yes-tour') as HTMLButtonElement | null;
+  if (!overlay || !form || !input || !messagesWrap || !guestSpan || !noTourBtn || !yesTourBtn) return;
 
+  let guestName = 'friend';
   overlay.hidden = false;
   requestAnimationFrame(() => {
     overlay.classList.add('visible');
     input.focus();
   });
 
-  const closeWelcome = () => {
+  const closeWelcome = (startTour = false) => {
     overlay.classList.add('leaving');
     window.setTimeout(() => {
       overlay.hidden = true;
+      if (startTour) cursorGuide.startTour(guestName);
+      else cursorGuide.enableCursorFollow();
     }, 420);
   };
 
-  skipBtn?.addEventListener('click', closeWelcome);
-  enterBtn.addEventListener('click', () => {
-    foley.playTap(1040);
-    closeWelcome();
+  skipBtn?.addEventListener('click', () => closeWelcome(false));
+  noTourBtn.addEventListener('click', () => {
+    foley.playTap(880);
+    closeWelcome(false);
+  });
+  yesTourBtn.addEventListener('click', () => {
+    foley.playTap(1080);
+    closeWelcome(true);
   });
 
   form.addEventListener('submit', (e) => {
     e.preventDefault();
-    const raw = input.value.trim();
-    const guest = raw || 'friend';
-    guestSpan.textContent = guest;
+    guestName = input.value.trim() || 'friend';
+    guestSpan.textContent = guestName;
     foley.playTap(980);
 
     form.hidden = true;
     messagesWrap.hidden = false;
+    if (typingEl) typingEl.hidden = false;
 
     const items = messagesWrap.querySelectorAll<HTMLElement>('[data-delay]');
+    let maxDelay = 0;
     items.forEach((el) => {
       const delay = Number(el.dataset.delay || 0);
+      if (delay > maxDelay) maxDelay = delay;
       window.setTimeout(() => {
         el.classList.add('show');
         if (el.classList.contains('dev-bubble')) foley.playTap(820);
       }, delay);
     });
+
+    window.setTimeout(() => {
+      if (typingEl) typingEl.hidden = true;
+    }, Math.max(0, maxDelay - 260));
   });
 }
 
