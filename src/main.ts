@@ -268,10 +268,13 @@ function getHoveredActiveLink(): ClickableRegion | null {
 function getHoveredSheet(): FolderSheetId | null {
   if (!rig || activeTarget !== 'folder') return null;
   raycaster.setFromCamera(pointer, camera);
-  const sheetMeshes = rig.folderSheets.map((s) => s.mesh);
-  const hits = raycaster.intersectObjects(sheetMeshes, false);
-  if (hits.length > 0) {
-    return (hits[0].object.userData.sheetId as FolderSheetId) ?? null;
+  const folderRoot = rig.interactiveRoots.get('folder');
+  if (!folderRoot) return null;
+  const hits = raycaster.intersectObject(folderRoot, true);
+  for (const h of hits) {
+    if (h.object.userData.sheetId) {
+      return h.object.userData.sheetId as FolderSheetId;
+    }
   }
   return null;
 }
@@ -507,6 +510,8 @@ function animate() {
     const folderTargetX = isLaptop && idCleared ? -5.1 : !isLaptop && laptopClosed ? -0.22 : folderRoot.position.x;
     folderRoot.position.x = THREE.MathUtils.lerp(folderRoot.position.x, folderTargetX, damp * 1.1);
     folderRoot.position.y = THREE.MathUtils.lerp(folderRoot.position.y, 0.198, hoverDamp);
+    const innerClip = folderRoot.getObjectByName('bioBulldogClip');
+    if (innerClip) innerClip.visible = rig.folderCoverPivot.rotation.x > 0.22;
   }
 
   // 3. Laptop lid, backlit keyboard, pulsing power LED, and dynamic screen PointLight spill:

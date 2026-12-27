@@ -407,6 +407,159 @@ export function buildDeskScene(scene: THREE.Scene, megadeskCallbacks: MegadeskCa
 
   const folderSheets: FolderSheetEntry[] = [];
 
+  // Helper: 3D Mirror-Chrome Bulldog Binder Clip (Reference #1 — wide curved jaw + tapered neck + circular hanging eyelet!)
+  const makeBulldogClip = (scale = 1, tint = '#f4f4f7', metalness = 0.96, roughness = 0.1) => {
+    const g = new THREE.Group();
+    const chromeMat = new THREE.MeshStandardMaterial({ color: tint, metalness, roughness });
+    const darkMat = new THREE.MeshStandardMaterial({ color: '#27272a', metalness: 0.85, roughness: 0.25 });
+
+    // Wide rounded clamping jaw (front lip hugging the paper)
+    const jawBar = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.036, 0.52, 20), chromeMat);
+    jawBar.rotation.z = Math.PI / 2;
+    jawBar.position.set(0, 0.03, 0.06);
+    jawBar.castShadow = true;
+    g.add(jawBar);
+
+    const jawLip = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.022, 0.095), chromeMat);
+    jawLip.position.set(0, 0.044, 0.095);
+    jawLip.rotation.x = 0.14;
+    jawLip.castShadow = true;
+    g.add(jawLip);
+
+    // Tapered metallic neck connecting jaw to circular eyelet handle
+    const neckShape = new THREE.Shape();
+    neckShape.moveTo(-0.14, 0);
+    neckShape.lineTo(0.14, 0);
+    neckShape.lineTo(0.105, 0.22);
+    neckShape.lineTo(-0.105, 0.22);
+    neckShape.closePath();
+    const neckGeo = new THREE.ExtrudeGeometry(neckShape, {
+      depth: 0.024,
+      bevelEnabled: true,
+      bevelThickness: 0.008,
+      bevelSize: 0.006,
+      bevelSegments: 3,
+    });
+    neckGeo.rotateX(-Math.PI / 2);
+    const neck = new THREE.Mesh(neckGeo, chromeMat);
+    neck.position.set(0, 0.048, 0.04);
+    neck.rotation.x = -0.14;
+    neck.castShadow = true;
+    g.add(neck);
+
+    // Side spring hinge pin nubs peeking out from the neck
+    const hingePin = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.34, 12), darkMat);
+    hingePin.rotation.z = Math.PI / 2;
+    hingePin.position.set(0, 0.056, -0.05);
+    g.add(hingePin);
+
+    // Circular top handle with real punched hanging eyelet hole!
+    const handleShape = new THREE.Shape();
+    handleShape.absarc(0, 0, 0.13, 0, Math.PI * 2, false);
+    const hole = new THREE.Path();
+    hole.absarc(0, 0, 0.046, 0, Math.PI * 2, true);
+    handleShape.holes.push(hole);
+    const handleGeo = new THREE.ExtrudeGeometry(handleShape, {
+      depth: 0.018,
+      bevelEnabled: true,
+      bevelThickness: 0.007,
+      bevelSize: 0.007,
+      bevelSegments: 4,
+    });
+    handleGeo.rotateX(-Math.PI / 2);
+    const handle = new THREE.Mesh(handleGeo, chromeMat);
+    handle.position.set(0, 0.072, -0.22);
+    handle.rotation.x = -0.08;
+    handle.castShadow = true;
+    g.add(handle);
+
+    g.scale.setScalar(scale);
+    return g;
+  };
+
+  // Helper: Staggered Editorial Index Divider Tab (Reference #2 — cobalt blue & crisp off-white rounded folder tabs!)
+  const makeIndexDividerTab = (
+    label: string,
+    bgHex: string,
+    fgHex: string,
+    tabCenterNorm: number, // -0.35 .. +0.35 along folder width
+    yHeight: number,
+    zPos: number,
+    sheetId?: FolderSheetId
+  ) => {
+    const W = 4.02;
+    const bodyH = 0.34;
+    const tabW = 1.12;
+    const tabH = 0.24;
+    const tx = tabCenterNorm * W;
+    const r = 0.065;
+
+    const shape = new THREE.Shape();
+    const hw = W / 2;
+    shape.moveTo(-hw, -bodyH / 2);
+    shape.lineTo(hw, -bodyH / 2);
+    shape.lineTo(hw, bodyH / 2);
+    shape.lineTo(tx + tabW / 2 + 0.06, bodyH / 2);
+    shape.quadraticCurveTo(tx + tabW / 2 + 0.01, bodyH / 2, tx + tabW / 2 - 0.02, bodyH / 2 + r);
+    shape.lineTo(tx + tabW / 2 - 0.04, bodyH / 2 + tabH - r);
+    shape.quadraticCurveTo(tx + tabW / 2 - 0.05, bodyH / 2 + tabH, tx + tabW / 2 - 0.05 - r, bodyH / 2 + tabH);
+    shape.lineTo(tx - tabW / 2 + 0.05 + r, bodyH / 2 + tabH);
+    shape.quadraticCurveTo(tx - tabW / 2 + 0.05, bodyH / 2 + tabH, tx - tabW / 2 + 0.04, bodyH / 2 + tabH - r);
+    shape.lineTo(tx - tabW / 2 + 0.02, bodyH / 2 + r);
+    shape.quadraticCurveTo(tx - tabW / 2 - 0.01, bodyH / 2, tx - tabW / 2 - 0.06, bodyH / 2);
+    shape.lineTo(-hw, bodyH / 2);
+    shape.closePath();
+
+    const geo = new THREE.ExtrudeGeometry(shape, { depth: 0.014, bevelEnabled: false });
+    geo.rotateX(-Math.PI / 2);
+
+    const mesh = new THREE.Mesh(
+      geo,
+      new THREE.MeshStandardMaterial({ color: bgHex, roughness: 0.72, metalness: 0.04 })
+    );
+    mesh.position.set(0, yHeight, zPos);
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
+
+    // Crisp editorial "( LABEL )" canvas strip right on top of the tab ear!
+    const lc = document.createElement('canvas');
+    lc.width = 384;
+    lc.height = 96;
+    const lctx = lc.getContext('2d')!;
+    lctx.clearRect(0, 0, 384, 96);
+    lctx.fillStyle = fgHex;
+    lctx.font = '700 34px "JetBrains Mono", monospace';
+    lctx.textAlign = 'center';
+    lctx.textBaseline = 'middle';
+    lctx.fillText(`( ${label} )`, 192, 48);
+    const lTex = new THREE.CanvasTexture(lc);
+    lTex.colorSpace = THREE.SRGBColorSpace;
+    const labelPlane = new THREE.Mesh(
+      new THREE.PlaneGeometry(tabW * 0.9, tabH * 0.88),
+      new THREE.MeshBasicMaterial({ map: lTex, transparent: true, depthWrite: false })
+    );
+    labelPlane.rotation.x = -Math.PI / 2;
+    labelPlane.position.set(tx, 0.016, -(bodyH / 2 + tabH / 2));
+    mesh.add(labelPlane);
+
+    if (sheetId) {
+      mesh.userData.sheetId = sheetId;
+      labelPlane.userData.sheetId = sheetId;
+    }
+    return mesh;
+  };
+
+  // Add 4 cleanly staggered cobalt-blue & editorial off-white index divider tabs behind the papers!
+  const tabConfigs: [string, string, string, number, number, number, FolderSheetId | undefined][] = [
+    ['EDUCATION', '#f0f1f5', '#141418', 0.35, 0.012, -1.78, 'school'],
+    ['ORGS', '#0044ff', '#ffffff', 0.13, 0.018, -1.70, 'organizations'],
+    ['EXPERIENCE', '#f0f1f5', '#141418', -0.11, 0.024, -1.62, 'experience'],
+    ['2026', '#0044ff', '#ffffff', -0.35, 0.030, -1.54, undefined],
+  ];
+  tabConfigs.forEach(([label, bg, fg, normX, yH, zP, sid]) => {
+    folderGroup.add(makeIndexDividerTab(label, bg, fg, normX, yH, zP, sid));
+  });
+
   sheets.forEach((s) => {
     const tex = createNoteSheetTexture(s.bg, s.title, s.lines);
     const mat = new THREE.MeshStandardMaterial({
@@ -433,6 +586,16 @@ export function buildDeskScene(scene: THREE.Scene, megadeskCallbacks: MegadeskCa
     });
   });
 
+  // Attach a sleek mini Matte-Black & Chrome Bulldog Clip directly onto the Education kraft sheet (moves with it!)
+  const eduSheetEntry = folderSheets.find((s) => s.id === 'school');
+  if (eduSheetEntry) {
+    const miniClip = makeBulldogClip(0.55, '#18181b', 0.72, 0.24);
+    miniClip.rotation.x = Math.PI / 2; // align onto PlaneGeometry local XY plane
+    miniClip.position.set(0.36, 1.06, 0.01);
+    miniClip.rotation.z = -0.14;
+    eduSheetEntry.mesh.add(miniClip);
+  }
+
   const bioSheetMesh = new THREE.Mesh(
     new THREE.PlaneGeometry(3.45, 2.35),
     new THREE.MeshStandardMaterial({
@@ -447,6 +610,13 @@ export function buildDeskScene(scene: THREE.Scene, megadeskCallbacks: MegadeskCa
   bioSheetMesh.position.set(-0.04, 0.075, 0.22);
   bioSheetMesh.receiveShadow = true;
   folderGroup.add(bioSheetMesh);
+
+  // Hero 3D Mirror-Chrome Bulldog Binder Clip clamping the top edge of the Bio ID-Dossier card!
+  const bioBulldogClip = makeBulldogClip(0.84, '#f4f4f7', 0.98, 0.08);
+  bioBulldogClip.name = 'bioBulldogClip';
+  bioBulldogClip.position.set(0.74, 0.078, -0.94);
+  bioBulldogClip.rotation.y = 0.09;
+  folderGroup.add(bioBulldogClip);
 
   // Bottom-hinged folder cover
   const folderCoverPivot = new THREE.Group();
@@ -467,6 +637,13 @@ export function buildDeskScene(scene: THREE.Scene, megadeskCallbacks: MegadeskCa
   coverMesh.receiveShadow = true;
   folderCoverPivot.add(coverMesh);
 
+  // Classic Silver Mirror-Chrome Bulldog Clip clamped on the top-left tab of the closed folder cover!
+  const coverBulldogClip = makeBulldogClip(0.95, '#f8fafc', 0.98, 0.07);
+  coverBulldogClip.position.set(-1.18, 0.028, -2.62);
+  coverBulldogClip.rotation.y = -0.16;
+  folderCoverPivot.add(coverBulldogClip);
+
+  // Bent silver wire paperclip on the top-right edge of the folder cover
   const clipCurve = new THREE.CatmullRomCurve3([
     new THREE.Vector3(1.52, 0.036, -2.52),
     new THREE.Vector3(1.5, 0.036, -2.18),
