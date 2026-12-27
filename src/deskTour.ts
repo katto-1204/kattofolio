@@ -178,22 +178,23 @@ export class DeskCursorGuide {
     if (completed) this.playOutroChat();
   }
 
-  /** Called every frame in main.ts animate() for butter-smooth cursor glide + hover callouts */
+  /** Called every frame in main.ts animate() — glides cursor in tour mode, or docks bottom-left iMessage tip when exploring */
   public update(dt: number, hoveredKey: string | null, isDeskIdle: boolean) {
     if (!this.enabledFollow) return;
 
-    const damp = 1 - Math.exp(-(this.tourActive ? 6.5 : 16) * dt);
-    this.curX += (this.targetX - this.curX) * damp;
-    this.curY += (this.targetY - this.curY) * damp;
+    if (this.tourActive) {
+      const damp = 1 - Math.exp(-6.5 * dt);
+      this.curX += (this.targetX - this.curX) * damp;
+      this.curY += (this.targetY - this.curY) * damp;
+      const clampedX = Math.min(Math.max(this.curX, 18), window.innerWidth - 290);
+      const clampedY = Math.min(Math.max(this.curY, 18), window.innerHeight - 96);
+      this.el.style.transform = `translate3d(${clampedX.toFixed(1)}px, ${clampedY.toFixed(1)}px, 0)`;
+      return;
+    }
 
-    // Keep speech bubble inside viewport edges cleanly
-    const clampedX = Math.min(Math.max(this.curX, 18), window.innerWidth - 290);
-    const clampedY = Math.min(Math.max(this.curY, 18), window.innerHeight - 96);
-    this.el.style.transform = `translate3d(${clampedX.toFixed(1)}px, ${clampedY.toFixed(1)}px, 0)`;
-
-    if (this.tourActive) return;
-
-    const tip = isDeskIdle && hoveredKey ? HOVER_TIPS[hoveredKey] ?? null : null;
+    const outro = document.getElementById('tour-outro');
+    const outroVisible = outro && !outro.hidden;
+    const tip = isDeskIdle && !outroVisible && hoveredKey ? HOVER_TIPS[hoveredKey] ?? null : null;
     if (tip) {
       if (this.lastHoverKey !== hoveredKey) {
         this.lastHoverKey = hoveredKey;

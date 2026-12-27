@@ -1570,7 +1570,7 @@ body {
   transform: translateY(-1px);
 }
 
-/* Live Figma-Style Multiplayer Cursor Speech Bubble */
+/* Live Figma-Style Multiplayer Cursor (during tour) + Docked Bottom-Left iMessage Bubble (when exploring!) */
 .katto-cursor {
   position: fixed;
   top: 0;
@@ -1583,6 +1583,49 @@ body {
 }
 .katto-cursor.visible { opacity: 1; }
 .katto-cursor[hidden] { display: none; }
+
+/* Docked bottom-left iMessage style when NOT in tour mode */
+.katto-cursor:not(.tour-mode) {
+  top: auto;
+  left: 28px;
+  bottom: 28px;
+  transform: none !important;
+  padding-left: 42px;
+}
+.katto-cursor:not(.tour-mode) .kc-arrow {
+  display: none;
+}
+.katto-cursor:not(.tour-mode) .kc-bubble {
+  position: relative;
+  margin: 0;
+  background: rgba(244, 244, 247, 0.94);
+  color: #111113;
+  border-radius: 18px;
+  padding: 10px 15px;
+  max-width: 310px;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.32);
+}
+.katto-cursor:not(.tour-mode) .kc-head {
+  margin-bottom: 2px;
+}
+.katto-cursor:not(.tour-mode) .kc-head img {
+  position: absolute;
+  left: -42px;
+  bottom: 2px;
+  width: 32px;
+  height: 32px;
+  border: none;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.22);
+}
+.katto-cursor:not(.tour-mode) .kc-head span {
+  font-size: 11.5px;
+  color: #71717a;
+}
+.katto-cursor:not(.tour-mode) .kc-text {
+  font-size: 14.5px;
+  font-weight: 500;
+  color: #111113;
+}
 
 .kc-arrow {
   display: block;
