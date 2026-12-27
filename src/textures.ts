@@ -1593,119 +1593,66 @@ export function createBioSheetTexture(): THREE.CanvasTexture {
   ctx.stroke();
   ctx.restore();
 
-  // Caption pill under portrait
+  // Caption under portrait in handwriting
   ctx.fillStyle = '#18181b';
-  ctx.font = '700 22px "JetBrains Mono", monospace';
+  ctx.font = '700 34px "Caveat", cursive';
   ctx.textAlign = 'center';
-  ctx.fillText('@katto.jsx', photoX + photoW / 2, photoY + photoH + 34);
+  ctx.fillText('@katto.jsx  ·  ENFJ', photoX + photoW / 2, photoY + photoH + 38);
 
-  // Right column: Big bold display name (sized cleanly inside right frame border)
-  const rx = 408;
+  // Right column: Handwritten heading + personal handwritten bio (no table, no dossier stamp!)
+  const rx = 412;
   ctx.textAlign = 'left';
-  ctx.fillStyle = '#3b6cb7';
-  ctx.font = '900 46px "Inter", sans-serif';
-  ctx.fillText('CATHERINE ARNADO', rx, 122);
+  ctx.fillStyle = '#141316';
+  ctx.font = '700 72px "Caveat", cursive';
+  ctx.fillText("hi, I'm Catherine", rx, 144);
 
-  // Micro contact line
-  ctx.fillStyle = '#334155';
-  ctx.font = '600 18px "JetBrains Mono", monospace';
-  ctx.fillText('✉ katto.jsx@gmail.com   ·   ⌘ github.com/katto-1204', rx, 156);
-
-  // Structured ID Info Table (exact reference style with MBTI: ENFJ!)
-  const tx = rx;
-  const ty = 178;
-  const tw = 564;
-  const th = 148;
-  ctx.save();
-  ctx.fillStyle = '#f8fafc';
+  // Subtle handwritten underline flourish
+  ctx.strokeStyle = 'rgba(220, 38, 38, 0.55)';
+  ctx.lineWidth = 3;
   ctx.beginPath();
-  ctx.roundRect(tx, ty, tw, th, 14);
-  ctx.fill();
-  ctx.strokeStyle = '#18181b';
-  ctx.lineWidth = 2.4;
+  ctx.moveTo(rx + 4, 158);
+  ctx.quadraticCurveTo(rx + 210, 148, rx + 435, 160);
   ctx.stroke();
 
-  // Horizontal dividers
-  ctx.beginPath();
-  ctx.moveTo(tx, ty + 48);
-  ctx.lineTo(tx + tw, ty + 48);
-  ctx.moveTo(tx, ty + 100);
-  ctx.lineTo(tx + tw, ty + 100);
-  ctx.stroke();
-
-  // Table Row 1: Column Headers
-  ctx.fillStyle = '#475569';
-  ctx.font = '700 17px "JetBrains Mono", monospace';
-  ctx.fillText('MBTI', tx + 22, ty + 31);
-  ctx.fillText('ROLE', tx + 150, ty + 31);
-  ctx.fillText('LOCATION', tx + 382, ty + 31);
-
-  // Table Row 2: Values (ENFJ highlighted in crimson!)
-  ctx.fillStyle = '#dc2626';
-  ctx.font = '900 24px "JetBrains Mono", monospace';
-  ctx.fillText('ENFJ', tx + 22, ty + 82);
-
-  ctx.fillStyle = '#0f172a';
-  ctx.font = '700 20px "JetBrains Mono", monospace';
-  ctx.fillText('FULL-STACK & AI', tx + 150, ty + 81);
-  ctx.fillText('DAVAO CITY, PH', tx + 382, ty + 81);
-
-  // Table Row 3: Languages & Handle
-  ctx.fillStyle = '#475569';
-  ctx.font = '700 17px "JetBrains Mono", monospace';
-  ctx.fillText('LANGUAGES', tx + 22, ty + 131);
-  ctx.fillStyle = '#0f172a';
-  ctx.font = '700 19px "JetBrains Mono", monospace';
-  ctx.fillText('ENG · FIL · CEB', tx + 150, ty + 131);
-  ctx.fillText('HCDC · BSIT', tx + 382, ty + 131);
-  ctx.restore();
-
-  // Clean typewriter bio paragraph below table
+  // Handwritten bio lines (natural, warm, readable!)
   const bioLines = [
-    '   Full-stack developer, AI engineer & visual',
+    'Full-stack developer, AI engineer & visual',
     'designer based in Davao City, Philippines.',
-    'I build high-performance web apps, 3D',
-    'interactive interfaces & computer vision',
-    'systems like TunaEye Kiosk & CROSSCERT.',
+    'ENFJ builder who loves crafting fast web',
+    'apps, 3D interactive sites, and computer',
+    'vision systems like TunaEye & CROSSCERT.',
+    'Always shipping clean craft with speed.',
   ];
-  ctx.fillStyle = '#1e293b';
-  ctx.font = '500 20px "JetBrains Mono", monospace';
+  ctx.fillStyle = 'rgba(24, 20, 24, 0.92)';
+  ctx.font = '500 36px "Caveat", cursive';
   bioLines.forEach((line, i) => {
-    ctx.fillText(line, rx, 366 + i * 32);
+    ctx.fillText(line, rx, 224 + i * 48);
   });
 
   // Clickable buttons on the bio sheet — EXACT UV coordinates preserved for main.ts!
   ctx.save();
-  ctx.fillStyle = '#fef2f2';
+  ctx.fillStyle = 'rgba(220, 38, 38, 0.12)';
   ctx.beginPath();
   ctx.roundRect(108, 550, 200, 48, 10);
   ctx.fill();
-  ctx.strokeStyle = '#dc2626';
-  ctx.lineWidth = 2.4;
+  ctx.strokeStyle = 'rgba(220, 38, 38, 0.65)';
+  ctx.lineWidth = 2.2;
   ctx.stroke();
 
-  ctx.fillStyle = '#eff6ff';
+  ctx.fillStyle = 'rgba(37, 99, 235, 0.10)';
   ctx.beginPath();
   ctx.roundRect(334, 550, 236, 48, 10);
   ctx.fill();
-  ctx.strokeStyle = '#2563eb';
-  ctx.lineWidth = 2.4;
+  ctx.strokeStyle = 'rgba(37, 99, 235, 0.65)';
+  ctx.lineWidth = 2.2;
   ctx.stroke();
 
-  ctx.fillStyle = '#991b1b';
-  ctx.font = '800 24px "JetBrains Mono", monospace';
+  ctx.fillStyle = '#141316';
+  ctx.font = '700 34px "Caveat", cursive';
   ctx.textAlign = 'center';
-  ctx.fillText('résumé →', 108 + 100, 582);
-
-  ctx.fillStyle = '#1e40af';
-  ctx.fillText('contact me →', 334 + 118, 582);
+  ctx.fillText('résumé →', 108 + 100, 585);
+  ctx.fillText('contact me →', 334 + 118, 585);
   ctx.restore();
-
-  // Subtle archival serial stamp bottom-right
-  ctx.fillStyle = '#64748b';
-  ctx.font = '600 16px "JetBrains Mono", monospace';
-  ctx.textAlign = 'right';
-  ctx.fillText('DOSSIER // KATTO.JSX · ENFJ-A', W - 56, H - 56);
 
   const tex = toTexture(c);
   const img = new Image();
