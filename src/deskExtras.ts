@@ -1035,8 +1035,8 @@ export class IpadTabletRig {
   public readonly group = new THREE.Group();
   private readonly flipPivot = new THREE.Group();
   private readonly screenMat: THREE.MeshStandardMaterial;
-  private readonly restPos = new THREE.Vector3(-4.72, 0.045, -1.18);
-  private readonly restRotY = 0.14;
+  private readonly restPos = new THREE.Vector3(-5.06, 0.045, -1.05);
+  private readonly restRotY = 0.08;
   private faceDown = true;
   private flipHop = 0;
 
@@ -1046,8 +1046,8 @@ export class IpadTabletRig {
     this.flipPivot.rotation.z = Math.PI; // Starts face-down! Press cmd ⌘ to flip!
     this.group.add(this.flipPivot);
 
-    const w = 2.15;
-    const d = 1.56;
+    const w = 1.98;
+    const d = 1.44;
     const h = 0.054;
 
     const makeRoundedRect = (rw: number, rd: number, r: number) => {
