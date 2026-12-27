@@ -968,3 +968,227 @@ body {
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.32);
 }
+
+/* ================= Minimal iMessage Developer Welcome Overlay ================= */
+.dev-welcome {
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  background: #f2f1ed;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  font-family: -apple-system, BlinkMacSystemFont, 'Manrope', 'Inter', sans-serif;
+  opacity: 0;
+  transition: opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.dev-welcome.visible {
+  opacity: 1;
+}
+
+.dev-welcome.leaving {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.dev-welcome[hidden] {
+  display: none;
+}
+
+.dev-skip {
+  position: fixed;
+  top: 22px;
+  right: 26px;
+  background: transparent;
+  border: none;
+  color: #8e8e93;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  padding: 6px 10px;
+  border-radius: 999px;
+  transition: color 0.18s ease, background 0.18s ease;
+}
+.dev-skip:hover {
+  color: #1c1c1e;
+  background: rgba(0, 0, 0, 0.05);
+}
+
+.dev-thread {
+  width: 100%;
+  max-width: 410px;
+  padding-left: 44px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.dev-sender {
+  font-size: 12.5px;
+  font-weight: 500;
+  color: #8e8e93;
+  margin-left: 4px;
+  margin-bottom: 2px;
+}
+
+.dev-messages {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  width: 100%;
+}
+
+.dev-messages[hidden] {
+  display: none;
+}
+
+.dev-bubble {
+  position: relative;
+  background: #e9e9ec;
+  color: #111113;
+  font-size: 15.5px;
+  line-height: 1.48;
+  font-weight: 500;
+  padding: 10px 15px;
+  border-radius: 18px;
+  max-width: 100%;
+  opacity: 0;
+  transform: translateY(10px) scale(0.97);
+  transition: opacity 0.36s cubic-bezier(0.22, 1, 0.36, 1), transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.dev-bubble.show {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+.dev-bubble-input {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px 8px 16px;
+}
+
+.dev-bubble-input input {
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  border-radius: 10px;
+  padding: 5px 10px;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  color: #111113;
+  width: 168px;
+  outline: none;
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.dev-bubble-input input::placeholder {
+  color: #9ca3af;
+  font-weight: 400;
+}
+
+.dev-bubble-input input:focus {
+  background: #ffffff;
+  border-color: rgba(17, 17, 19, 0.28);
+}
+
+.dev-send-btn {
+  background: #111113;
+  color: #ffffff;
+  border: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.16s ease, background 0.16s ease;
+}
+
+.dev-send-btn:hover {
+  transform: scale(1.07);
+  background: #dc2626;
+}
+
+.dev-avatar {
+  position: absolute;
+  left: -42px;
+  bottom: 2px;
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  object-fit: cover;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.14);
+}
+
+/* Soft pastel inline pills matching the screenshot */
+.dev-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 600;
+  vertical-align: baseline;
+  white-space: nowrap;
+}
+
+.pill-blue {
+  background: #dbeafe;
+  color: #2563eb;
+}
+.pill-rose {
+  background: #fee2e2;
+  color: #dc2626;
+}
+.pill-purple {
+  background: #ede9fe;
+  color: #7c3aed;
+}
+.pill-orange {
+  background: #ffedd5;
+  color: #ea580c;
+}
+.pill-green {
+  background: #dcfce7;
+  color: #16a34a;
+}
+
+.dev-enter-wrap {
+  margin-top: 10px;
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 0.36s ease, transform 0.36s ease;
+}
+
+.dev-enter-wrap.show {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.dev-enter-btn {
+  background: #111113;
+  color: #ffffff;
+  border: none;
+  border-radius: 999px;
+  padding: 9px 18px;
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.18s ease, background 0.18s ease;
+}
+
+.dev-enter-btn:hover {
+  background: #dc2626;
+  transform: translateY(-1px);
+}

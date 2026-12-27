@@ -653,9 +653,59 @@ function animate() {
   }
 }
 
+function initDevWelcome() {
+  const overlay = document.getElementById('dev-welcome') as HTMLDivElement | null;
+  const skipBtn = document.getElementById('dev-skip') as HTMLButtonElement | null;
+  const form = document.getElementById('dev-name-form') as HTMLFormElement | null;
+  const input = document.getElementById('dev-name-input') as HTMLInputElement | null;
+  const messagesWrap = document.getElementById('dev-messages') as HTMLDivElement | null;
+  const guestSpan = document.getElementById('dev-guest-name') as HTMLSpanElement | null;
+  const enterBtn = document.getElementById('dev-enter-btn') as HTMLButtonElement | null;
+  if (!overlay || !form || !input || !messagesWrap || !guestSpan || !enterBtn) return;
+
+  overlay.hidden = false;
+  requestAnimationFrame(() => {
+    overlay.classList.add('visible');
+    input.focus();
+  });
+
+  const closeWelcome = () => {
+    overlay.classList.add('leaving');
+    window.setTimeout(() => {
+      overlay.hidden = true;
+    }, 420);
+  };
+
+  skipBtn?.addEventListener('click', closeWelcome);
+  enterBtn.addEventListener('click', () => {
+    foley.playTap(1040);
+    closeWelcome();
+  });
+
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const raw = input.value.trim();
+    const guest = raw || 'friend';
+    guestSpan.textContent = guest;
+    foley.playTap(980);
+
+    form.hidden = true;
+    messagesWrap.hidden = false;
+
+    const items = messagesWrap.querySelectorAll<HTMLElement>('[data-delay]');
+    items.forEach((el) => {
+      const delay = Number(el.dataset.delay || 0);
+      window.setTimeout(() => {
+        el.classList.add('show');
+        if (el.classList.contains('dev-bubble')) foley.playTap(820);
+      }, delay);
+    });
+  });
+}
+
 async function init() {
   // Start Catherine's exact Arcade LifeBar Loader immediately while fonts & 3D scene load underneath!
-  startArcadeLoader();
+  startArcadeLoader(() => initDevWelcome());
 
   await Promise.race([
     Promise.all([

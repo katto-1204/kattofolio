@@ -228,6 +228,51 @@
       </div>
     </div>
 
+    <!-- Minimal iMessage Developer Welcome Overlay -->
+    <div id="dev-welcome" class="dev-welcome" hidden aria-label="Message from Catherine">
+      <button id="dev-skip" class="dev-skip" type="button">skip</button>
+      <div class="dev-thread">
+        <div class="dev-sender">Catherine · Developer</div>
+
+        <!-- Step 1: Inline Name Prompt Bubble -->
+        <form id="dev-name-form" class="dev-bubble dev-bubble-input show" autocomplete="off">
+          <span>hi</span>
+          <input
+            id="dev-name-input"
+            type="text"
+            placeholder="type your name"
+            maxlength="24"
+            aria-label="Type your name"
+          />
+          <button type="submit" class="dev-send-btn" aria-label="Continue">↵</button>
+        </form>
+
+        <!-- Step 2: Staggered Developer Message Bubbles -->
+        <div id="dev-messages" class="dev-messages" hidden>
+          <div class="dev-bubble" data-delay="0">
+            welcome to my desk, <span id="dev-guest-name">friend</span> 🎉
+          </div>
+          <div class="dev-bubble" data-delay="380">btw i'm catherine 👋</div>
+          <div class="dev-bubble" data-delay="780">
+            i'm an <span class="dev-pill pill-rose">✦ ENFJ</span> developer &amp; designer from davao.
+          </div>
+          <div class="dev-bubble" data-delay="1220">
+            i love building <span class="dev-pill pill-blue">⌘ web apps</span>,
+            <span class="dev-pill pill-purple">◈ AI &amp; CV</span> and
+            <span class="dev-pill pill-orange">⬡ 3D craft</span>.
+          </div>
+          <div class="dev-bubble dev-bubble-last" data-delay="1680">
+            <img class="dev-avatar" src="/profile-day.webp" alt="Catherine" />
+            everything on this desk is clickable — hope you have fun
+            <span class="dev-pill pill-green">↗ exploring</span> it.
+          </div>
+          <div class="dev-enter-wrap" data-delay="2100">
+            <button id="dev-enter-btn" class="dev-enter-btn" type="button">enter desk →</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
     <button id="sound-btn" aria-label="Toggle sound effects" title="Toggle tactile sound effects">
       <span class="sound-dot"></span>
       <span id="sound-label">SFX ON</span>
