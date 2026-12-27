@@ -477,88 +477,7 @@ export function buildDeskScene(scene: THREE.Scene, megadeskCallbacks: MegadeskCa
     return g;
   };
 
-  // Helper: Staggered Editorial Index Divider Tab (Reference #2 — cobalt blue & crisp off-white rounded folder tabs!)
-  const makeIndexDividerTab = (
-    label: string,
-    bgHex: string,
-    fgHex: string,
-    tabCenterNorm: number, // -0.35 .. +0.35 along folder width
-    yHeight: number,
-    zPos: number,
-    sheetId?: FolderSheetId
-  ) => {
-    const W = 4.02;
-    const bodyH = 0.34;
-    const tabW = 1.12;
-    const tabH = 0.24;
-    const tx = tabCenterNorm * W;
-    const r = 0.065;
-
-    const shape = new THREE.Shape();
-    const hw = W / 2;
-    shape.moveTo(-hw, -bodyH / 2);
-    shape.lineTo(hw, -bodyH / 2);
-    shape.lineTo(hw, bodyH / 2);
-    shape.lineTo(tx + tabW / 2 + 0.06, bodyH / 2);
-    shape.quadraticCurveTo(tx + tabW / 2 + 0.01, bodyH / 2, tx + tabW / 2 - 0.02, bodyH / 2 + r);
-    shape.lineTo(tx + tabW / 2 - 0.04, bodyH / 2 + tabH - r);
-    shape.quadraticCurveTo(tx + tabW / 2 - 0.05, bodyH / 2 + tabH, tx + tabW / 2 - 0.05 - r, bodyH / 2 + tabH);
-    shape.lineTo(tx - tabW / 2 + 0.05 + r, bodyH / 2 + tabH);
-    shape.quadraticCurveTo(tx - tabW / 2 + 0.05, bodyH / 2 + tabH, tx - tabW / 2 + 0.04, bodyH / 2 + tabH - r);
-    shape.lineTo(tx - tabW / 2 + 0.02, bodyH / 2 + r);
-    shape.quadraticCurveTo(tx - tabW / 2 - 0.01, bodyH / 2, tx - tabW / 2 - 0.06, bodyH / 2);
-    shape.lineTo(-hw, bodyH / 2);
-    shape.closePath();
-
-    const geo = new THREE.ExtrudeGeometry(shape, { depth: 0.014, bevelEnabled: false });
-    geo.rotateX(-Math.PI / 2);
-
-    const mesh = new THREE.Mesh(
-      geo,
-      new THREE.MeshStandardMaterial({ color: bgHex, roughness: 0.72, metalness: 0.04 })
-    );
-    mesh.position.set(0, yHeight, zPos);
-    mesh.castShadow = true;
-    mesh.receiveShadow = true;
-
-    // Crisp editorial "( LABEL )" canvas strip right on top of the tab ear!
-    const lc = document.createElement('canvas');
-    lc.width = 384;
-    lc.height = 96;
-    const lctx = lc.getContext('2d')!;
-    lctx.clearRect(0, 0, 384, 96);
-    lctx.fillStyle = fgHex;
-    lctx.font = '700 34px "JetBrains Mono", monospace';
-    lctx.textAlign = 'center';
-    lctx.textBaseline = 'middle';
-    lctx.fillText(`( ${label} )`, 192, 48);
-    const lTex = new THREE.CanvasTexture(lc);
-    lTex.colorSpace = THREE.SRGBColorSpace;
-    const labelPlane = new THREE.Mesh(
-      new THREE.PlaneGeometry(tabW * 0.9, tabH * 0.88),
-      new THREE.MeshBasicMaterial({ map: lTex, transparent: true, depthWrite: false })
-    );
-    labelPlane.rotation.x = -Math.PI / 2;
-    labelPlane.position.set(tx, 0.016, -(bodyH / 2 + tabH / 2));
-    mesh.add(labelPlane);
-
-    if (sheetId) {
-      mesh.userData.sheetId = sheetId;
-      labelPlane.userData.sheetId = sheetId;
-    }
-    return mesh;
-  };
-
-  // Add 4 cleanly staggered cobalt-blue & editorial off-white index divider tabs behind the papers!
-  const tabConfigs: [string, string, string, number, number, number, FolderSheetId | undefined][] = [
-    ['EDUCATION', '#f0f1f5', '#141418', 0.35, 0.012, -1.78, 'school'],
-    ['ORGS', '#0044ff', '#ffffff', 0.13, 0.018, -1.70, 'organizations'],
-    ['EXPERIENCE', '#f0f1f5', '#141418', -0.11, 0.024, -1.62, 'experience'],
-    ['2026', '#0044ff', '#ffffff', -0.35, 0.030, -1.54, undefined],
-  ];
-  tabConfigs.forEach(([label, bg, fg, normX, yH, zP, sid]) => {
-    folderGroup.add(makeIndexDividerTab(label, bg, fg, normX, yH, zP, sid));
-  });
+  // Index divider tabs removed for a cleaner, lighter folder silhouette.
 
   sheets.forEach((s) => {
     const tex = createNoteSheetTexture(s.bg, s.title, s.lines);
@@ -729,19 +648,17 @@ export function buildDeskScene(scene: THREE.Scene, megadeskCallbacks: MegadeskCa
 
   // 6. Catherine's 3D Figurine (ARNADO3D.glb) LAYING FLAT behind the laptop — click to stand, walk & lay back down!
   let figurine: ArnadoFigurineController | null = null;
-  setTimeout(() => {
-    gltfLoader.load(
-      '/models/ARNADO3D.glb',
-      (gltf) => {
-        figurine = new ArnadoFigurineController(gltf.scene, circleShadowTex);
-        scene.add(figurine.group);
-        tagInteractive(figurine.group, 'figurine');
-        interactiveRoots.set('figurine', figurine.group);
-      },
-      undefined,
-      (err) => console.error('Failed to load ARNADO3D.glb:', err)
-    );
-  }, 350);
+  gltfLoader.load(
+    '/models/ARNADO3D.glb',
+    (gltf) => {
+      figurine = new ArnadoFigurineController(gltf.scene, circleShadowTex);
+      scene.add(figurine.group);
+      tagInteractive(figurine.group, 'figurine');
+      interactiveRoots.set('figurine', figurine.group);
+    },
+    undefined,
+    (err) => console.error('Failed to load ARNADO3D.glb:', err)
+  );
 
   // 7. Left Side: Clean Catherine Arnado LanyardIdCard + Tactical Carabiner + Static Sculpted HCDC ID Lace
   const { root: idCardGroup, cardPivot: idCardPivot, collarAnchor } = buildKattoIdCardAssembly();

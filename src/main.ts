@@ -2,15 +2,10 @@ import './style.css';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
-import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
-import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
-import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
-import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 import { buildDeskScene, type FolderSheetId, type InteractiveTarget } from './desk';
 import type { MacroKeyAction } from './deskExtras';
 import type { MegadeskPropId } from './megadeskProps';
 import { startArcadeLoader } from './arcadeLoader';
-import { FilmicDeskShader } from './fx';
 import { LaptopChromeController } from './laptopBrowser';
 import { foley } from './sound';
 import {
@@ -40,41 +35,30 @@ soundBtn.addEventListener('click', () => {
   if (!foley.muted) foley.playTap(1040);
 });
 
-// Renderer
+// Ultra-Light Direct WebGL Renderer (zero multi-pass EffectComposer overhead — silky 60 FPS!)
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
-renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.shadowMap.type = THREE.PCFShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 0.92;
+renderer.toneMappingExposure = 0.94;
 
 // Scene & Studio Environment
 const scene = new THREE.Scene();
 scene.background = new THREE.Color('#09090b');
 
 const pmrem = new THREE.PMREMGenerator(renderer);
-scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+const envRT = pmrem.fromScene(new RoomEnvironment(), 0.04);
+scene.environment = envRT.texture;
 scene.environmentIntensity = 0.42;
+pmrem.dispose();
 
 // Camera (macro top-down perspective framing the clean curated desk)
 const camera = new THREE.PerspectiveCamera(32, window.innerWidth / window.innerHeight, 0.1, 100);
 const DEFAULT_CAM_POS = new THREE.Vector3(-0.48, 11.75, 1.48);
 const DEFAULT_TARGET = new THREE.Vector3(-0.48, 0, 0.05);
 camera.position.copy(DEFAULT_CAM_POS);
-
-// Crisp Studio Post-Processing Pipeline (No paper-washing bloom!)
-const composer = new EffectComposer(renderer);
-composer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-composer.setSize(window.innerWidth, window.innerHeight);
-
-const renderPass = new RenderPass(scene, camera);
-composer.addPass(renderPass);
-
-// Tone-map & linear->sRGB first, then apply subtle optical vignette & analog grain in display space
-composer.addPass(new OutputPass());
-const filmicPass = new ShaderPass(FilmicDeskShader);
-composer.addPass(filmicPass);
 
 // Controls (orbit + smooth pan across the full 20-object Studio Megadesk!)
 const controls = new OrbitControls(camera, renderer.domElement);
@@ -94,11 +78,11 @@ controls.target.copy(DEFAULT_TARGET);
 const hemiLight = new THREE.HemisphereLight('#f2eee8', '#18141c', 0.48);
 scene.add(hemiLight);
 
-// Warm overhead softbox key light
+// Warm overhead softbox key light (1024 shadow map = 4x lighter GPU shadow pass!)
 const keyLight = new THREE.DirectionalLight('#fff4e8', 1.42);
 keyLight.position.set(3.4, 9.6, 3.1);
 keyLight.castShadow = true;
-keyLight.shadow.mapSize.set(2048, 2048);
+keyLight.shadow.mapSize.set(1024, 1024);
 keyLight.shadow.camera.near = 1;
 keyLight.shadow.camera.far = 24;
 keyLight.shadow.camera.left = -7;
@@ -289,8 +273,13 @@ function getHoveredTarget(): InteractiveTarget {
   return null;
 }
 
+let lastHoverRaycastAt = 0;
 canvas.addEventListener('pointermove', (e) => {
   updatePointer(e);
+  const now = performance.now();
+  if (now - lastHoverRaycastAt < 40) return;
+  lastHoverRaycastAt = now;
+
   hoveredSheet = getHoveredSheet();
   hoveredTarget = getHoveredTarget();
 
@@ -426,20 +415,19 @@ window.addEventListener('resize', () => {
   camera.aspect = w / h;
   camera.updateProjectionMatrix();
   renderer.setSize(w, h);
-  composer.setSize(w, h);
 });
 
 const clock = new THREE.Clock();
 
 function animate() {
   requestAnimationFrame(animate);
+  // Pause WebGL rendering while full-screen iPad Visual Archive overlay is open (0% background GPU!)
+  if (activeTarget === 'ipad' && !isCameraTransitioning) return;
+
   const dt = Math.min(clock.getDelta(), 0.05);
   const elapsed = clock.elapsedTime;
   const damp = 1 - Math.exp(-7.0 * dt);
   const hoverDamp = 1 - Math.exp(-11.0 * dt);
-
-  // Update GLSL post-processing
-  filmicPass.uniforms.uTime.value = elapsed;
 
   // Camera transition or gentle living studio parallax when idle
   if (isCameraTransitioning) {
@@ -629,7 +617,7 @@ function animate() {
   rig.megadesk.update(dt);
 
   controls.update();
-  composer.render();
+  renderer.render(scene, camera);
 
   // Sync live interactive Chrome Browser overlay AFTER camera/controls update (zero 1-frame lag!)
   const showChrome = isLaptop && rig.laptopLidPivot.rotation.x < -1.55;
