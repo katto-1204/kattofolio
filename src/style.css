@@ -1199,3 +1199,306 @@ body {
   background: #dc2626;
   transform: translateY(-1px);
 }
+
+/* ================= Live iOS 18 iPhone Camera Overlay ================= */
+.icam-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  background: rgba(6, 6, 9, 0.72);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transition: opacity 0.24s ease;
+}
+.icam-overlay.open { opacity: 1; }
+.icam-overlay[hidden] { display: none; }
+
+.icam-phone {
+  position: relative;
+  width: min(92vw, 390px);
+  height: min(90vh, 790px);
+  background: #000000;
+  border-radius: 46px;
+  border: 6px solid #1e1e23;
+  box-shadow: 0 32px 90px rgba(0, 0, 0, 0.85), inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 14px 12px 10px;
+  font-family: -apple-system, BlinkMacSystemFont, 'Manrope', sans-serif;
+}
+
+.icam-island {
+  width: 108px;
+  height: 26px;
+  background: #000;
+  border-radius: 999px;
+  margin: 0 auto 10px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  flex-shrink: 0;
+}
+
+.icam-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 0 4px 10px;
+  flex-shrink: 0;
+}
+
+.icam-ctrl {
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: rgba(255, 255, 255, 0.82);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  padding: 5px 10px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+.icam-ctrl.active {
+  background: #facc15;
+  border-color: #facc15;
+  color: #09090b;
+}
+.icam-close {
+  background: rgba(220, 38, 38, 0.22);
+  border-color: rgba(239, 68, 68, 0.45);
+  color: #fff;
+}
+
+.icam-vf {
+  position: relative;
+  flex: 1;
+  border-radius: 20px;
+  overflow: hidden;
+  background: #0d0d10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: crosshair;
+}
+.icam-vf.mode-square video {
+  aspect-ratio: 1 / 1;
+  height: auto;
+}
+.icam-vf.mode-portrait::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  box-shadow: inset 0 0 65px 18px rgba(0, 0, 0, 0.62);
+  pointer-events: none;
+}
+
+#icam-video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.22s ease, filter 0.2s ease;
+}
+
+.icam-grid {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.22) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.22) 1px, transparent 1px);
+  background-size: 33.33% 33.33%;
+}
+.icam-grid[hidden] { display: none; }
+
+.icam-focus {
+  position: absolute;
+  width: 58px;
+  height: 58px;
+  border: 1.5px solid #facc15;
+  border-radius: 4px;
+  transform: translate(-50%, -50%) scale(1.25);
+  opacity: 0;
+  pointer-events: none;
+}
+.icam-focus.pulse {
+  animation: icamFocus 0.75s ease forwards;
+}
+@keyframes icamFocus {
+  0% { opacity: 1; transform: translate(-50%, -50%) scale(1.3); }
+  25% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(1); }
+}
+
+.icam-flash {
+  position: absolute;
+  inset: 0;
+  background: #ffffff;
+  opacity: 0;
+  pointer-events: none;
+}
+.icam-flash.fire {
+  animation: icamFlash 0.28s ease-out;
+}
+@keyframes icamFlash {
+  0% { opacity: 0.92; }
+  100% { opacity: 0; }
+}
+
+.icam-fallback {
+  position: absolute;
+  inset: 0;
+  background: #0b0b0e;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 24px;
+  gap: 8px;
+  color: #f4f4f5;
+}
+.icam-fallback[hidden] { display: none; }
+.icam-fallback p { font-size: 16px; font-weight: 700; }
+.icam-fallback span { font-size: 12.5px; color: #a1a1aa; line-height: 1.4; }
+.icam-fallback button {
+  margin-top: 8px;
+  background: #facc15;
+  color: #09090b;
+  border: none;
+  border-radius: 999px;
+  padding: 8px 18px;
+  font-weight: 700;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.icam-zoom-bar {
+  position: absolute;
+  bottom: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 6px;
+  background: rgba(0, 0, 0, 0.52);
+  padding: 4px 6px;
+  border-radius: 999px;
+  backdrop-filter: blur(8px);
+}
+.icam-zoom-bar button {
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  border: none;
+  background: transparent;
+  color: #e4e4e7;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.icam-zoom-bar button.active {
+  background: rgba(255, 255, 255, 0.2);
+  color: #facc15;
+}
+
+.icam-filters {
+  display: flex;
+  gap: 6px;
+  justify-content: center;
+  padding: 10px 2px 4px;
+  flex-shrink: 0;
+}
+.icam-filter-chip {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: #a1a1aa;
+  font-size: 10.5px;
+  font-weight: 600;
+  padding: 4px 9px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+.icam-filter-chip.active {
+  background: #ffffff;
+  color: #09090b;
+}
+
+.icam-modes {
+  display: flex;
+  justify-content: center;
+  gap: 18px;
+  padding: 8px 0 10px;
+  flex-shrink: 0;
+}
+.icam-modes button {
+  background: transparent;
+  border: none;
+  color: rgba(255, 255, 255, 0.55);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  cursor: pointer;
+}
+.icam-modes button.active { color: #facc15; }
+
+.icam-dock {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 20px 10px;
+  flex-shrink: 0;
+}
+
+.icam-thumb {
+  width: 48px;
+  height: 48px;
+  border-radius: 10px;
+  border: 1.5px solid rgba(255, 255, 255, 0.22);
+  background: #141418;
+  overflow: hidden;
+  padding: 0;
+  cursor: pointer;
+}
+.icam-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: none;
+}
+.icam-thumb.has-shot img { display: block; }
+
+.icam-shutter {
+  width: 68px;
+  height: 68px;
+  border-radius: 999px;
+  border: 4px solid #ffffff;
+  background: #ffffff;
+  box-shadow: inset 0 0 0 3px #000000;
+  cursor: pointer;
+  transition: transform 0.12s ease;
+}
+.icam-shutter:active { transform: scale(0.9); }
+
+.icam-flip {
+  width: 48px;
+  height: 48px;
+  border-radius: 999px;
+  border: none;
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+  font-size: 20px;
+  cursor: pointer;
+}
+
+.icam-home-bar {
+  width: 120px;
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.45);
+  margin: 4px auto 0;
+  flex-shrink: 0;
+}

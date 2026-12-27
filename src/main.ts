@@ -7,6 +7,7 @@ import type { MacroKeyAction } from './deskExtras';
 import type { MegadeskPropId } from './megadeskProps';
 import { startArcadeLoader } from './arcadeLoader';
 import { LaptopChromeController } from './laptopBrowser';
+import { IphoneCameraController } from './iphoneCamera';
 import { foley } from './sound';
 import {
   BIO_LINK_REGIONS,
@@ -114,6 +115,7 @@ scene.add(crimsonRim);
 // Interaction & Game-Feel State
 let rig!: ReturnType<typeof buildDeskScene>;
 const laptopChrome = new LaptopChromeController();
+const iphoneCamera = new IphoneCameraController();
 type InspectableTarget = 'laptop' | 'folder' | 'tools' | 'phone' | 'idcard' | 'ipad' | null;
 let activeTarget: InspectableTarget = null;
 let hoveredTarget: InteractiveTarget = null;
@@ -339,6 +341,8 @@ canvas.addEventListener('pointerup', (e) => {
     foley.playTap(1150);
     if (linkHit.action === 'phone') {
       setActiveTarget('phone');
+    } else if (linkHit.action === 'camera') {
+      iphoneCamera.open();
     }
     return;
   }

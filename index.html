@@ -228,6 +228,53 @@
       </div>
     </div>
 
+    <!-- Live Interactive iOS 18 iPhone Camera Overlay -->
+    <div id="iphone-camera-overlay" class="icam-overlay" hidden aria-label="iPhone Camera">
+      <div class="icam-phone">
+        <div class="icam-island" aria-hidden="true"></div>
+        <div class="icam-topbar">
+          <button id="icam-flash-btn" class="icam-ctrl" type="button">⚡ OFF</button>
+          <button id="icam-grid-btn" class="icam-ctrl active" type="button">GRID</button>
+          <button id="icam-mirror-btn" class="icam-ctrl active" type="button">MIRROR</button>
+          <button id="icam-close" class="icam-ctrl icam-close" type="button" aria-label="Close Camera">✕</button>
+        </div>
+
+        <div id="icam-vf" class="icam-vf">
+          <video id="icam-video" autoplay playsinline muted></video>
+          <div id="icam-grid" class="icam-grid" aria-hidden="true"></div>
+          <div id="icam-focus" class="icam-focus" aria-hidden="true"></div>
+          <div id="icam-flash" class="icam-flash" aria-hidden="true"></div>
+          <div id="icam-fallback" class="icam-fallback" hidden>
+            <p>Camera access needed</p>
+            <span>Allow webcam permission in your browser to use the live iPhone camera.</span>
+            <button id="icam-retry" type="button">Enable Camera</button>
+          </div>
+          <div class="icam-zoom-bar">
+            <button type="button" data-zoom="0.85">.5</button>
+            <button type="button" data-zoom="1" class="active">1×</button>
+            <button type="button" data-zoom="1.6">2×</button>
+          </div>
+        </div>
+
+        <div id="icam-filters" class="icam-filters"></div>
+
+        <div class="icam-modes">
+          <button type="button" data-mode="square">SQUARE</button>
+          <button type="button" data-mode="photo" class="active">PHOTO</button>
+          <button type="button" data-mode="portrait">PORTRAIT</button>
+        </div>
+
+        <div class="icam-dock">
+          <button id="icam-thumb-btn" class="icam-thumb" type="button" title="Download last photo">
+            <img id="icam-thumb-img" alt="Last capture" />
+          </button>
+          <button id="icam-shutter" class="icam-shutter" type="button" aria-label="Take Photo"></button>
+          <button id="icam-flip" class="icam-flip" type="button" aria-label="Flip Camera">↻</button>
+        </div>
+        <div class="icam-home-bar" aria-hidden="true"></div>
+      </div>
+    </div>
+
     <!-- Minimal iMessage Developer Welcome Overlay -->
     <div id="dev-welcome" class="dev-welcome" hidden aria-label="Message from Catherine">
       <button id="dev-skip" class="dev-skip" type="button">skip</button>

@@ -1955,7 +1955,7 @@ export interface ClickableRegion {
   vMax: number;
   label: string;
   href?: string;
-  action?: 'phone';
+  action?: 'phone' | 'camera';
 }
 
 export const LAPTOP_PROJECT_REGIONS: ClickableRegion[] = [
@@ -1971,6 +1971,7 @@ export const PHONE_NOTIF_REGIONS: ClickableRegion[] = [
   { uMin: 0.03, uMax: 0.97, vMin: 0.203, vMax: 0.260, label: 'Calendar', href: 'https://cal.com/catherine-arnado-qjp0c2' },
   { uMin: 0.03, uMax: 0.97, vMin: 0.146, vMax: 0.203, label: 'Instagram', href: 'https://instagram.com/katto.jsx' },
   { uMin: 0.03, uMax: 0.97, vMin: 0.088, vMax: 0.146, label: 'FGWB PH', href: 'https://forgirlswhobuild.com/card/FGWB-34799' },
+  { uMin: 0.72, uMax: 0.96, vMin: 0.015, vMax: 0.095, label: 'Camera', action: 'camera' },
 ];
 
 export const BIO_LINK_REGIONS: ClickableRegion[] = [
