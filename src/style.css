@@ -1674,3 +1674,25 @@ body {
   cursor: pointer;
 }
 .tour-skip:hover { color: #ffffff; }
+
+/* ================= Post-Tour Minimal Developer Sign-Off Chat ================= */
+.tour-outro {
+  position: fixed;
+  bottom: 28px;
+  left: 28px;
+  z-index: 84;
+  padding-left: 42px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 7px;
+  pointer-events: none;
+  opacity: 1;
+  transition: opacity 0.55s ease, transform 0.55s ease;
+  font-family: -apple-system, BlinkMacSystemFont, 'Manrope', sans-serif;
+}
+.tour-outro[hidden] { display: none; }
+.tour-outro.fading {
+  opacity: 0;
+  transform: translateY(10px);
+}

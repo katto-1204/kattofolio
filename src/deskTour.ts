@@ -62,7 +62,7 @@ export class DeskCursorGuide {
     this.stepCounter = document.getElementById('tour-step') as HTMLSpanElement;
 
     this.nextBtn.addEventListener('click', () => this.nextStop());
-    this.skipBtn.addEventListener('click', () => this.endTour());
+    this.skipBtn.addEventListener('click', () => this.endTour(false));
 
     window.addEventListener('pointermove', (e) => {
       if (!this.tourActive) {
@@ -131,13 +131,43 @@ export class DeskCursorGuide {
   private nextStop() {
     this.tourIdx++;
     if (this.tourIdx >= TOUR_STOPS.length) {
-      this.endTour();
+      this.endTour(true);
     } else {
       this.showStop(this.tourIdx);
     }
   }
 
-  public endTour() {
+  private playOutroChat() {
+    const outro = document.getElementById('tour-outro') as HTMLDivElement | null;
+    const b1 = document.getElementById('outro-b1') as HTMLDivElement | null;
+    const b2 = document.getElementById('outro-b2') as HTMLDivElement | null;
+    if (!outro || !b1 || !b2) return;
+
+    outro.hidden = false;
+    outro.classList.remove('fading');
+    b1.classList.remove('show');
+    b2.classList.remove('show');
+
+    window.setTimeout(() => {
+      b1.classList.add('show');
+      foley.playTap(860);
+    }, 220);
+
+    window.setTimeout(() => {
+      b2.classList.add('show');
+      foley.playTap(980);
+    }, 1050);
+
+    window.setTimeout(() => {
+      outro.classList.add('fading');
+    }, 5200);
+
+    window.setTimeout(() => {
+      outro.hidden = true;
+    }, 5800);
+  }
+
+  public endTour(completed = false) {
     this.tourActive = false;
     window.clearInterval(this.typeTimer);
     window.clearTimeout(this.autoTimer);
@@ -145,6 +175,7 @@ export class DeskCursorGuide {
     this.controlsEl.hidden = true;
     document.getElementById('hint-pill')?.classList.remove('hidden');
     this.lastHoverKey = null;
+    if (completed) this.playOutroChat();
   }
 
   /** Called every frame in main.ts animate() for butter-smooth cursor glide + hover callouts */
