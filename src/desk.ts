@@ -1,0 +1,634 @@
+import * as THREE from 'three';
+import { DRACOLoader } from 'three/examples/jsm/loaders/DRACOLoader.js';
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { buildKattoIdCardAssembly } from './idCard';
+import { HcdcVerletLanyard } from './hcdcLanyard';
+import { ArnadoFigurineController } from './figurine';
+import { MonsterCanController } from './monsterCan';
+import { IpadTabletRig, MacroPadRig } from './deskExtras';
+import { MegadeskPropCollection, type MegadeskCallbacks, type MegadeskPropId } from './megadeskProps';
+import {
+  createBadgeStickerTexture,
+  createBioSheetTexture,
+  createContactShadowTexture,
+  createFolderCoverTexture,
+  createKeyboardTexture,
+  createLaptopScreenTexture,
+  createMatrixStickerTexture,
+  createNoteSheetTexture,
+  createPaperNormalMap,
+  createPhoneScreenTexture,
+  createToolsSlipTexture,
+} from './textures';
+
+export type InteractiveTarget =
+  | 'laptop'
+  | 'folder'
+  | 'tools'
+  | 'phone'
+  | 'idcard'
+  | 'coffee'
+  | 'figurine'
+  | 'macropad'
+  | 'ipad'
+  | MegadeskPropId
+  | null;
+export type FolderSheetId = 'experience' | 'organizations' | 'school';
+
+export interface FolderSheetEntry {
+  id: FolderSheetId;
+  mesh: THREE.Mesh;
+  restPos: THREE.Vector3;
+  restRotZ: number;
+}
+
+export interface DeskSceneRig {
+  interactiveRoots: Map<Exclude<InteractiveTarget, null>, THREE.Object3D>;
+  laptopLidPivot: THREE.Group;
+  folderCoverPivot: THREE.Group;
+  folderSheets: FolderSheetEntry[];
+  phoneGroup: THREE.Group;
+  idCardGroup: THREE.Group;
+  idCardPivot: THREE.Group;
+  collarAnchor: THREE.Object3D;
+  hcdcLanyard: HcdcVerletLanyard;
+  monsterCan: MonsterCanController;
+  laptopScreenMesh: THREE.Mesh;
+  phoneScreenMesh: THREE.Mesh;
+  bioSheetMesh: THREE.Mesh;
+  laptopScreenMat: THREE.MeshStandardMaterial;
+  phoneScreenMat: THREE.MeshStandardMaterial;
+  kbMat: THREE.MeshStandardMaterial;
+  powerLedMat: THREE.MeshStandardMaterial;
+  laptopLight: THREE.PointLight;
+  phoneLight: THREE.PointLight;
+  macroPad: MacroPadRig;
+  ipad: IpadTabletRig;
+  megadesk: MegadeskPropCollection;
+  getFigurine: () => ArnadoFigurineController | null;
+}
+
+function roundedRectShape(w: number, h: number, r: number): THREE.Shape {
+  const s = new THREE.Shape();
+  const x = -w / 2;
+  const y = -h / 2;
+  s.moveTo(x + r, y);
+  s.lineTo(x + w - r, y);
+  s.quadraticCurveTo(x + w, y, x + w, y + r);
+  s.lineTo(x + w, y + h - r);
+  s.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+  s.lineTo(x + r, y + h);
+  s.quadraticCurveTo(x, y + h, x, y + h - r);
+  s.lineTo(x, y + r);
+  s.quadraticCurveTo(x, y, x + r, y);
+  return s;
+}
+
+function makeRoundedSlab(w: number, d: number, h: number, r: number): THREE.BufferGeometry {
+  const shape = roundedRectShape(w, d, r);
+  const geo = new THREE.ExtrudeGeometry(shape, {
+    depth: h,
+    bevelEnabled: true,
+    bevelThickness: Math.min(0.014, h * 0.25),
+    bevelSize: Math.min(0.014, r * 0.25),
+    bevelSegments: 4,
+  });
+  geo.rotateX(-Math.PI / 2);
+  geo.center();
+  return geo;
+}
+
+function makeTabbedFolderGeo(w: number, d: number, h: number): THREE.BufferGeometry {
+  const s = new THREE.Shape();
+  const hw = w / 2;
+  const hd = d / 2;
+  const tabW = w * 0.34;
+  const tabH = 0.22;
+  s.moveTo(-hw, -hd);
+  s.lineTo(hw, -hd);
+  s.lineTo(hw, hd - tabH);
+  s.lineTo(-hw + tabW + 0.16, hd - tabH);
+  s.quadraticCurveTo(-hw + tabW + 0.04, hd - tabH, -hw + tabW - 0.04, hd);
+  s.lineTo(-hw + 0.08, hd);
+  s.quadraticCurveTo(-hw, hd, -hw, hd - 0.08);
+  s.closePath();
+
+  const geo = new THREE.ExtrudeGeometry(s, { depth: h, bevelEnabled: false });
+  geo.rotateX(-Math.PI / 2);
+  const pos = geo.attributes.position;
+  const uv = geo.attributes.uv;
+  for (let i = 0; i < pos.count; i++) {
+    uv.setXY(i, (pos.getX(i) + hw) / w, 1 - (pos.getZ(i) + hd) / d);
+  }
+  uv.needsUpdate = true;
+  return geo;
+}
+
+function addContactShadow(
+  parent: THREE.Object3D,
+  w: number,
+  d: number,
+  y: number,
+  tex: THREE.CanvasTexture,
+  opacity = 0.65
+) {
+  const mesh = new THREE.Mesh(
+    new THREE.PlaneGeometry(w, d),
+    new THREE.MeshBasicMaterial({ map: tex, transparent: true, opacity, depthWrite: false })
+  );
+  mesh.rotation.x = -Math.PI / 2;
+  mesh.position.y = y;
+  mesh.raycast = () => {};
+  parent.add(mesh);
+}
+
+function tagInteractive(obj: THREE.Object3D, id: Exclude<InteractiveTarget, null>) {
+  obj.traverse((child) => {
+    child.userData.interactiveId = id;
+  });
+}
+
+export function buildDeskScene(scene: THREE.Scene, megadeskCallbacks: MegadeskCallbacks): DeskSceneRig {
+  const interactiveRoots = new Map<Exclude<InteractiveTarget, null>, THREE.Object3D>();
+  const loader = new THREE.TextureLoader();
+
+  // Configure GLTFLoader with local DRACOLoader so ARNADO3D.glb & ferrari.glb load with zero errors!
+  const dracoLoader = new DRACOLoader();
+  dracoLoader.setDecoderPath('/draco/');
+  const gltfLoader = new GLTFLoader();
+  gltfLoader.setDRACOLoader(dracoLoader);
+
+  const loadPhotoTex = (url: string, repeatX = 1, repeatY = 1, isColor = true) => {
+    const t = loader.load(url);
+    t.anisotropy = 16;
+    if (isColor) t.colorSpace = THREE.SRGBColorSpace;
+    if (repeatX !== 1 || repeatY !== 1) {
+      t.wrapS = THREE.RepeatWrapping;
+      t.wrapT = THREE.RepeatWrapping;
+      t.repeat.set(repeatX, repeatY);
+    }
+    return t;
+  };
+
+  const feltPhotoMap = loadPhotoTex('/textures/felt.jpg', 7, 5, true);
+  const feltPhotoBump = loadPhotoTex('/textures/felt.jpg', 7, 5, false);
+  const paperPhotoBump = loadPhotoTex('/textures/paper_creased.jpg', 1, 1, false);
+  const monsterWrapMap = loadPhotoTex('/textures/monster_ultra_wrap.jpg', 1, 1, true);
+  const monsterWrapBump = loadPhotoTex('/textures/monster_ultra_wrap.jpg', 1, 1, false);
+
+  const paperNormal = createPaperNormalMap();
+  const rectShadowTex = createContactShadowTexture(false);
+  const circleShadowTex = createContactShadowTexture(true);
+
+  // 1. Oversized Photorealistic Charcoal Wool Felt Desk Mat
+  const desk = new THREE.Mesh(
+    new THREE.PlaneGeometry(36, 24),
+    new THREE.MeshStandardMaterial({
+      map: feltPhotoMap,
+      bumpMap: feltPhotoBump,
+      bumpScale: 0.032,
+      roughness: 0.94,
+      metalness: 0.02,
+    })
+  );
+  desk.rotation.x = -Math.PI / 2;
+  desk.receiveShadow = true;
+  scene.add(desk);
+
+  // 2. Anodized Space-Grey Laptop with Keyboard & Katto.jsx Vinyl Stickers
+  const laptopGroup = new THREE.Group();
+  laptopGroup.position.set(-0.22, 0.055, -0.02);
+  laptopGroup.rotation.y = 0.045;
+  scene.add(laptopGroup);
+  addContactShadow(laptopGroup, 5.25, 3.75, -0.05, rectShadowTex, 0.72);
+
+  const alumMat = new THREE.MeshStandardMaterial({
+    color: '#4e5057',
+    roughness: 0.28,
+    metalness: 0.86,
+  });
+
+  const baseMesh = new THREE.Mesh(makeRoundedSlab(4.75, 3.25, 0.09, 0.14), alumMat);
+  baseMesh.castShadow = true;
+  baseMesh.receiveShadow = true;
+  laptopGroup.add(baseMesh);
+
+  const kbTex = createKeyboardTexture();
+  const kbMat = new THREE.MeshStandardMaterial({
+    map: kbTex,
+    emissiveMap: kbTex,
+    emissive: new THREE.Color('#ff3b3b'),
+    emissiveIntensity: 0.0,
+    roughness: 0.58,
+    metalness: 0.14,
+  });
+  const kb = new THREE.Mesh(new THREE.PlaneGeometry(4.05, 1.45), kbMat);
+  kb.rotation.x = -Math.PI / 2;
+  kb.position.set(0, 0.06, -0.35);
+  laptopGroup.add(kb);
+
+  // Machined black rubber hinge clutch bar + crimson status power LED
+  const hingeBar = new THREE.Mesh(
+    new THREE.BoxGeometry(3.25, 0.055, 0.12),
+    new THREE.MeshStandardMaterial({ color: '#141418', roughness: 0.55, metalness: 0.3 })
+  );
+  hingeBar.position.set(0, 0.055, -1.56);
+  laptopGroup.add(hingeBar);
+
+  const powerLedMat = new THREE.MeshStandardMaterial({
+    color: '#ef4444',
+    emissive: new THREE.Color('#ff2a2a'),
+    emissiveIntensity: 1.8,
+    roughness: 0.2,
+  });
+  const powerLed = new THREE.Mesh(new THREE.SphereGeometry(0.022, 12, 12), powerLedMat);
+  powerLed.position.set(2.05, 0.06, 1.42);
+  laptopGroup.add(powerLed);
+
+  const trackpad = new THREE.Mesh(
+    new THREE.BoxGeometry(1.42, 0.012, 0.9),
+    new THREE.MeshStandardMaterial({ color: '#3b3d42', roughness: 0.22, metalness: 0.76 })
+  );
+  trackpad.position.set(0, 0.055, 0.94);
+  laptopGroup.add(trackpad);
+
+  const laptopLidPivot = new THREE.Group();
+  laptopLidPivot.position.set(0, 0.06, -1.6);
+  laptopGroup.add(laptopLidPivot);
+
+  const lidMesh = new THREE.Mesh(makeRoundedSlab(4.75, 3.22, 0.06, 0.14), alumMat);
+  lidMesh.position.set(0, 0.03, 1.6);
+  lidMesh.castShadow = true;
+  lidMesh.receiveShadow = true;
+  laptopLidPivot.add(lidMesh);
+
+  // Glossy die-cut Katto.jsx stickers on laptop lid (peeking out & visible when folder moves!)
+  const matrixSticker = new THREE.Mesh(
+    new THREE.PlaneGeometry(1.62, 0.48),
+    new THREE.MeshPhysicalMaterial({ map: createMatrixStickerTexture(), roughness: 0.22, clearcoat: 0.85 })
+  );
+  matrixSticker.rotation.x = -Math.PI / 2;
+  matrixSticker.position.set(1.18, 0.075, 0.34);
+  laptopLidPivot.add(matrixSticker);
+
+  const stickerLeft = new THREE.Mesh(
+    new THREE.PlaneGeometry(0.95, 0.48),
+    new THREE.MeshPhysicalMaterial({
+      map: createBadgeStickerTexture('DAVAO', '7.19° N', '#b91c1c'),
+      roughness: 0.24,
+      clearcoat: 0.85,
+    })
+  );
+  stickerLeft.rotation.x = -Math.PI / 2;
+  stickerLeft.rotation.z = 0.08;
+  stickerLeft.position.set(-1.58, 0.075, 0.48);
+  laptopLidPivot.add(stickerLeft);
+
+  const stickerRight = new THREE.Mesh(
+    new THREE.PlaneGeometry(0.92, 0.46),
+    new THREE.MeshPhysicalMaterial({
+      map: createBadgeStickerTexture('FGWB', '#34799', '#141418'),
+      roughness: 0.24,
+      clearcoat: 0.85,
+    })
+  );
+  stickerRight.rotation.x = -Math.PI / 2;
+  stickerRight.rotation.z = -0.1;
+  stickerRight.position.set(1.72, 0.075, 2.48);
+  laptopLidPivot.add(stickerRight);
+
+  const laptopScreenTex = createLaptopScreenTexture();
+  const laptopScreenMat = new THREE.MeshStandardMaterial({
+    map: laptopScreenTex,
+    emissiveMap: laptopScreenTex,
+    emissive: new THREE.Color('#ffffff'),
+    emissiveIntensity: 0.0,
+    roughness: 0.42,
+    metalness: 0.05,
+  });
+  const laptopScreenMesh = new THREE.Mesh(new THREE.PlaneGeometry(4.42, 2.82), laptopScreenMat);
+  laptopScreenMesh.rotation.x = Math.PI / 2;
+  laptopScreenMesh.position.set(0, -0.022, 1.6);
+  laptopLidPivot.add(laptopScreenMesh);
+
+  // Subtle webcam lens on top bezel
+  const webcam = new THREE.Mesh(
+    new THREE.CircleGeometry(0.026, 16),
+    new THREE.MeshStandardMaterial({ color: '#09090b', roughness: 0.1, metalness: 0.9 })
+  );
+  webcam.rotation.x = Math.PI / 2;
+  webcam.position.set(0, -0.023, 3.09);
+  laptopLidPivot.add(webcam);
+
+  // Real-time screen light spill mounted on keyboard deck (zero self-glare on screen!)
+  const laptopLight = new THREE.PointLight('#ffdede', 0, 5.5, 1.8);
+  laptopLight.position.set(0, 0.55, 0.1);
+  laptopGroup.add(laptopLight);
+
+  tagInteractive(laptopGroup, 'laptop');
+  interactiveRoots.set('laptop', laptopGroup);
+
+  // 3. Obsidian Katto.jsx Portfolio Folder with Torn-Edge Sheets & Bio Sheet
+  // Seated cleanly above closed laptop lid (y=0.198) with no oversized black backing slab
+  const folderGroup = new THREE.Group();
+  folderGroup.position.set(-0.22, 0.198, 0.16);
+  folderGroup.rotation.y = -0.02;
+  scene.add(folderGroup);
+
+  const sheets: {
+    id: FolderSheetId;
+    x: number;
+    z: number;
+    rot: number;
+    y: number;
+    bg: string;
+    title: string;
+    lines: string[];
+  }[] = [
+    {
+      id: 'experience',
+      x: -1.16,
+      z: -0.62,
+      rot: 0.02,
+      y: 0.042,
+      bg: '#e4e4e7',
+      title: 'experience',
+      lines: [
+        'Full-Stack & AI Engineer',
+        'Visual & 3D Web Designer',
+        '• TunaEye Kiosk (CNN/YOLO)',
+        '• Secret Santa 3D (Three.js)',
+        '• CROSSCERT (HCDC OVPAA)',
+        '• CETSO Voting (500+ votes)',
+        '• HCDC Archive & ITS Hub',
+        '• U Are Dormed (Next.js)',
+        'Davao City, Philippines',
+      ],
+    },
+    {
+      id: 'organizations',
+      x: 0.02,
+      z: -0.66,
+      rot: -0.03,
+      y: 0.056,
+      bg: '#f4f4f5',
+      title: 'organizations',
+      lines: [
+        'HCDC ITS',
+        'Info Technology Society',
+        'CETSO',
+        'Eng & Tech Students Org',
+        'For Girls Who Build PH',
+        'Builder Card #FGWB-34799',
+        'GDG Davao',
+        'Google Developer Groups',
+      ],
+    },
+    {
+      id: 'school',
+      x: 1.18,
+      z: -0.58,
+      rot: -0.04,
+      y: 0.068,
+      bg: '#fee2e2',
+      title: 'school & certs',
+      lines: [
+        'Holy Cross of Davao College',
+        'BS Information Technology',
+        'Davao City, Philippines',
+        'Focus Areas:',
+        '• Full-Stack Web Apps',
+        '• Machine Learning & CV',
+        '• Interactive 3D / WebGL',
+        '• UI/UX & Brand Systems',
+      ],
+    },
+  ];
+
+  const folderSheets: FolderSheetEntry[] = [];
+
+  sheets.forEach((s) => {
+    const tex = createNoteSheetTexture(s.bg, s.title, s.lines);
+    const mat = new THREE.MeshStandardMaterial({
+      map: tex,
+      normalMap: paperNormal,
+      normalScale: new THREE.Vector2(0.35, 0.35),
+      roughness: 0.9,
+      transparent: true,
+      alphaTest: 0.45,
+    });
+    const mesh = new THREE.Mesh(new THREE.PlaneGeometry(1.42, 2.15), mat);
+    mesh.rotation.x = -Math.PI / 2;
+    mesh.rotation.z = s.rot;
+    mesh.position.set(s.x, s.y, s.z);
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
+    mesh.userData.sheetId = s.id;
+    folderGroup.add(mesh);
+    folderSheets.push({
+      id: s.id,
+      mesh,
+      restPos: new THREE.Vector3(s.x, s.y, s.z),
+      restRotZ: s.rot,
+    });
+  });
+
+  const bioSheetMesh = new THREE.Mesh(
+    new THREE.PlaneGeometry(3.45, 2.35),
+    new THREE.MeshStandardMaterial({
+      map: createBioSheetTexture(),
+      normalMap: paperNormal,
+      normalScale: new THREE.Vector2(0.3, 0.3),
+      roughness: 0.9,
+    })
+  );
+  bioSheetMesh.rotation.x = -Math.PI / 2;
+  bioSheetMesh.rotation.z = -0.015;
+  bioSheetMesh.position.set(-0.04, 0.075, 0.22);
+  bioSheetMesh.receiveShadow = true;
+  folderGroup.add(bioSheetMesh);
+
+  // Bottom-hinged folder cover
+  const folderCoverPivot = new THREE.Group();
+  folderCoverPivot.position.set(0, 0.082, 1.48);
+  folderGroup.add(folderCoverPivot);
+
+  const coverMat = new THREE.MeshStandardMaterial({
+    map: createFolderCoverTexture(),
+    bumpMap: paperPhotoBump,
+    bumpScale: 0.018,
+    normalMap: paperNormal,
+    normalScale: new THREE.Vector2(0.35, 0.35),
+    roughness: 0.84,
+  });
+  const coverMesh = new THREE.Mesh(makeTabbedFolderGeo(4.12, 2.66, 0.024), coverMat);
+  coverMesh.position.set(0, 0, -1.33);
+  coverMesh.castShadow = true;
+  coverMesh.receiveShadow = true;
+  folderCoverPivot.add(coverMesh);
+
+  const clipCurve = new THREE.CatmullRomCurve3([
+    new THREE.Vector3(1.52, 0.036, -2.52),
+    new THREE.Vector3(1.5, 0.036, -2.18),
+    new THREE.Vector3(1.6, 0.036, -2.16),
+    new THREE.Vector3(1.63, 0.036, -2.56),
+    new THREE.Vector3(1.55, 0.036, -2.6),
+    new THREE.Vector3(1.52, 0.036, -2.32),
+  ]);
+  const paperclip = new THREE.Mesh(
+    new THREE.TubeGeometry(clipCurve, 32, 0.013, 10, false),
+    new THREE.MeshStandardMaterial({ color: '#e4e4e7', roughness: 0.14, metalness: 0.98 })
+  );
+  paperclip.castShadow = true;
+  folderCoverPivot.add(paperclip);
+
+  tagInteractive(folderGroup, 'folder');
+  interactiveRoots.set('folder', folderGroup);
+
+  // 4. Interactive 500ml Monster Energy Ultra White Can (sealed -> crack open & fizz -> fall & slow spill!)
+  const monsterCan = new MonsterCanController(monsterWrapMap, monsterWrapBump, circleShadowTex);
+  scene.add(monsterCan.root);
+  tagInteractive(monsterCan.root, 'coffee');
+  interactiveRoots.set('coffee', monsterCan.root);
+
+  // 5. Torn-Edge Categorized Tools Slip + iPhone with Live Lockscreen
+  const toolsSlip = new THREE.Mesh(
+    new THREE.PlaneGeometry(1.85, 2.85),
+    new THREE.MeshStandardMaterial({
+      map: createToolsSlipTexture(),
+      normalMap: paperNormal,
+      normalScale: new THREE.Vector2(0.45, 0.45),
+      roughness: 0.9,
+      transparent: true,
+      alphaTest: 0.45,
+    })
+  );
+  toolsSlip.rotation.x = -Math.PI / 2;
+  toolsSlip.rotation.z = -0.05;
+  toolsSlip.position.set(3.15, 0.015, 0.92);
+  toolsSlip.receiveShadow = true;
+  scene.add(toolsSlip);
+  tagInteractive(toolsSlip, 'tools');
+  interactiveRoots.set('tools', toolsSlip);
+
+  const phoneGroup = new THREE.Group();
+  phoneGroup.position.set(3.42, 0.075, 0.98);
+  phoneGroup.rotation.y = -0.05;
+  scene.add(phoneGroup);
+  addContactShadow(phoneGroup, 1.5, 2.7, -0.065, rectShadowTex, 0.68);
+
+  const phoneBody = new THREE.Mesh(
+    makeRoundedSlab(1.22, 2.48, 0.1, 0.22),
+    new THREE.MeshStandardMaterial({ color: '#1b1b1f', roughness: 0.24, metalness: 0.92 })
+  );
+  phoneBody.castShadow = true;
+  phoneBody.receiveShadow = true;
+  phoneGroup.add(phoneBody);
+
+  const phoneScreenTex = createPhoneScreenTexture();
+  // True OLED physics: dark glass base prevents overhead keyLight diffuse washout while emissiveMap renders true-to-color portrait pixels
+  const phoneScreenMat = new THREE.MeshStandardMaterial({
+    map: phoneScreenTex,
+    color: new THREE.Color('#18181b'),
+    emissiveMap: phoneScreenTex,
+    emissive: new THREE.Color('#ffffff'),
+    emissiveIntensity: 0.45,
+    roughness: 0.28,
+    metalness: 0.06,
+    transparent: true,
+  });
+  const phoneScreenMesh = new THREE.Mesh(new THREE.PlaneGeometry(1.12, 2.36), phoneScreenMat);
+  phoneScreenMesh.rotation.x = -Math.PI / 2;
+  phoneScreenMesh.position.y = 0.072;
+  phoneGroup.add(phoneScreenMesh);
+
+  // Subtle neutral-warm OLED screen glow UNDER the phone (zero specular glare dot on the glass!)
+  const phoneLight = new THREE.PointLight('#f5ede8', 0, 4.5, 1.8);
+  phoneLight.position.set(0, -0.35, 0);
+  phoneGroup.add(phoneLight);
+
+  tagInteractive(phoneGroup, 'phone');
+  interactiveRoots.set('phone', phoneGroup);
+
+  // 6. Catherine's 3D Figurine (ARNADO3D.glb) LAYING FLAT behind the laptop — click to stand, walk & lay back down!
+  let figurine: ArnadoFigurineController | null = null;
+  setTimeout(() => {
+    gltfLoader.load(
+      '/models/ARNADO3D.glb',
+      (gltf) => {
+        figurine = new ArnadoFigurineController(gltf.scene, circleShadowTex);
+        scene.add(figurine.group);
+        tagInteractive(figurine.group, 'figurine');
+        interactiveRoots.set('figurine', figurine.group);
+      },
+      undefined,
+      (err) => console.error('Failed to load ARNADO3D.glb:', err)
+    );
+  }, 350);
+
+  // 7. Left Side: Clean Catherine Arnado LanyardIdCard + Tactical Carabiner + Static Sculpted HCDC ID Lace
+  const { root: idCardGroup, cardPivot: idCardPivot, collarAnchor } = buildKattoIdCardAssembly();
+  idCardGroup.position.set(-2.42, 0.34, 0.62);
+  idCardGroup.rotation.y = 0.54;
+  scene.add(idCardGroup);
+  addContactShadow(idCardGroup, 1.9, 2.55, -0.05, rectShadowTex, 0.42);
+
+  idCardGroup.updateMatrixWorld(true);
+  const initCollarPos = new THREE.Vector3();
+  const initCollarQuat = new THREE.Quaternion();
+  collarAnchor.getWorldPosition(initCollarPos);
+  collarAnchor.getWorldQuaternion(initCollarQuat);
+
+  const hcdcLanyard = new HcdcVerletLanyard(initCollarPos, initCollarQuat);
+  scene.add(hcdcLanyard.mesh);
+  // Attach rigidly to idCardGroup so it stays completely motionless at rest and moves smoothly with the badge
+  idCardGroup.attach(hcdcLanyard.mesh);
+
+  tagInteractive(idCardGroup, 'idcard');
+  interactiveRoots.set('idcard', idCardGroup);
+
+  // 8. Front-Left: Pin UI Brushed-Aluminum 3-Key Copy Paste Pad + USB-C Cable into MacBook
+  const macroPad = new MacroPadRig(rectShadowTex);
+  scene.add(macroPad.group);
+  scene.add(macroPad.cableGroup);
+  tagInteractive(macroPad.group, 'macropad');
+  interactiveRoots.set('macropad', macroPad.group);
+
+  // 9. Front-Left-Center: Space-Black iPad Pro + Magnetic Apple Pencil (Interactive Visual Archive!)
+  const ipad = new IpadTabletRig(rectShadowTex);
+  scene.add(ipad.group);
+  tagInteractive(ipad.group, 'ipad');
+  interactiveRoots.set('ipad', ipad.group);
+
+  // 10. Curated Accessories: Desk Clamp Architect Lamp and CV.PDF USB Drive
+  const megadesk = new MegadeskPropCollection(scene, rectShadowTex, circleShadowTex, megadeskCallbacks);
+  megadesk.roots.forEach((root, id) => {
+    interactiveRoots.set(id, root);
+  });
+
+  return {
+    interactiveRoots,
+    laptopLidPivot,
+    folderCoverPivot,
+    folderSheets,
+    phoneGroup,
+    idCardGroup,
+    idCardPivot,
+    collarAnchor,
+    hcdcLanyard,
+    monsterCan,
+    laptopScreenMesh,
+    phoneScreenMesh,
+    bioSheetMesh,
+    laptopScreenMat,
+    phoneScreenMat,
+    kbMat,
+    powerLedMat,
+    laptopLight,
+    phoneLight,
+    macroPad,
+    ipad,
+    megadesk,
+    getFigurine: () => figurine,
+  };
+}

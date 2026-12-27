@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KATTO.JSX // Visual Portfolio Archive</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&family=JetBrains+Mono:wght@500;700&family=Playfair+Display:ital,wght@0,600;1,600&display=swap" rel="stylesheet" />
+  <style>
+    @font-face {
+      font-family: 'Brier';
+      src: url('/fonts/Brier-Bold.woff2') format('woff2');
+      font-weight: 700;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    :root {
+      --bg: #111113;
+      --bg-deep: #09090b;
+      --border: rgba(255, 255, 255, 0.14);
+      --text: #f4f4f5;
+      --muted: #a1a1aa;
+      --crimson: #dc2626;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: radial-gradient(900px 500px at 50% 45%, #1d1d22 0%, var(--bg) 55%, var(--bg-deep) 100%);
+      color: var(--text);
+      font-family: 'Inter', -apple-system, sans-serif;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      user-select: none;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .mono { font-family: 'JetBrains Mono', monospace; }
+
+    /* Top Editorial Header (Kurosawa Archive style) */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 20px 30px 12px;
+      flex-shrink: 0;
+    }
+
+    .badge-btn {
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      padding: 6px 12px;
+      border: 1px solid rgba(255,255,255,0.28);
+      color: #e4e4e7;
+      background: rgba(255,255,255,0.03);
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .brand-center {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-align: center;
+    }
+
+    .brand-jp {
+      color: var(--crimson);
+      font-weight: 900;
+      font-size: 18px;
+      letter-spacing: 0.08em;
+    }
+
+    .brand-en {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      line-height: 1.15;
+      text-align: left;
+      text-transform: uppercase;
+    }
+
+    .header-right {
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      color: var(--muted);
+    }
+
+    /* Segmented Category Filter Bar (exact Kurosawa VHS shelf filter!) */
+    .filter-wrap {
+      display: flex;
+      justify-content: center;
+      padding: 6px 24px 18px;
+      flex-shrink: 0;
+    }
+
+    .filter-bar {
+      display: inline-flex;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      background: rgba(0, 0, 0, 0.35);
+    }
+
+    .filter-btn {
+      background: transparent;
+      border: none;
+      border-right: 1px solid rgba(255, 255, 255, 0.25);
+      color: #d4d4d8;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      padding: 7px 14px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      text-transform: uppercase;
+    }
+
+    .filter-btn:last-child { border-right: none; }
+    .filter-btn:hover { background: rgba(255, 255, 255, 0.1); color: #fff; }
+    .filter-btn.active { background: #f4f4f5; color: #09090b; font-weight: 700; }
+
+    /* Main Shelf Stage */
+    .stage {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      padding: 0 42px;
+      overflow-x: auto;
+      overflow-y: hidden;
+      scrollbar-width: none;
+    }
+    .stage::-webkit-scrollbar { display: none; }
+
+    .shelf {
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 10px;
+      height: 410px;
+      padding: 16px 24px;
+    }
+
+    /* Vertical Spine Item (Colophon x Monotype + VHS Cassette Sleeve) */
+    .spine-item {
+      position: relative;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      transition: all 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+
+    .spine-box {
+      width: 56px;
+      height: var(--h, 355px);
+      background: var(--bg-spine, #1f1f24);
+      color: var(--fg-spine, #f4f4f5);
+      border-radius: 3px;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 4px;
+      box-shadow:
+        inset 3px 0 6px rgba(255,255,255,0.16),
+        inset -3px 0 8px rgba(0,0,0,0.45),
+        0 14px 32px rgba(0,0,0,0.65);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease;
+      overflow: hidden;
+    }
+
+    /* Subtle worn VHS paper crease overlay */
+    .spine-box::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, rgba(255,255,255,0.14) 0%, transparent 18%, transparent 82%, rgba(0,0,0,0.35) 100%);
+      pointer-events: none;
+    }
+
+    .spine-item:not(.active):hover .spine-box {
+      transform: translateY(-20px) rotate(-3.5deg);
+      box-shadow: 0 24px 44px rgba(0,0,0,0.85), 0 0 0 1px rgba(255,255,255,0.35);
+      z-index: 10;
+    }
+
+    .spine-top {
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      opacity: 0.85;
+      text-transform: uppercase;
+    }
+
+    .spine-title {
+      writing-mode: vertical-rl;
+      text-orientation: mixed;
+      font-weight: 900;
+      font-size: 20px;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      max-height: 245px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .spine-thumb {
+      width: 36px;
+      height: 36px;
+      border-radius: 2px;
+      object-fit: cover;
+      border: 1px solid rgba(255,255,255,0.35);
+    }
+
+    /* Active Expanded VHS Cover + Sliding Tape Sleeve (exact Kurosawa center pull-out!) */
+    .spine-item.active {
+      margin: 0 38px;
+      z-index: 20;
+    }
+
+    .spine-item.active .spine-box {
+      display: none;
+    }
+
+    .cover-stage {
+      display: none;
+      position: relative;
+      width: 280px;
+      height: 360px;
+      animation: pullOut 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .spine-item.active .cover-stage {
+      display: block;
+    }
+
+    @keyframes pullOut {
+      from { opacity: 0; transform: scale(0.84) rotate(-8deg) translateY(24px); }
+      to { opacity: 1; transform: scale(1) rotate(-4.5deg) translateY(-10px); }
+    }
+
+    /* Black VHS cassette tape peeking out the right side of the sleeve! */
+    .vhs-cassette {
+      position: absolute;
+      top: 16px;
+      right: -46px;
+      width: 110px;
+      height: 328px;
+      background: linear-gradient(135deg, #1b1b1f, #09090c);
+      border: 1px solid rgba(255,255,255,0.16);
+      border-right: 6px solid var(--accent-spine, #dc2626);
+      border-radius: 4px;
+      box-shadow: 12px 18px 34px rgba(0,0,0,0.75);
+      transform: rotate(3.5deg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .vhs-cassette::before {
+      content: 'KATTO // VHS-HI-FI';
+      writing-mode: vertical-rl;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9px;
+      letter-spacing: 0.2em;
+      color: rgba(255,255,255,0.35);
+    }
+
+    .cover-sleeve {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 4px;
+      overflow: hidden;
+      background: #141418;
+      border: 2px solid var(--accent-spine, #dc2626);
+      box-shadow: 0 26px 55px rgba(0,0,0,0.85), inset 0 0 0 1px rgba(255,255,255,0.2);
+    }
+
+    .cover-sleeve img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .cover-zoom-pill {
+      position: absolute;
+      bottom: 12px;
+      right: 12px;
+      background: rgba(9, 9, 11, 0.82);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.25);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      backdrop-filter: blur(6px);
+      cursor: pointer;
+    }
+
+    /* Bottom Caption & Arrows (exact Kurosawa footer!) */
+    .footer-meta {
+      flex-shrink: 0;
+      padding: 10px 34px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .nav-arrow {
+      background: transparent;
+      border: 1px solid rgba(255,255,255,0.22);
+      color: #e4e4e7;
+      width: 38px;
+      height: 38px;
+      border-radius: 999px;
+      font-size: 16px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .nav-arrow:hover { background: #f4f4f5; color: #09090b; }
+
+    .caption-center { text-align: center; }
+    .cap-title {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 28px;
+      font-weight: 600;
+      color: #ffffff;
+      line-height: 1.15;
+    }
+    .cap-sub {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 0.16em;
+      color: #ef4444;
+      margin-top: 4px;
+      text-transform: uppercase;
+    }
+    .cap-year {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    /* Fullscreen Lightbox Modal when clicking the active cover */
+    .modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 5, 8, 0.92);
+      backdrop-filter: blur(12px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 14px;
+      z-index: 100;
+      padding: 28px;
+    }
+    .modal.open { display: flex; }
+    .modal img {
+      max-width: 88vw;
+      max-height: 76vh;
+      border-radius: 8px;
+      border: 1px solid rgba(255,255,255,0.2);
+      box-shadow: 0 30px 80px rgba(0,0,0,0.9);
+    }
+    .modal-close {
+      background: #dc2626;
+      color: #fff;
+      border: none;
+      padding: 8px 18px;
+      border-radius: 999px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <span class="badge-btn mono">ARCHIVE // VOL.01</span>
+    <div class="brand-center">
+      <span class="brand-jp">視覚作品</span>
+      <div class="brand-en mono">KATTO.JSX<br/>VISUAL ARCHIVE</div>
+    </div>
+    <span class="header-right mono">WORKS 2023 ~ 2026</span>
+  </header>
+
+  <div class="filter-wrap">
+    <div class="filter-bar" id="filter-bar"></div>
+  </div>
+
+  <main class="stage">
+    <div class="shelf" id="shelf"></div>
+  </main>
+
+  <footer class="footer-meta">
+    <button class="nav-arrow" id="prev-btn" aria-label="Previous work">←</button>
+    <div class="caption-center">
+      <div class="cap-title" id="cap-title">CET Final Pitching</div>
+      <div class="cap-sub" id="cap-sub">PUBMATS // CAMPAIGN</div>
+      <div class="cap-year" id="cap-year">2026 · 01 / 16</div>
+    </div>
+    <button class="nav-arrow" id="next-btn" aria-label="Next work">→</button>
+  </footer>
+
+  <div class="modal" id="modal">
+    <img id="modal-img" src="" alt="" />
+    <button class="modal-close" id="modal-close">CLOSE PREVIEW [ESC]</button>
+  </div>
+
+  <script>
+    const WORKS = [
+      // PUBMATS (7)
+      { id: 'p1', cat: 'PUBMATS', title: 'CET Final Pitching', sub: 'PUBMATS // CHAMPION', year: '2026', src: '/designs/pubmat_cet.webp', bg: '#1d4ed8', fg: '#ffffff', accent: '#3b82f6', h: 362 },
+      { id: 'p2', cat: 'PUBMATS', title: 'CETSO Media Team', sub: 'PUBMATS // ORG', year: '2025', src: '/designs/pubmat_media.webp', bg: '#f4f4f5', fg: '#111114', accent: '#f59e0b', h: 374 },
+      { id: 'p3', cat: 'PUBMATS', title: 'Official DP Blast', sub: 'PUBMATS // EVENT', year: '2026', src: '/designs/pubmat_dpblast.webp', bg: '#0f766e', fg: '#f0fdfa', accent: '#14b8a6', h: 350 },
+      { id: 'p4', cat: 'PUBMATS', title: 'GEE Brand Visual', sub: 'PUBMATS // CLIENT', year: '2025', src: '/designs/pubmat_gee.webp', bg: '#e4e4e7', fg: '#dc2626', accent: '#dc2626', h: 366 },
+      { id: 'p5', cat: 'PUBMATS', title: 'CBJ Editorial', sub: 'PUBMATS // POSTER', year: '2025', src: '/designs/pubmat_cbj.webp', bg: '#be123c', fg: '#ffe4e6', accent: '#f43f5e', h: 354 },
+      { id: 'p6', cat: 'PUBMATS', title: 'CETSO Birthday', sub: 'PUBMATS // CELEBRATION', year: '2025', src: '/designs/pubmat_bday.webp', bg: '#facc15', fg: '#09090b', accent: '#eab308', h: 378 },
+      { id: 'p7', cat: 'PUBMATS', title: 'Front Cover Layout', sub: 'PUBMATS // COVER', year: '2025', src: '/designs/pubmat_front.webp', bg: '#18181b', fg: '#f4f4f5', accent: '#a855f7', h: 348 },
+
+      // MERCH (6)
+      { id: 'm1', cat: 'MERCH', title: 'CIPHERS Streetwear', sub: 'MERCH // DROP 01', year: '2026', src: '/designs/merch_ciphers.webp', bg: '#dc2626', fg: '#ffffff', accent: '#ef4444', h: 376 },
+      { id: 'm2', cat: 'MERCH', title: 'Crimson Jersey #05', sub: 'MERCH // RED', year: '2025', src: '/designs/merch_red.webp', bg: '#eab308', fg: '#09090b', accent: '#eab308', h: 384 },
+      { id: 'm3', cat: 'MERCH', title: 'Obsidian Tee #06', sub: 'MERCH // BLACK', year: '2025', src: '/designs/merch_black.webp', bg: '#27272a', fg: '#f4f4f5', accent: '#a1a1aa', h: 344 },
+      { id: 'm4', cat: 'MERCH', title: 'Black Center #07', sub: 'MERCH // CAPSULE', year: '2025', src: '/designs/merch_entry7.webp', bg: '#111114', fg: '#ef4444', accent: '#dc2626', h: 364 },
+      { id: 'm5', cat: 'MERCH', title: 'Streetwear Kit A', sub: 'MERCH // APPAREL', year: '2025', src: '/designs/merch_10.webp', bg: '#ea580c', fg: '#ffffff', accent: '#f97316', h: 356 },
+      { id: 'm6', cat: 'MERCH', title: 'Streetwear Kit B', sub: 'MERCH // APPAREL', year: '2025', src: '/designs/merch_11.webp', bg: '#4f46e5', fg: '#eef2ff', accent: '#6366f1', h: 370 },
+
+      // ROSTERS (5)
+      { id: 'r1', cat: 'ROSTERS', title: 'REDZONE Banner I', sub: 'ROSTERS // ESPORTS', year: '2025', src: '/designs/roster_redzone.webp', bg: '#18181b', fg: '#ef4444', accent: '#dc2626', h: 358 },
+      { id: 'r2', cat: 'ROSTERS', title: 'REDZONE Banner II', sub: 'ROSTERS // ALT', year: '2025', src: '/designs/roster_redzone2.webp', bg: '#991b1b', fg: '#fef2f2', accent: '#ef4444', h: 372 },
+      { id: 'r3', cat: 'ROSTERS', title: 'Esports Lineup Card', sub: 'ROSTERS // GRAPHIC', year: '2025', src: '/designs/roster_1.webp', bg: '#ea580c', fg: '#ffffff', accent: '#f97316', h: 360 },
+      { id: 'r4', cat: 'ROSTERS', title: 'Team Banner 01', sub: 'ROSTERS // MATCHDAY', year: '2025', src: '/designs/roster_ban1.webp', bg: '#0f172a', fg: '#38bdf8', accent: '#38bdf8', h: 348 },
+      { id: 'r5', cat: 'ROSTERS', title: 'Team Banner 02', sub: 'ROSTERS // MATCHDAY', year: '2025', src: '/designs/roster_ban2.webp', bg: '#f4f4f5', fg: '#18181b', accent: '#18181b', h: 366 },
+
+      // LOGOS (4)
+      { id: 'l1', cat: 'LOGOS', title: 'Brand Mark Study I', sub: 'LOGOS // IDENTITY', year: '2025', src: '/designs/logo_1.webp', bg: '#7c3aed', fg: '#ffffff', accent: '#a855f7', h: 370 },
+      { id: 'l2', cat: 'LOGOS', title: 'Brand Mark Study II', sub: 'LOGOS // IDENTITY', year: '2025', src: '/designs/logo_2.webp', bg: '#be123c', fg: '#ffe4e6', accent: '#f43f5e', h: 348 },
+      { id: 'l3', cat: 'LOGOS', title: 'Brand Mark Study III', sub: 'LOGOS // MONOGRAM', year: '2025', src: '/designs/logo_3.webp', bg: '#14532d', fg: '#bbf7d0', accent: '#22c55e', h: 360 },
+      { id: 'l4', cat: 'LOGOS', title: 'Brand Mark Study IV', sub: 'LOGOS // EMBLEM', year: '2025', src: '/designs/logo_4.webp', bg: '#1e3a8a', fg: '#bfdbfe', accent: '#3b82f6', h: 352 },
+
+      // FILM (3)
+      { id: 'f1', cat: 'FILM', title: 'Cebu–Bohol Day 01', sub: 'FILM // 35MM', year: '2025', src: '/designs/film_cebu.webp', bg: '#d97706', fg: '#fffbeb', accent: '#f59e0b', h: 362 },
+      { id: 'f2', cat: 'FILM', title: 'Cebu–Bohol Day 02', sub: 'FILM // 35MM', year: '2025', src: '/designs/film_cebu2.webp', bg: '#0369a1', fg: '#e0f2fe', accent: '#38bdf8', h: 350 },
+      { id: 'f3', cat: 'FILM', title: 'Cebu–Bohol Day 03', sub: 'FILM // 35MM', year: '2025', src: '/designs/film_cebu3.webp', bg: '#3f3f46', fg: '#fafafa', accent: '#ef4444', h: 366 },
+    ];
+
+    const CATS = ['ALL', 'PUBMATS', 'MERCH', 'ROSTERS', 'LOGOS', 'FILM'];
+    let activeCat = 'ALL';
+    let filtered = [...WORKS];
+    let activeIdx = 7;
+
+    const filterBar = document.getElementById('filter-bar');
+    const shelf = document.getElementById('shelf');
+    const capTitle = document.getElementById('cap-title');
+    const capSub = document.getElementById('cap-sub');
+    const capYear = document.getElementById('cap-year');
+    const modal = document.getElementById('modal');
+    const modalImg = document.getElementById('modal-img');
+
+    function renderFilters() {
+      filterBar.innerHTML = '';
+      CATS.forEach((cat) => {
+        const btn = document.createElement('button');
+        btn.className = 'filter-btn' + (cat === activeCat ? ' active' : '');
+        btn.textContent = cat === 'ALL' ? 'ALL / すべて' : cat;
+        btn.addEventListener('click', () => {
+          activeCat = cat;
+          filtered = cat === 'ALL' ? [...WORKS] : WORKS.filter((w) => w.cat === cat);
+          activeIdx = Math.min(Math.floor(filtered.length / 2), filtered.length - 1);
+          renderFilters();
+          renderShelf();
+        });
+        filterBar.appendChild(btn);
+      });
+    }
+
+    function renderShelf() {
+      shelf.innerHTML = '';
+      filtered.forEach((w, idx) => {
+        const item = document.createElement('div');
+        item.className = 'spine-item' + (idx === activeIdx ? ' active' : '');
+        item.style.setProperty('--bg-spine', w.bg);
+        item.style.setProperty('--fg-spine', w.fg);
+        item.style.setProperty('--accent-spine', w.accent);
+        item.style.setProperty('--h', w.h + 'px');
+
+        item.innerHTML = `
+          <div class="spine-box">
+            <span class="spine-top mono">${String(idx + 1).padStart(2, '0')}</span>
+            <span class="spine-title">${w.title}</span>
+            <img class="spine-thumb" src="${w.src}" alt="" />
+          </div>
+          <div class="cover-stage">
+            <div class="vhs-cassette"></div>
+            <div class="cover-sleeve">
+              <img src="${w.src}" alt="${w.title}" />
+              <button type="button" class="cover-zoom-pill">INSPECT ↗</button>
+            </div>
+          </div>
+        `;
+
+        item.addEventListener('click', (e) => {
+          if (idx === activeIdx) {
+            modalImg.src = w.src;
+            modal.classList.add('open');
+          } else {
+            e.stopPropagation();
+            activeIdx = idx;
+            renderShelf();
+          }
+        });
+        shelf.appendChild(item);
+      });
+
+      const cur = filtered[activeIdx];
+      if (cur) {
+        capTitle.textContent = cur.title;
+        capSub.textContent = cur.sub;
+        capYear.textContent = `${cur.year} · ${String(activeIdx + 1).padStart(2, '0')} / ${String(filtered.length).padStart(2, '0')}`;
+      }
+    }
+
+    document.getElementById('prev-btn').addEventListener('click', () => {
+      activeIdx = (activeIdx - 1 + filtered.length) % filtered.length;
+      renderShelf();
+    });
+    document.getElementById('next-btn').addEventListener('click', () => {
+      activeIdx = (activeIdx + 1) % filtered.length;
+      renderShelf();
+    });
+    document.getElementById('modal-close').addEventListener('click', () => modal.classList.remove('open'));
+    modal.addEventListener('click', (e) => { if (e.target === modal) modal.classList.remove('open'); });
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') modal.classList.remove('open');
+      if (e.key === 'ArrowLeft') { activeIdx = (activeIdx - 1 + filtered.length) % filtered.length; renderShelf(); }
+      if (e.key === 'ArrowRight') { activeIdx = (activeIdx + 1) % filtered.length; renderShelf(); }
+    });
+
+    renderFilters();
+    renderShelf();
+  </script>
+</body>
+</html>

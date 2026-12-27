@@ -1,0 +1,663 @@
+import './style.css';
+import * as THREE from 'three';
+import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
+import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
+import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
+import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
+import { buildDeskScene, type FolderSheetId, type InteractiveTarget } from './desk';
+import type { MacroKeyAction } from './deskExtras';
+import type { MegadeskPropId } from './megadeskProps';
+import { startArcadeLoader } from './arcadeLoader';
+import { FilmicDeskShader } from './fx';
+import { LaptopChromeController } from './laptopBrowser';
+import { foley } from './sound';
+import {
+  BIO_LINK_REGIONS,
+  LAPTOP_PROJECT_REGIONS,
+  PHONE_NOTIF_REGIONS,
+  type ClickableRegion,
+} from './textures';
+
+const canvas = document.getElementById('scene') as HTMLCanvasElement;
+const hintPill = document.getElementById('hint-pill') as HTMLDivElement;
+const backBtn = document.getElementById('back-btn') as HTMLButtonElement;
+const soundBtn = document.getElementById('sound-btn') as HTMLButtonElement;
+const soundLabel = document.getElementById('sound-label') as HTMLSpanElement;
+const ipadOverlay = document.getElementById('ipad-overlay') as HTMLDivElement;
+const ipadIframe = document.getElementById('ipad-iframe') as HTMLIFrameElement;
+let ipadLoaded = false;
+
+ipadOverlay.addEventListener('click', (e) => {
+  if (e.target === ipadOverlay) setActiveTarget(null);
+});
+
+soundBtn.addEventListener('click', () => {
+  foley.muted = !foley.muted;
+  soundBtn.classList.toggle('muted', foley.muted);
+  soundLabel.textContent = foley.muted ? 'SFX OFF' : 'SFX ON';
+  if (!foley.muted) foley.playTap(1040);
+});
+
+// Renderer
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 0.92;
+
+// Scene & Studio Environment
+const scene = new THREE.Scene();
+scene.background = new THREE.Color('#09090b');
+
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+scene.environmentIntensity = 0.42;
+
+// Camera (macro top-down perspective framing the clean curated desk)
+const camera = new THREE.PerspectiveCamera(32, window.innerWidth / window.innerHeight, 0.1, 100);
+const DEFAULT_CAM_POS = new THREE.Vector3(-0.48, 11.75, 1.48);
+const DEFAULT_TARGET = new THREE.Vector3(-0.48, 0, 0.05);
+camera.position.copy(DEFAULT_CAM_POS);
+
+// Crisp Studio Post-Processing Pipeline (No paper-washing bloom!)
+const composer = new EffectComposer(renderer);
+composer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+composer.setSize(window.innerWidth, window.innerHeight);
+
+const renderPass = new RenderPass(scene, camera);
+composer.addPass(renderPass);
+
+// Tone-map & linear->sRGB first, then apply subtle optical vignette & analog grain in display space
+composer.addPass(new OutputPass());
+const filmicPass = new ShaderPass(FilmicDeskShader);
+composer.addPass(filmicPass);
+
+// Controls (orbit + smooth pan across the full 20-object Studio Megadesk!)
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.dampingFactor = 0.07;
+controls.enablePan = true;
+controls.panSpeed = 0.7;
+controls.minDistance = 3.2;
+controls.maxDistance = 20.0;
+controls.minPolarAngle = 0.05;
+controls.maxPolarAngle = 1.35;
+controls.minAzimuthAngle = -0.55;
+controls.maxAzimuthAngle = 0.55;
+controls.target.copy(DEFAULT_TARGET);
+
+// AAA 3-Point Studio Lighting Rig (balanced exposure — zero blown-out white paper!)
+const hemiLight = new THREE.HemisphereLight('#f2eee8', '#18141c', 0.48);
+scene.add(hemiLight);
+
+// Warm overhead softbox key light
+const keyLight = new THREE.DirectionalLight('#fff4e8', 1.42);
+keyLight.position.set(3.4, 9.6, 3.1);
+keyLight.castShadow = true;
+keyLight.shadow.mapSize.set(2048, 2048);
+keyLight.shadow.camera.near = 1;
+keyLight.shadow.camera.far = 24;
+keyLight.shadow.camera.left = -7;
+keyLight.shadow.camera.right = 7;
+keyLight.shadow.camera.top = 6;
+keyLight.shadow.camera.bottom = -6;
+keyLight.shadow.bias = -0.0003;
+keyLight.shadow.normalBias = 0.015;
+keyLight.shadow.radius = 3.2;
+scene.add(keyLight);
+
+// Cool slate-blue studio bounce fill
+const fillLight = new THREE.DirectionalLight('#b4c8e8', 0.35);
+fillLight.position.set(5.5, 4.5, -4.5);
+scene.add(fillLight);
+
+// Signature Katto.jsx crimson rim edge light
+const crimsonRim = new THREE.DirectionalLight('#ef4444', 0.48);
+crimsonRim.position.set(-5.8, 4.0, -3.2);
+scene.add(crimsonRim);
+
+// Interaction & Game-Feel State
+let rig!: ReturnType<typeof buildDeskScene>;
+const laptopChrome = new LaptopChromeController();
+type InspectableTarget = 'laptop' | 'folder' | 'tools' | 'phone' | 'idcard' | 'ipad' | null;
+let activeTarget: InspectableTarget = null;
+let hoveredTarget: InteractiveTarget = null;
+let hoveredSheet: FolderSheetId | null = null;
+let activeSheet: FolderSheetId | null = null;
+let idCardFlipped = false;
+
+// Studio lighting presets toggled via the Macro Pad LIGHT key
+const LIGHT_MODES = [
+  { name: 'Studio Warm', key: '#fff4e8', keyInt: 1.42, fill: '#b4c8e8', rim: '#ef4444', rimInt: 0.48, bg: '#09090b' },
+  { name: 'Crimson Cyber', key: '#ffccd5', keyInt: 1.22, fill: '#ef4444', rim: '#dc2626', rimInt: 1.35, bg: '#0c0608' },
+  { name: 'Midnight Neon', key: '#dbeafe', keyInt: 1.18, fill: '#a855f7', rim: '#38bdf8', rimInt: 1.15, bg: '#070811' },
+];
+let lightModeIdx = 0;
+const tmpColor = new THREE.Color();
+let toastMsg: string | null = null;
+let toastUntil = 0;
+
+function showDeskToast(msg: string) {
+  toastMsg = msg;
+  toastUntil = performance.now() + 2600;
+}
+
+const desiredCamPos = DEFAULT_CAM_POS.clone();
+const desiredTarget = DEFAULT_TARGET.clone();
+const DESK_GROUND_PLANE = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+const tmpFigPos = new THREE.Vector3();
+const tmpGroundHit = new THREE.Vector3();
+let wasFigurineActive = false;
+let isCameraTransitioning = false;
+let userIsDragging = false;
+const parallaxGoal = { x: 0, y: 0 };
+const parallaxCurrent = { x: 0, y: 0 };
+
+const FOCUS_VIEWS: Record<
+  Exclude<InspectableTarget, null>,
+  { pos: THREE.Vector3; target: THREE.Vector3 }
+> = {
+  laptop: {
+    pos: new THREE.Vector3(-0.22, 3.55, 5.1),
+    target: new THREE.Vector3(-0.22, 1.52, -0.45),
+  },
+  folder: {
+    pos: new THREE.Vector3(-0.2, 6.45, 1.2),
+    target: new THREE.Vector3(-0.2, 0.15, 0.1),
+  },
+  tools: {
+    pos: DEFAULT_CAM_POS.clone(),
+    target: DEFAULT_TARGET.clone(),
+  },
+  phone: {
+    pos: DEFAULT_CAM_POS.clone(),
+    target: DEFAULT_TARGET.clone(),
+  },
+  idcard: {
+    pos: DEFAULT_CAM_POS.clone(),
+    target: DEFAULT_TARGET.clone(),
+  },
+  ipad: {
+    pos: DEFAULT_CAM_POS.clone(),
+    target: DEFAULT_TARGET.clone(),
+  },
+};
+
+function setActiveTarget(target: InspectableTarget) {
+  const prev = activeTarget;
+  if (target !== 'idcard') idCardFlipped = false;
+  if (target !== 'folder') activeSheet = null;
+  activeTarget = target;
+  isCameraTransitioning = true;
+
+  // Tactile procedural audio foley matching each physical desk material
+  if (target === 'laptop') foley.playLaptop(true);
+  else if (prev === 'laptop' && target === null) foley.playLaptop(false);
+  else if (target === 'folder' || target === 'tools' || prev === 'folder' || prev === 'tools') foley.playPaper(target === 'tools');
+  else if (target === 'phone' || prev === 'phone' || target === 'ipad' || prev === 'ipad') foley.playTap(target ? 920 : 620);
+  else if (target === 'idcard' || prev === 'idcard') foley.playCardFlip();
+
+  if (target === 'ipad') {
+    if (!ipadLoaded) {
+      ipadIframe.src = '/projects/visual-archive/index.html';
+      ipadLoaded = true;
+    }
+    ipadOverlay.hidden = false;
+  } else {
+    ipadOverlay.hidden = true;
+  }
+
+  if (target) {
+    const view = FOCUS_VIEWS[target];
+    desiredCamPos.copy(view.pos);
+    desiredTarget.copy(view.target);
+    hintPill.classList.add('hidden');
+    backBtn.hidden = false;
+  } else {
+    desiredCamPos.copy(DEFAULT_CAM_POS);
+    desiredTarget.copy(DEFAULT_TARGET);
+    hintPill.classList.remove('hidden');
+    backBtn.hidden = true;
+  }
+}
+
+backBtn.addEventListener('click', () => setActiveTarget(null));
+hintPill.addEventListener('click', () => {
+  const fig = rig?.getFigurine();
+  if (fig && fig.getActiveEmoteLabel()) {
+    fig.triggerNextEmote();
+  }
+});
+window.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && activeTarget) setActiveTarget(null);
+});
+
+// Raycasting + Direct 3D UV Clickable Regions
+const raycaster = new THREE.Raycaster();
+raycaster.params.Line.threshold = 0.04;
+const pointer = new THREE.Vector2();
+let pointerDownPos = { x: 0, y: 0 };
+
+function updatePointer(e: PointerEvent) {
+  pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
+  pointer.y = -(e.clientY / window.innerHeight) * 2 + 1;
+  parallaxGoal.x = pointer.x * 0.18;
+  parallaxGoal.y = pointer.y * 0.12;
+}
+
+function matchRegion(mesh: THREE.Mesh, regions: ClickableRegion[]): ClickableRegion | null {
+  raycaster.setFromCamera(pointer, camera);
+  const hits = raycaster.intersectObject(mesh, false);
+  if (hits.length === 0 || !hits[0].uv) return null;
+  const { x: u, y: v } = hits[0].uv;
+  return regions.find((r) => u >= r.uMin && u <= r.uMax && v >= r.vMin && v <= r.vMax) ?? null;
+}
+
+function getHoveredActiveLink(): ClickableRegion | null {
+  if (!rig || !activeTarget) return null;
+  if (activeTarget === 'laptop') return matchRegion(rig.laptopScreenMesh, LAPTOP_PROJECT_REGIONS);
+  if (activeTarget === 'phone') return matchRegion(rig.phoneScreenMesh, PHONE_NOTIF_REGIONS);
+  if (activeTarget === 'folder' && !activeSheet) return matchRegion(rig.bioSheetMesh, BIO_LINK_REGIONS);
+  return null;
+}
+
+function getHoveredSheet(): FolderSheetId | null {
+  if (!rig || activeTarget !== 'folder') return null;
+  raycaster.setFromCamera(pointer, camera);
+  const sheetMeshes = rig.folderSheets.map((s) => s.mesh);
+  const hits = raycaster.intersectObjects(sheetMeshes, false);
+  if (hits.length > 0) {
+    return (hits[0].object.userData.sheetId as FolderSheetId) ?? null;
+  }
+  return null;
+}
+
+function getHoveredTarget(): InteractiveTarget {
+  if (!rig) return null;
+  raycaster.setFromCamera(pointer, camera);
+  const hits = raycaster.intersectObjects(Array.from(rig.interactiveRoots.values()), true);
+  if (hits.length > 0) {
+    return (hits[0].object.userData.interactiveId as InteractiveTarget) ?? null;
+  }
+  return null;
+}
+
+canvas.addEventListener('pointermove', (e) => {
+  updatePointer(e);
+  hoveredSheet = getHoveredSheet();
+  hoveredTarget = getHoveredTarget();
+
+  if (activeTarget) {
+    const canInteractInside =
+      Boolean(getHoveredActiveLink()) ||
+      Boolean(hoveredSheet) ||
+      (activeTarget === 'idcard' && hoveredTarget === 'idcard');
+    canvas.style.cursor = canInteractInside ? 'pointer' : userIsDragging ? 'grabbing' : 'default';
+  } else if (hoveredTarget) {
+    canvas.style.cursor = 'pointer';
+  } else {
+    canvas.style.cursor = userIsDragging ? 'grabbing' : 'grab';
+  }
+});
+
+canvas.addEventListener('pointerdown', (e) => {
+  userIsDragging = true;
+  pointerDownPos = { x: e.clientX, y: e.clientY };
+  if (!isCameraTransitioning) {
+    controls.enabled = true;
+  }
+});
+
+canvas.addEventListener('pointerup', (e) => {
+  userIsDragging = false;
+  const dist = Math.hypot(e.clientX - pointerDownPos.x, e.clientY - pointerDownPos.y);
+  if (dist > 6) return;
+  updatePointer(e);
+
+  // 1. Folder back note sheet inspection
+  if (activeTarget === 'folder') {
+    const clickedSheet = getHoveredSheet();
+    if (clickedSheet) {
+      activeSheet = activeSheet === clickedSheet ? null : clickedSheet;
+      foley.playPaper(true);
+      return;
+    }
+    if (activeSheet) {
+      activeSheet = null;
+      foley.playPaper(false);
+      return;
+    }
+  }
+
+  // 2. Direct clickable links on open Laptop screen, Phone lockscreen, or Folder bio sheet
+  const linkHit = getHoveredActiveLink();
+  if (linkHit) {
+    foley.playTap(1150);
+    if (linkHit.action === 'phone') {
+      setActiveTarget('phone');
+    } else if (linkHit.href) {
+      window.open(linkHit.href, '_blank', 'noopener,noreferrer');
+    }
+    return;
+  }
+
+  // 3. Physical prop interactions
+  const hit = getHoveredTarget();
+
+  // When an item is currently open/inspected, clicking ANYWHERE outside it goes cleanly back to desk!
+  if (activeTarget) {
+    if (hit === activeTarget) {
+      if (activeTarget === 'idcard') {
+        idCardFlipped = !idCardFlipped;
+        foley.playCardFlip();
+      } else if (activeTarget === 'tools') {
+        setActiveTarget(null);
+      }
+      return;
+    }
+    setActiveTarget(null);
+    return;
+  }
+
+  if (hit === 'figurine') {
+    rig.getFigurine()?.triggerNextEmote();
+    return;
+  }
+  // While ARNADO3D is awake, clicking ANYWHERE on the desk (even on top of folder/laptop/phone/ID) sends her sprinting right there!
+  const fig = rig.getFigurine();
+  if (fig && fig.getActiveEmoteLabel()) {
+    raycaster.setFromCamera(pointer, camera);
+    if (raycaster.ray.intersectPlane(DESK_GROUND_PLANE, tmpGroundHit)) {
+      fig.runTo(tmpGroundHit.x, tmpGroundHit.z);
+    }
+    return;
+  }
+  if (hit === 'coffee') {
+    rig.monsterCan.onClick();
+    return;
+  }
+  if (hit === 'macropad') {
+    raycaster.setFromCamera(pointer, camera);
+    const keyHits = raycaster.intersectObjects(rig.macroPad.keyMeshes, true);
+    let kObj: THREE.Object3D | null = keyHits[0]?.object ?? null;
+    while (kObj && kObj.userData.macroAction === undefined) kObj = kObj.parent;
+    const action = (kObj?.userData.macroAction as MacroKeyAction) ?? 'cmd';
+    const idx = (kObj?.userData.macroIdx as number) ?? 0;
+    rig.macroPad.pressKey(idx);
+
+    if (action === 'cmd') {
+      const nowDown = rig.ipad.toggleFlip();
+      showDeskToast(nowDown ? '⌘ cmd — iPad flipped face-down' : '⌘ cmd — iPad flipped face-up');
+    } else if (action === 'copy') {
+      navigator.clipboard?.writeText('https://kattojsx.vercel.app/').catch(() => {});
+      showDeskToast('⌘C — Copied https://kattojsx.vercel.app/');
+    } else if (action === 'paste') {
+      lightModeIdx = (lightModeIdx + 1) % LIGHT_MODES.length;
+      showDeskToast(`⌘V — Lighting: ${LIGHT_MODES[lightModeIdx].name}`);
+    }
+    return;
+  }
+  if (
+    hit === 'laptop' ||
+    hit === 'folder' ||
+    hit === 'tools' ||
+    hit === 'phone' ||
+    hit === 'idcard' ||
+    hit === 'ipad'
+  ) {
+    setActiveTarget(hit);
+    return;
+  }
+  if (hit && rig.megadesk.roots.has(hit as MegadeskPropId)) {
+    rig.megadesk.handleClick(hit as MegadeskPropId);
+  }
+});
+
+window.addEventListener('resize', () => {
+  const w = window.innerWidth;
+  const h = window.innerHeight;
+  camera.aspect = w / h;
+  camera.updateProjectionMatrix();
+  renderer.setSize(w, h);
+  composer.setSize(w, h);
+});
+
+const clock = new THREE.Clock();
+
+function animate() {
+  requestAnimationFrame(animate);
+  const dt = Math.min(clock.getDelta(), 0.05);
+  const elapsed = clock.elapsedTime;
+  const damp = 1 - Math.exp(-7.0 * dt);
+  const hoverDamp = 1 - Math.exp(-11.0 * dt);
+
+  // Update GLSL post-processing
+  filmicPass.uniforms.uTime.value = elapsed;
+
+  // Camera transition or gentle living studio parallax when idle
+  if (isCameraTransitioning) {
+    controls.enabled = false;
+    camera.position.lerp(desiredCamPos, damp);
+    controls.target.lerp(desiredTarget, damp);
+    if (
+      camera.position.distanceTo(desiredCamPos) < 0.04 &&
+      controls.target.distanceTo(desiredTarget) < 0.04
+    ) {
+      camera.position.copy(desiredCamPos);
+      controls.target.copy(desiredTarget);
+      isCameraTransitioning = false;
+      controls.enabled = true;
+    }
+  } else if (!userIsDragging && activeTarget === null && !wasFigurineActive) {
+    parallaxCurrent.x = THREE.MathUtils.lerp(parallaxCurrent.x, parallaxGoal.x, 1 - Math.exp(-3.5 * dt));
+    parallaxCurrent.y = THREE.MathUtils.lerp(parallaxCurrent.y, parallaxGoal.y, 1 - Math.exp(-3.5 * dt));
+    controls.target.x = THREE.MathUtils.lerp(controls.target.x, DEFAULT_TARGET.x + parallaxCurrent.x, 0.08);
+    controls.target.z = THREE.MathUtils.lerp(controls.target.z, DEFAULT_TARGET.z - parallaxCurrent.y, 0.08);
+  }
+
+  // === Physical 2-Stage Choreography (ID card sits ON TOP of folder, folder sits ON TOP of laptop) ===
+  const isLaptop = activeTarget === 'laptop';
+  const isFolder = activeTarget === 'folder';
+  const isId = activeTarget === 'idcard';
+
+  const idCleared = rig.idCardGroup.position.x < -3.65;
+  const folderClosed = rig.folderCoverPivot.rotation.x < 0.1;
+  const laptopClosed = rig.laptopLidPivot.rotation.x > -0.1;
+
+  // 1. Studio Credential ID Card:
+  //    - Opening folder/laptop -> move ID away FIRST immediately
+  //    - Closing folder/laptop -> wait until folder is closed & back in place BEFORE ID returns!
+  const idHover = activeTarget === null && hoveredTarget === 'idcard' ? 0.065 : 0;
+  const folderRoot = rig.interactiveRoots.get('folder');
+  const folderAtRest = !folderRoot || folderRoot.position.x > -0.45;
+  const idShouldStayAside = isFolder || isLaptop || !folderClosed || !folderAtRest || !laptopClosed;
+  const idRestX = idShouldStayAside ? -4.6 : -2.42;
+
+  rig.idCardGroup.position.x = THREE.MathUtils.lerp(rig.idCardGroup.position.x, isId ? 0.06 : idRestX, damp * 1.15);
+  rig.idCardGroup.position.y = THREE.MathUtils.lerp(
+    rig.idCardGroup.position.y,
+    isId ? 4.2 + Math.sin(elapsed * 2.0) * 0.035 : 0.34 + idHover,
+    damp
+  );
+  rig.idCardGroup.position.z = THREE.MathUtils.lerp(rig.idCardGroup.position.z, isId ? 0.56 : 0.62, damp);
+  rig.idCardGroup.rotation.x = THREE.MathUtils.lerp(rig.idCardGroup.rotation.x, isId ? 0.13 : 0, damp);
+  rig.idCardGroup.rotation.y = THREE.MathUtils.lerp(rig.idCardGroup.rotation.y, isId ? 0 : 0.54, damp);
+  rig.idCardPivot.rotation.y = THREE.MathUtils.lerp(
+    rig.idCardPivot.rotation.y,
+    isId && idCardFlipped ? Math.PI : 0,
+    damp
+  );
+
+  // 2. Folder position & cover flip:
+  //    - Opening folder -> wait until ID is cleared first!
+  //    - Closing folder -> close cover immediately BEFORE ID returns!
+  //    - Opening laptop -> slide folder aside once ID is cleared; closing laptop -> return folder once lid is shut!
+  const targetFolderCoverRot = isFolder && idCleared ? 2.75 : 0;
+  rig.folderCoverPivot.rotation.x = THREE.MathUtils.lerp(
+    rig.folderCoverPivot.rotation.x,
+    targetFolderCoverRot,
+    damp * 1.15
+  );
+
+  if (folderRoot) {
+    const folderTargetX = isLaptop && idCleared ? -5.1 : !isLaptop && laptopClosed ? -0.22 : folderRoot.position.x;
+    folderRoot.position.x = THREE.MathUtils.lerp(folderRoot.position.x, folderTargetX, damp * 1.1);
+    folderRoot.position.y = THREE.MathUtils.lerp(folderRoot.position.y, 0.198, hoverDamp);
+  }
+
+  // 3. Laptop lid, backlit keyboard, pulsing power LED, and dynamic screen PointLight spill:
+  //    - Opening laptop -> wait until folder has slid clear of the lid!
+  const folderClearedLaptop = !folderRoot || folderRoot.position.x < -3.8;
+  const openLidNow = isLaptop && folderClearedLaptop;
+  rig.laptopLidPivot.rotation.x = THREE.MathUtils.lerp(rig.laptopLidPivot.rotation.x, openLidNow ? -1.82 : 0, damp);
+  rig.laptopScreenMat.emissiveIntensity = THREE.MathUtils.lerp(
+    rig.laptopScreenMat.emissiveIntensity,
+    openLidNow ? 0.94 : 0.0,
+    damp
+  );
+  rig.kbMat.emissiveIntensity = THREE.MathUtils.lerp(rig.kbMat.emissiveIntensity, openLidNow ? 0.42 : 0.0, damp);
+  rig.laptopLight.intensity = THREE.MathUtils.lerp(rig.laptopLight.intensity, openLidNow ? 2.4 : 0.0, damp);
+  rig.powerLedMat.emissiveIntensity = 1.1 + Math.sin(elapsed * 2.6) * 0.7;
+
+  // Pull selected back note sheet forward; on hover only slide it upward (-Z) BEHIND the main bio sheet!
+  rig.folderSheets.forEach((s) => {
+    const isSelected = activeTarget === 'folder' && activeSheet === s.id;
+    const isHov = activeTarget === 'folder' && !activeSheet && hoveredSheet === s.id;
+    const tx = isSelected ? 0 : s.restPos.x;
+    const ty = isSelected ? 0.65 : s.restPos.y;
+    const tz = isSelected ? 0.05 : s.restPos.z - (isHov ? 0.18 : 0);
+    const ts = isSelected ? 1.48 : 1.0;
+    s.mesh.position.x = THREE.MathUtils.lerp(s.mesh.position.x, tx, damp);
+    s.mesh.position.y = THREE.MathUtils.lerp(s.mesh.position.y, ty, hoverDamp);
+    s.mesh.position.z = THREE.MathUtils.lerp(s.mesh.position.z, tz, hoverDamp);
+    s.mesh.rotation.z = THREE.MathUtils.lerp(s.mesh.rotation.z, isSelected ? 0 : s.restRotZ, damp);
+    const nextScale = THREE.MathUtils.lerp(s.mesh.scale.x, ts, damp);
+    s.mesh.scale.setScalar(nextScale);
+  });
+
+  // Phone fly-to-center + hover micro-lift + dynamic crimson light spill
+  const isPhone = activeTarget === 'phone';
+  const phoneHoverLift = activeTarget === null && hoveredTarget === 'phone' ? 0.055 : 0;
+  rig.phoneGroup.position.x = THREE.MathUtils.lerp(rig.phoneGroup.position.x, isPhone ? 0.06 : 3.42, damp);
+  rig.phoneGroup.position.y = THREE.MathUtils.lerp(rig.phoneGroup.position.y, isPhone ? 4.35 : 0.075 + phoneHoverLift, damp);
+  rig.phoneGroup.position.z = THREE.MathUtils.lerp(rig.phoneGroup.position.z, isPhone ? 0.56 : 0.98, damp);
+  rig.phoneGroup.rotation.x = THREE.MathUtils.lerp(rig.phoneGroup.rotation.x, isPhone ? 0.13 : 0, damp);
+  rig.phoneGroup.rotation.y = THREE.MathUtils.lerp(rig.phoneGroup.rotation.y, isPhone ? 0 : -0.05, damp);
+  rig.phoneScreenMat.emissiveIntensity = THREE.MathUtils.lerp(
+    rig.phoneScreenMat.emissiveIntensity,
+    isPhone ? 0.96 : 0.42,
+    damp
+  );
+  rig.phoneLight.intensity = THREE.MathUtils.lerp(rig.phoneLight.intensity, isPhone ? 0.65 : 0.08, damp);
+
+  // Tools slip fly-to-center + hover micro-lift
+  const toolsRoot = rig.interactiveRoots.get('tools');
+  if (toolsRoot) {
+    const isTools = activeTarget === 'tools';
+    const toolsHover = activeTarget === null && hoveredTarget === 'tools' ? 0.04 : 0;
+    toolsRoot.position.x = THREE.MathUtils.lerp(toolsRoot.position.x, isTools ? 0.06 : 3.15, damp);
+    toolsRoot.position.y = THREE.MathUtils.lerp(toolsRoot.position.y, isTools ? 3.85 : 0.015 + toolsHover, damp);
+    toolsRoot.position.z = THREE.MathUtils.lerp(toolsRoot.position.z, isTools ? 0.48 : 0.92, damp);
+    toolsRoot.rotation.z = THREE.MathUtils.lerp(toolsRoot.rotation.z, isTools ? 0 : -0.05, damp);
+  }
+
+  // Step ARNADO3D multi-emote animation, dynamic wide follow-camera across the desk, and bottom emote pill
+  const fig = rig.getFigurine();
+  if (fig) {
+    fig.update(dt, activeTarget === null && hoveredTarget === 'figurine', elapsed);
+    const emoteLabel = fig.getActiveEmoteLabel();
+    const isFigActive = Boolean(emoteLabel);
+
+    if (activeTarget === null) {
+      if (isFigActive) {
+        fig.getWorldPosition(tmpFigPos);
+        if (!userIsDragging) {
+          const followCamX = THREE.MathUtils.clamp(tmpFigPos.x * 0.38, -1.6, 1.6);
+          const followCamZ = THREE.MathUtils.clamp(5.65 + tmpFigPos.z * 0.25, 4.7, 6.4);
+          desiredCamPos.set(followCamX, 5.95, followCamZ);
+          desiredTarget.set(tmpFigPos.x * 0.58, 0.72 + tmpFigPos.y * 0.4, tmpFigPos.z * 0.58);
+          camera.position.lerp(desiredCamPos, 1 - Math.exp(-3.6 * dt));
+          controls.target.lerp(desiredTarget, 1 - Math.exp(-4.5 * dt));
+        }
+      } else if (wasFigurineActive) {
+        desiredCamPos.copy(DEFAULT_CAM_POS);
+        desiredTarget.copy(DEFAULT_TARGET);
+        isCameraTransitioning = true;
+      }
+      wasFigurineActive = isFigActive;
+
+      const activeToast = toastMsg && performance.now() < toastUntil ? toastMsg : null;
+      const desiredHint = emoteLabel
+        ? `✦ ${emoteLabel} — click desk to run there • click her for next emote`
+        : activeToast
+          ? `✦ ${activeToast}`
+          : 'Drag to look around. Click things to open them.';
+      if (hintPill.textContent !== desiredHint) {
+        hintPill.textContent = desiredHint;
+      }
+      hintPill.classList.toggle('emote-active', isFigActive || Boolean(activeToast));
+    } else {
+      wasFigurineActive = false;
+      hintPill.classList.remove('emote-active');
+    }
+  }
+
+  // Smoothly blend studio lighting preset (controlled by Macro Pad LIGHT key)
+  const lm = LIGHT_MODES[lightModeIdx];
+  const lightDamp = 1 - Math.exp(-5.0 * dt);
+  keyLight.color.lerp(tmpColor.set(lm.key), lightDamp);
+  keyLight.intensity = THREE.MathUtils.lerp(keyLight.intensity, lm.keyInt, lightDamp);
+  fillLight.color.lerp(tmpColor.set(lm.fill), lightDamp);
+  crimsonRim.color.lerp(tmpColor.set(lm.rim), lightDamp);
+  crimsonRim.intensity = THREE.MathUtils.lerp(crimsonRim.intensity, lm.rimInt, lightDamp);
+  (scene.background as THREE.Color).lerp(tmpColor.set(lm.bg), lightDamp);
+
+  // Step static woven HCDC lanyard + Monster can + curated desk props!
+  rig.hcdcLanyard.update(dt, rig.collarAnchor);
+  rig.monsterCan.update(dt, elapsed);
+  rig.macroPad.update(dt);
+  rig.ipad.update(dt, activeTarget === 'ipad', activeTarget === null && hoveredTarget === 'ipad');
+  rig.megadesk.update(dt);
+
+  controls.update();
+  composer.render();
+
+  // Sync live interactive Chrome Browser overlay AFTER camera/controls update (zero 1-frame lag!)
+  const showChrome = isLaptop && rig.laptopLidPivot.rotation.x < -1.55;
+  laptopChrome.setOpen(showChrome);
+  if (showChrome) {
+    camera.updateMatrixWorld();
+    laptopChrome.syncToMesh(rig.laptopScreenMesh, camera);
+  }
+}
+
+async function init() {
+  // Start Catherine's exact Arcade LifeBar Loader immediately while fonts & 3D scene load underneath!
+  startArcadeLoader();
+
+  await Promise.race([
+    Promise.all([
+      document.fonts.load('800 64px "Brier"'),
+      document.fonts.load('normal 64px "Raider Crusader"'),
+      document.fonts.load('700 64px "Caveat"'),
+      document.fonts.load('500 36px "Caveat"'),
+      document.fonts.ready,
+    ]).catch(() => {}),
+    new Promise((r) => setTimeout(r, 1200)),
+  ]);
+
+  rig = buildDeskScene(scene, {
+    onOpenResume: () => {
+      setActiveTarget('laptop');
+      laptopChrome.selectTab('resume');
+    },
+    onToast: showDeskToast,
+  });
+  animate();
+}
+
+init();

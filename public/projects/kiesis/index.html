@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KIESIS — Local-First Research &amp; Thesis Audit Workspace</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    @font-face {
+      font-family: 'Brier';
+      src: url('/fonts/Brier-Bold.woff2') format('woff2');
+      font-weight: 700;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    :root {
+      --bg: #09090b;
+      --surface: #111115;
+      --surface-2: #17171d;
+      --border: rgba(255, 255, 255, 0.09);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --text: #f4f4f5;
+      --muted: #a1a1aa;
+      --dim: #71717a;
+      --accent: #a855f7;
+      --accent-soft: rgba(168, 85, 247, 0.14);
+      --crimson: #dc2626;
+      --crimson-soft: rgba(220, 38, 38, 0.14);
+      --emerald: #10b981;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background:
+        radial-gradient(900px 460px at 85% -5%, rgba(168, 85, 247, 0.14), transparent 60%),
+        radial-gradient(760px 420px at 10% 10%, rgba(220, 38, 38, 0.12), transparent 58%),
+        var(--bg);
+      color: var(--text);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      line-height: 1.55;
+      min-height: 100vh;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .mono {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .wrap {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 28px 32px 64px;
+    }
+
+    /* Top bar */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding-bottom: 18px;
+      margin-bottom: 28px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 12px var(--accent);
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 15px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-2);
+      color: var(--text);
+      transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+      border-color: rgba(255, 255, 255, 0.3);
+      background: #1f1f27;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #dc2626, #9333ea);
+      border-color: rgba(255, 255, 255, 0.22);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: linear-gradient(135deg, #ef4444, #a855f7);
+    }
+
+    /* Hero */
+    .hero {
+      display: grid;
+      grid-template-columns: 1.05fr 1.15fr;
+      gap: 28px;
+      align-items: center;
+      margin-bottom: 34px;
+    }
+
+    .kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      border: 1px solid rgba(168, 85, 247, 0.32);
+      color: #d8b4fe;
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      margin-bottom: 14px;
+    }
+
+    h1 {
+      font-family: 'Brier', 'Inter', sans-serif;
+      font-size: 56px;
+      line-height: 0.98;
+      letter-spacing: 0.02em;
+      margin-bottom: 14px;
+      background: linear-gradient(180deg, #ffffff 0%, #d4d4d8 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .lead {
+      font-size: 15px;
+      color: #d4d4d8;
+      margin-bottom: 18px;
+    }
+
+    .lead strong {
+      color: #fff;
+      font-weight: 600;
+    }
+
+    .pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-bottom: 20px;
+    }
+
+    .pill {
+      font-size: 11px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      color: #e4e4e7;
+    }
+
+    .hero-shot {
+      position: relative;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid var(--border-strong);
+      background: #0d0d11;
+      box-shadow: 0 22px 60px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(168, 85, 247, 0.15);
+    }
+
+    .shot-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 13px;
+      background: #141419;
+      border-bottom: 1px solid var(--border);
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .dots {
+      display: flex;
+      gap: 6px;
+    }
+
+    .dots span {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+    }
+
+    .hero-shot img {
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 16 / 10;
+      object-fit: cover;
+      background: #121218;
+    }
+
+    /* Language bar */
+    .lang-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 20px;
+      margin-bottom: 26px;
+    }
+
+    .lang-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .lang-bar {
+      display: flex;
+      height: 8px;
+      border-radius: 999px;
+      overflow: hidden;
+      background: #1f1f26;
+      gap: 2px;
+      margin-bottom: 12px;
+    }
+
+    .lang-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+      font-size: 12px;
+      color: #d4d4d8;
+    }
+
+    .lang-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .swatch {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+    }
+
+    /* Section headings */
+    .sec-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin: 30px 0 14px;
+    }
+
+    .sec-head h2 {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .sec-head span {
+      font-size: 11px;
+      color: var(--dim);
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+    }
+
+    /* Feature cards */
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+    }
+
+    .card-eyebrow {
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #c084fc;
+      margin-bottom: 8px;
+    }
+
+    .card h3 {
+      font-size: 15px;
+      margin-bottom: 7px;
+    }
+
+    .card p {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    /* Interactive 8-Phase Roadmap */
+    .roadmap-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+    }
+
+    .phase-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .phase-btn {
+      text-align: left;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      font-family: inherit;
+    }
+
+    .phase-btn:hover {
+      border-color: rgba(168, 85, 247, 0.45);
+      color: var(--text);
+    }
+
+    .phase-btn.active {
+      background: linear-gradient(135deg, rgba(220, 38, 38, 0.16), rgba(168, 85, 247, 0.22));
+      border-color: rgba(168, 85, 247, 0.65);
+      color: #fff;
+    }
+
+    .phase-num {
+      display: block;
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      color: #c084fc;
+      margin-bottom: 3px;
+    }
+
+    .phase-name {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .phase-detail {
+      background: #0c0c10;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 18px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 18px;
+    }
+
+    .phase-detail h3 {
+      font-size: 16px;
+      margin-bottom: 6px;
+    }
+
+    .phase-detail p {
+      font-size: 13.5px;
+      color: #d4d4d8;
+      max-width: 760px;
+    }
+
+    .phase-badge {
+      flex-shrink: 0;
+      font-size: 11px;
+      padding: 5px 10px;
+      border-radius: 8px;
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.32);
+      color: #6ee7b7;
+    }
+
+    /* Setup + Providers split */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-top: 14px;
+    }
+
+    .code-block {
+      position: relative;
+      background: #09090d;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-top: 10px;
+      font-size: 12px;
+      color: #e4e4e7;
+      overflow-x: auto;
+    }
+
+    .copy-btn {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      font-size: 11px;
+      padding: 4px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--border-strong);
+      background: #18181f;
+      color: #d4d4d8;
+      cursor: pointer;
+    }
+
+    .copy-btn:hover {
+      color: #fff;
+      border-color: #a855f7;
+    }
+
+    .provider-list {
+      list-style: none;
+      margin-top: 10px;
+      display: grid;
+      gap: 8px;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    .provider-list li {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 7px 10px;
+      background: #0c0c10;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+
+    .provider-list strong {
+      color: #f4f4f5;
+    }
+
+    .footer {
+      margin-top: 34px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: var(--dim);
+    }
+
+    @media (max-width: 860px) {
+      .hero, .grid-3, .grid-2 { grid-template-columns: 1fr; }
+      .phase-tabs { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <div class="brand-tag mono">
+        <span class="pulse-dot"></span>
+        <span>KATTO.JSX // LOCAL-FIRST APP SUMMARY</span>
+      </div>
+      <div class="topbar-actions">
+        <a class="btn" href="#workflow">8-Phase Workflow</a>
+        <a class="btn btn-primary" href="https://github.com/katto-1204/kiesis" target="_blank" rel="noopener noreferrer">
+          View Source on GitHub ↗
+        </a>
+      </div>
+    </header>
+
+    <section class="hero">
+      <div>
+        <div class="kicker mono">PERSONAL PROJECT // 2026 // OFFLINE-FIRST</div>
+        <h1>KIESIS</h1>
+        <p class="lead">
+          A <strong>local-first research workspace</strong> built for Kimberlee P. Santos’s retail pork thesis — importing thesis documents and CFU workbooks, checking evidence &amp; calculations offline, recording traceable decisions, and preparing defense-ready reports.
+        </p>
+        <div class="pills mono">
+          <span class="pill">TypeScript</span>
+          <span class="pill">Python 3.14</span>
+          <span class="pill">uv</span>
+          <span class="pill">Node.js 22+</span>
+          <span class="pill">Local-First</span>
+          <span class="pill">Excel / DOCX / PDF Audit</span>
+          <span class="pill">Ollama · Gemini · OpenAI</span>
+        </div>
+        <div class="topbar-actions">
+          <a class="btn btn-primary" href="https://github.com/katto-1204/kiesis" target="_blank" rel="noopener noreferrer">
+            Open katto-1204/kiesis ↗
+          </a>
+          <a class="btn" href="https://github.com/katto-1204/kiesis/blob/main/docs/MANUAL_GUIDE.md" target="_blank" rel="noopener noreferrer">
+            Manual Guide ↗
+          </a>
+        </div>
+      </div>
+
+      <div class="hero-shot">
+        <div class="shot-bar mono">
+          <div class="dots">
+            <span style="background:#ff5f57"></span>
+            <span style="background:#febc2e"></span>
+            <span style="background:#28c840"></span>
+          </div>
+          <span>http://127.0.0.1:8765/</span>
+          <span style="color:#6ee7b7">OFFLINE READY</span>
+        </div>
+        <img
+          src="https://raw.githubusercontent.com/katto-1204/kiesis/main/frontend/assets/research-desk-1440.webp"
+          alt="KIESIS local research desk workspace screenshot"
+          loading="eager"
+        />
+      </div>
+    </section>
+
+    <section class="lang-card">
+      <div class="lang-head mono">
+        <span>REPOSITORY COMPOSITION — katto-1204/kiesis</span>
+        <span>517 KB SOURCE</span>
+      </div>
+      <div class="lang-bar">
+        <div style="width:47.0%;background:#3178c6" title="TypeScript 47.0%"></div>
+        <div style="width:42.6%;background:#3572a5" title="Python 42.6%"></div>
+        <div style="width:10.1%;background:#a855f7" title="CSS 10.1%"></div>
+        <div style="width:0.3%;background:#f59e0b" title="PowerShell & HTML 0.3%"></div>
+      </div>
+      <div class="lang-legend mono">
+        <span class="lang-item"><span class="swatch" style="background:#3178c6"></span>TypeScript 47.0%</span>
+        <span class="lang-item"><span class="swatch" style="background:#3572a5"></span>Python 42.6%</span>
+        <span class="lang-item"><span class="swatch" style="background:#a855f7"></span>CSS 10.1%</span>
+        <span class="lang-item"><span class="swatch" style="background:#f59e0b"></span>PowerShell &amp; HTML 0.3%</span>
+      </div>
+    </section>
+
+    <div class="sec-head">
+      <h2>Core Architecture &amp; Capabilities</h2>
+      <span class="mono">ZERO CLOUD LOCK-IN</span>
+    </div>
+    <section class="grid-3">
+      <article class="card">
+        <div class="card-eyebrow mono">01 // EVIDENCE TRACEABILITY</div>
+        <h3>Source-Linked Audits</h3>
+        <p>
+          Every claim links directly back to its exact DOCX paragraph or table, PDF page, or Excel worksheet cell—keeping original files untouched and displaying Excel formula caches alongside independently computed values.
+        </p>
+      </article>
+      <article class="card">
+        <div class="card-eyebrow mono">02 // WORKBOOK VERSIONING</div>
+        <h3>Deterministic Analysis</h3>
+        <p>
+          Imports <strong>Thesis_Consolidated_with_CFU.xlsx</strong> and manuscript revisions into a private local <code>data/</code> store with automatic rechecks, workbook version switching, and full ZIP backup &amp; recovery restores.
+        </p>
+      </article>
+      <article class="card">
+        <div class="card-eyebrow mono">03 // NO-AI CORE + OPTIONAL LLMs</div>
+        <h3>Private by Default</h3>
+        <p>
+          Core audits, calculations, search, reports, and backups run 100% offline without any AI key. Optional semantic review supports local Ollama, Gemini, OpenAI-compatible APIs, and OpenAlex DOI metadata verification.
+        </p>
+      </article>
+    </section>
+
+    <div class="sec-head" id="workflow">
+      <h2>Interactive 8-Phase Manual Research Workflow</h2>
+      <span class="mono">CLICK ANY PHASE TO INSPECT</span>
+    </div>
+    <section class="roadmap-box">
+      <div class="phase-tabs" id="phase-tabs"></div>
+      <div class="phase-detail" id="phase-detail"></div>
+    </section>
+
+    <section class="grid-2">
+      <div class="card">
+        <div class="card-eyebrow mono">WINDOWS LOCAL LAUNCH</div>
+        <h3>One-Command Setup &amp; Verification</h3>
+        <p>Requires Python 3.14, <code>uv</code>, and Node.js 22+. Launches locally at <code>http://127.0.0.1:8765/</code>.</p>
+        <div class="code-block mono">
+          <button class="copy-btn mono" type="button" id="copy-setup">Copy</button>
+          <pre>.\Start-KIESIS.ps1 -Setup
+.\Start-KIESIS.ps1
+
+# Verification Suite (Pytest + Build + Edge E2E)
+.\.venv\Scripts\python.exe -m pytest -q -p no:cacheprovider
+npm.cmd run build &amp;&amp; npm.cmd run test:e2e</pre>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-eyebrow mono">OPTIONAL PROVIDERS</div>
+        <h3>Consent-Gated AI &amp; Bibliographic Checks</h3>
+        <p>Every external request asks before transmitting selected excerpts.</p>
+        <ul class="provider-list mono">
+          <li><strong>Local Ollama</strong><span>127.0.0.1:11434 · KIESIS_OLLAMA_MODEL</span></li>
+          <li><strong>Google Gemini</strong><span>GEMINI_API_KEY · gemini-3.5-flash-lite</span></li>
+          <li><strong>OpenAI-Compatible</strong><span>KIESIS_OPENAI_BASE / KEY / MODEL</span></li>
+          <li><strong>OpenAlex DOI Lookup</strong><span>Public bibliographic metadata check</span></li>
+        </ul>
+      </div>
+    </section>
+
+    <footer class="footer mono">
+      <span>BUILT BY CATHERINE ARNADO // KATTO.JSX</span>
+      <span>LOCAL-FIRST RESEARCH WORKSPACE · 2026</span>
+    </footer>
+  </div>
+
+  <script>
+    const PHASES = [
+      {
+        num: 'PHASE 01',
+        title: 'Research Alignment',
+        tag: 'FIELD RECORDS',
+        desc: 'Verify actual market stalls, retail pork samples, collection dates, exclusions, study objectives, and field deviations directly against primary field records before analysis begins.'
+      },
+      {
+        num: 'PHASE 02',
+        title: 'Laboratory Validation',
+        tag: 'CFU & PLATES',
+        desc: 'Reconcile agar plate and control records, audit CFU counting rules and flagged readings, and log evidence-backed dispositions for every anomalous laboratory entry.'
+      },
+      {
+        num: 'PHASE 03',
+        title: 'Dataset Preparation',
+        tag: 'SINGLE SOURCE',
+        desc: 'Compare imported Excel workbook versions side by side, follow clickable source-cell links, resolve discrepancies, and approve one locked, traceable analysis dataset.'
+      },
+      {
+        num: 'PHASE 04',
+        title: 'Statistical Analysis',
+        tag: 'REPRODUCIBLE',
+        desc: 'Review the approved statistical plan, matched pairs, exclusions, distributional assumptions, effect sizes, confidence intervals, and sensitivity checks with independent recomputation.'
+      },
+      {
+        num: 'PHASE 05',
+        title: 'Manuscript Revision',
+        tag: 'ANNOTATIONS',
+        desc: 'Work systematically through passage annotations and inline citations, save each revision as a tracked new version, and rerun automated consistency checks.'
+      },
+      {
+        num: 'PHASE 06',
+        title: 'Results & Discussion',
+        tag: 'CLAIM AUDIT',
+        desc: 'Reference only current approved results—cross-checking every table, number, and interpretive claim against its exact evidence source while explicitly documenting limitations.'
+      },
+      {
+        num: 'PHASE 07',
+        title: 'Manuscript Completion',
+        tag: 'PROOF & REFS',
+        desc: 'Finalize and proofread conclusions, recommendations, abstract, appendices, and bibliography against approved evidence and DOI-verified references.'
+      },
+      {
+        num: 'PHASE 08',
+        title: 'Final Defense Prep',
+        tag: 'APPROVAL GATE',
+        desc: 'Resolve all remaining critical findings and record required scientific, adviser, and institutional reviews before generating the final defense package and backup archive.'
+      }
+    ];
+
+    const tabsEl = document.getElementById('phase-tabs');
+    const detailEl = document.getElementById('phase-detail');
+    let activeIdx = 0;
+
+    function renderPhases() {
+      tabsEl.innerHTML = '';
+      PHASES.forEach((p, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'phase-btn' + (idx === activeIdx ? ' active' : '');
+        btn.innerHTML = `<span class="phase-num mono">${p.num}</span><span class="phase-name">${p.title}</span>`;
+        btn.addEventListener('click', () => {
+          activeIdx = idx;
+          renderPhases();
+        });
+        tabsEl.appendChild(btn);
+      });
+
+      const cur = PHASES[activeIdx];
+      detailEl.innerHTML = `
+        <div>
+          <h3>${cur.num} — ${cur.title}</h3>
+          <p>${cur.desc}</p>
+        </div>
+        <span class="phase-badge mono">${cur.tag}</span>
+      `;
+    }
+
+    renderPhases();
+
+    document.getElementById('copy-setup').addEventListener('click', (e) => {
+      const btn = e.currentTarget;
+      navigator.clipboard?.writeText('.\\Start-KIESIS.ps1 -Setup').catch(() => {});
+      btn.textContent = 'Copied!';
+      setTimeout(() => (btn.textContent = 'Copy'), 1400);
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#040406" />
+    <title>Catherine Arnado • Katto.jsx</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=JetBrains+Mono:wght@700;800&family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@700&family=Space+Mono:wght@400;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <canvas id="scene"></canvas>
+
+    <!-- Exact Arcade Player LifeBar Loading Screen from kattojsx -->
+    <div id="loader" role="status" aria-label="Loading Katto portfolio">
+      <div class="arcade-loader-wrap">
+        <svg viewBox="0 0 760 142" class="arcade-loader-svg" aria-hidden="true">
+          <defs>
+            <linearGradient id="hb-grad-red" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#991B1B" />
+              <stop offset="45%" stop-color="#EF4444" />
+              <stop offset="100%" stop-color="#FCA5A5" />
+            </linearGradient>
+            <linearGradient id="hb-grad-gold" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#B45309" />
+              <stop offset="50%" stop-color="#F59E0B" />
+              <stop offset="100%" stop-color="#FEF08A" />
+            </linearGradient>
+            <linearGradient id="hb-grad-cyan" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#1D4ED8" />
+              <stop offset="35%" stop-color="#0284C7" />
+              <stop offset="72%" stop-color="#06B6D4" />
+              <stop offset="100%" stop-color="#4ADE80" />
+            </linearGradient>
+            <linearGradient id="hb-sheen" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.34" />
+              <stop offset="38%" stop-color="#FFFFFF" stop-opacity="0.06" />
+              <stop offset="100%" stop-color="#000000" stop-opacity="0.22" />
+            </linearGradient>
+            <filter id="hb-glow" x="-40%" y="-40%" width="180%" height="180%">
+              <feGaussianBlur stdDeviation="5" result="blur" />
+              <feMerge>
+                <feMergeNode in="blur" />
+                <feMergeNode in="SourceGraphic" />
+              </feMerge>
+            </filter>
+            <clipPath id="hb-shape-clip">
+              <path d="M 148 28 L 732 28 L 704 76 L 352 76 L 362 59 L 214 59 L 204 76 L 120 76 Z" />
+            </clipPath>
+            <clipPath id="hb-progress-clip">
+              <rect id="hb-clip-rect" x="120" y="20" width="0" height="66" />
+            </clipPath>
+          </defs>
+
+          <!-- Left TIME block + 3 slanted yellow wedge bars -->
+          <g>
+            <text
+              id="hb-time-digits"
+              x="24"
+              y="56"
+              fill="#FACC15"
+              font-family="'JetBrains Mono', monospace"
+              font-size="40"
+              font-weight="900"
+              letter-spacing="-1"
+            >00</text>
+            <text
+              x="26"
+              y="76"
+              fill="#FACC15"
+              font-family="'JetBrains Mono', monospace"
+              font-size="14.5"
+              font-weight="900"
+              letter-spacing="1.6"
+            >TIME</text>
+            <polygon points="94,28 124,28 119,37 94,37" fill="#FACC15" />
+            <polygon points="94,42 116,42 110,55 94,55" fill="#FACC15" />
+            <polygon points="94,60 107,60 98,76 94,76" fill="#FACC15" />
+          </g>
+
+          <!-- Main Lifebar Interior -->
+          <path d="M 148 28 L 732 28 L 704 76 L 352 76 L 362 59 L 214 59 L 204 76 L 120 76 Z" fill="#0A0A0E" />
+
+          <g clip-path="url(#hb-shape-clip)">
+            <g clip-path="url(#hb-progress-clip)">
+              <path id="hb-fill-path" d="M 148 28 L 732 28 L 704 76 L 352 76 L 362 59 L 214 59 L 204 76 L 120 76 Z" fill="url(#hb-grad-red)" />
+              <g id="hb-circuit-group" opacity="0.08" stroke="#FFFFFF" stroke-width="1.5" fill="none">
+                <path d="M 385 38 H 430 V 50 H 460 V 34 H 510" />
+                <path d="M 410 66 H 475 V 54 H 535 V 68 H 590" />
+                <path d="M 550 34 H 615 V 48 H 665 V 38 H 705" />
+                <rect x="442" y="39" width="12" height="12" fill="rgba(255,255,255,0.22)" stroke="none" />
+                <rect x="520" y="54" width="16" height="10" fill="rgba(255,255,255,0.18)" stroke="none" />
+                <rect x="602" y="34" width="14" height="14" fill="rgba(255,255,255,0.2)" stroke="none" />
+                <rect x="652" y="52" width="22" height="12" fill="rgba(255,255,255,0.16)" stroke="none" />
+              </g>
+              <path d="M 148 28 L 732 28 L 704 76 L 352 76 L 362 59 L 214 59 L 204 76 L 120 76 Z" fill="url(#hb-sheen)" />
+            </g>
+            <rect id="hb-flash-rect" x="120" y="20" width="620" height="66" fill="#FFFFFF" opacity="0" />
+          </g>
+
+          <!-- Outer glowing border -->
+          <path
+            id="hb-border-path"
+            d="M 148 28 L 732 28 L 704 76 L 352 76 L 362 59 L 214 59 L 204 76 L 120 76 Z"
+            fill="none"
+            stroke="#EF4444"
+            stroke-width="2.4"
+            stroke-linejoin="miter"
+          />
+
+          <!-- Cutout notch text: KATTO -->
+          <text
+            x="286"
+            y="77"
+            text-anchor="middle"
+            fill="#FFFFFF"
+            font-family="'Space Grotesk', 'Manrope', sans-serif"
+            font-size="15.5"
+            font-weight="900"
+            font-style="italic"
+            letter-spacing="2.8"
+          >KATTO</text>
+
+          <!-- Leading-edge energy slash / starburst -->
+          <g id="hb-flare-group" opacity="0" filter="url(#hb-glow)">
+            <polygon points="18,-36 5,-4 26,-10 7,6 14,38 -4,8 -22,22 -7,0 -16,-30 2,-6" fill="currentColor" opacity="0.78" />
+            <polygon points="10,-22 3,-3 16,-6 4,4 8,24 -2,5 -12,12 -4,0 -9,-18 1,-4" fill="#FFFFFF" opacity="0.95" />
+          </g>
+
+          <!-- Flying pixel squares layer -->
+          <g id="hb-particles"></g>
+
+          <!-- Bottom accent line + LEVEL26 + 3 stage dashes -->
+          <line x1="216" y1="96" x2="518" y2="96" stroke="#FACC15" stroke-width="1.6" stroke-opacity="0.88" />
+          <text
+            x="530"
+            y="101"
+            fill="#FFFFFF"
+            font-family="'JetBrains Mono', monospace"
+            font-size="13.5"
+            font-weight="800"
+            letter-spacing="2"
+          >LEVEL26</text>
+          <line id="hb-dash-1" x1="612" y1="96" x2="630" y2="96" stroke="rgba(255,255,255,0.22)" stroke-width="2.4" stroke-linecap="round" />
+          <line id="hb-dash-2" x1="640" y1="96" x2="658" y2="96" stroke="rgba(255,255,255,0.22)" stroke-width="2.4" stroke-linecap="round" />
+          <line id="hb-dash-3" x1="668" y1="96" x2="686" y2="96" stroke="rgba(255,255,255,0.22)" stroke-width="2.4" stroke-linecap="round" />
+        </svg>
+      </div>
+
+      <button id="loader-skip" type="button">skip</button>
+    </div>
+
+    <div id="hint-pill">Drag to look around. Click things to open them.</div>
+
+    <!-- Live Perspective-Mapped Chrome Browser mounted inside the 3D Laptop Screen -->
+    <div id="laptop-browser" aria-label="Interactive Laptop Chrome Browser">
+      <div class="chrome-top">
+        <div class="chrome-lights" aria-hidden="true">
+          <span class="dot red"></span>
+          <span class="dot yellow"></span>
+          <span class="dot green"></span>
+        </div>
+        <button id="tabs-scroll-left" class="chrome-tab-nav" type="button" title="Scroll tabs left">‹</button>
+        <div id="chrome-tabs" class="chrome-tabs" role="tablist"></div>
+        <button id="tabs-scroll-right" class="chrome-tab-nav" type="button" title="Scroll tabs right">›</button>
+      </div>
+      <div class="chrome-toolbar">
+        <button id="chrome-reload" class="chrome-icon-btn" type="button" title="Reload tab">↻</button>
+        <div class="chrome-omnibox">
+          <span class="lock-icon" aria-hidden="true">🔒</span>
+          <span id="chrome-url">kattojsx.vercel.app</span>
+        </div>
+        <a id="chrome-open-ext" class="chrome-ext-btn" href="https://kattojsx.vercel.app/" target="_blank" rel="noreferrer" title="Open in full browser tab">
+          Open ↗
+        </a>
+      </div>
+      <div id="chrome-loading-bar" class="chrome-loading-bar"></div>
+      <div id="chrome-viewport" class="chrome-viewport">
+        <div class="mobile-sim-aside">
+          <span class="msim-badge">MOBILE SIMULATOR · 390 × 844</span>
+          <h3 id="msim-title" class="msim-title">GGX Command</h3>
+          <p id="msim-desc" class="msim-desc">Mobile-first live preview rendered inside an iPhone 16 Pro viewport. Scroll &amp; interact directly.</p>
+          <div class="msim-pills">
+            <span>iPhone 16 Pro</span>
+            <span>Interactive Live App</span>
+          </div>
+        </div>
+        <div class="chrome-device-shell">
+          <div class="device-notch-bar" aria-hidden="true">
+            <span class="dn-time">9:41</span>
+            <span class="dn-island"></span>
+            <span class="dn-icons">5G · 95</span>
+          </div>
+          <div class="chrome-screen-frame">
+            <iframe
+              id="chrome-iframe"
+              title="Live Project Preview"
+              allow="accelerometer; autoplay; camera; clipboard-write; encrypted-media; fullscreen; geolocation; gyroscope; microphone; picture-in-picture; web-share"
+              referrerpolicy="no-referrer-when-downgrade"
+            ></iframe>
+            <div id="chrome-site-loader" class="chrome-site-loader" aria-live="polite">
+              <div class="csl-ring"></div>
+              <span id="csl-status" class="csl-status">CONNECTING TO HOST...</span>
+              <h3 id="csl-title" class="csl-title">Katto.jsx</h3>
+              <span id="csl-url" class="csl-url">kattojsx.vercel.app</span>
+              <div class="csl-bar"><div class="csl-bar-fill"></div></div>
+            </div>
+          </div>
+          <div class="device-home-bar" aria-hidden="true"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Live Interactive Space-Black iPad Pro Overlay (Visual Archive) -->
+    <div id="ipad-overlay" class="ipad-overlay" hidden aria-label="iPad Visual Archive">
+      <div class="ipad-frame">
+        <div class="ipad-bezel-top">
+          <span class="ipad-time">9:41</span>
+          <span class="ipad-cam" aria-hidden="true"></span>
+          <span class="ipad-status">Wi-Fi · 98%</span>
+        </div>
+        <iframe id="ipad-iframe" title="Katto.jsx Visual Archive"></iframe>
+        <div class="ipad-home-bar" aria-hidden="true"></div>
+      </div>
+    </div>
+
+    <button id="sound-btn" aria-label="Toggle sound effects" title="Toggle tactile sound effects">
+      <span class="sound-dot"></span>
+      <span id="sound-label">SFX ON</span>
+    </button>
+
+    <button id="back-btn" hidden>
+      <span class="back-icon">←</span>
+      <span>Back to desk</span>
+    </button>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
