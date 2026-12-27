@@ -10,8 +10,8 @@ import { MegadeskPropCollection, type MegadeskCallbacks, type MegadeskPropId } f
 import {
   createBadgeStickerTexture,
   createBioSheetTexture,
-  createConcreteDeskTexture,
   createContactShadowTexture,
+  createWalnutDeskTexture,
   createFolderCoverTexture,
   createKeyboardTexture,
   createLaptopScreenTexture,
@@ -181,29 +181,29 @@ export function buildDeskScene(scene: THREE.Scene, megadeskCallbacks: MegadeskCa
   const rectShadowTex = createContactShadowTexture(false);
   const circleShadowTex = createContactShadowTexture(true);
 
-  // 1. Brutalist Concrete Studio Tabletop + Centered Rounded Matte Obsidian Desk Mat!
-  const concreteTex = createConcreteDeskTexture();
-  const concreteTable = new THREE.Mesh(
+  // 1. Cozy Late-Night Dark Walnut Wood Studio Tabletop + Centered Charcoal Wool Felt Desk Mat!
+  const walnutTex = createWalnutDeskTexture();
+  const walnutTable = new THREE.Mesh(
     new THREE.PlaneGeometry(36, 24),
     new THREE.MeshStandardMaterial({
-      map: concreteTex,
-      roughness: 0.88,
-      metalness: 0.06,
+      map: walnutTex,
+      roughness: 0.62,
+      metalness: 0.05,
     })
   );
-  concreteTable.rotation.x = -Math.PI / 2;
-  concreteTable.position.y = -0.032;
-  concreteTable.receiveShadow = true;
-  scene.add(concreteTable);
+  walnutTable.rotation.x = -Math.PI / 2;
+  walnutTable.position.y = -0.032;
+  walnutTable.receiveShadow = true;
+  scene.add(walnutTable);
 
-  // Centered rounded obsidian felt desk mat sitting flush on the brutalist concrete slab (top surface at y = 0!)
+  // Centered rounded charcoal wool felt desk mat (warm tactile weave contrasting cleanly with the walnut wood!)
   const deskMat = new THREE.Mesh(
     makeRoundedSlab(10.85, 5.75, 0.024, 0.34),
     new THREE.MeshStandardMaterial({
-      color: '#1b1b1f',
+      color: '#6b6b70',
       map: feltPhotoMap,
       bumpMap: feltPhotoBump,
-      bumpScale: 0.022,
+      bumpScale: 0.028,
       roughness: 0.94,
       metalness: 0.02,
     })
@@ -213,10 +213,10 @@ export function buildDeskScene(scene: THREE.Scene, megadeskCallbacks: MegadeskCa
   deskMat.receiveShadow = true;
   scene.add(deskMat);
 
-  // Soft architectural contact shadow under the obsidian mat onto the concrete tabletop
+  // Soft warm ambient shadow under the felt mat onto the walnut wood
   const matShadow = new THREE.Mesh(
     new THREE.PlaneGeometry(11.35, 6.25),
-    new THREE.MeshBasicMaterial({ map: rectShadowTex, transparent: true, opacity: 0.58, depthWrite: false })
+    new THREE.MeshBasicMaterial({ map: rectShadowTex, transparent: true, opacity: 0.62, depthWrite: false })
   );
   matShadow.rotation.x = -Math.PI / 2;
   matShadow.position.set(-0.48, -0.029, 0.12);

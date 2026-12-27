@@ -74,19 +74,19 @@ controls.minAzimuthAngle = -0.55;
 controls.maxAzimuthAngle = 0.55;
 controls.target.copy(DEFAULT_TARGET);
 
-// Brutalist Gallery Studio Lighting Rig (focused warm gallery spotlight + deep obsidian edge falloff!)
-const hemiLight = new THREE.HemisphereLight('#e8e4dc', '#0b0b0e', 0.28);
+// Cozy Late-Night Walnut Studio Lighting Rig (warm golden desk-lamp pool fading into dark room edges!)
+const hemiLight = new THREE.HemisphereLight('#f5e1c8', '#140c08', 0.32);
 scene.add(hemiLight);
 
-// Focused overhead warm gallery spotlight pooling over the concrete table & obsidian mat!
-const gallerySpot = new THREE.SpotLight('#fff6ea', 46, 24, Math.PI * 0.34, 0.82, 1.35);
-gallerySpot.position.set(-0.2, 10.5, 0.6);
-gallerySpot.target.position.set(-0.48, 0, 0.08);
+// Warm golden desk-lamp spotlight pooling across the center folder, laptop & walnut tabletop!
+const gallerySpot = new THREE.SpotLight('#ffd9a0', 54, 24, Math.PI * 0.36, 0.85, 1.32);
+gallerySpot.position.set(1.2, 9.8, 1.4);
+gallerySpot.target.position.set(-0.35, 0, 0.1);
 scene.add(gallerySpot);
 scene.add(gallerySpot.target);
 
-// Warm overhead softbox key light (1024 shadow map = 4x lighter GPU shadow pass!)
-const keyLight = new THREE.DirectionalLight('#fff4e8', 1.05);
+// Warm softbox key light (1024 shadow map = 4x lighter GPU shadow pass!)
+const keyLight = new THREE.DirectionalLight('#ffecd2', 1.12);
 keyLight.position.set(3.4, 9.6, 3.1);
 keyLight.castShadow = true;
 keyLight.shadow.mapSize.set(1024, 1024);
@@ -123,7 +123,7 @@ let idCardFlipped = false;
 
 // Studio lighting presets toggled via the Macro Pad LIGHT key
 const LIGHT_MODES = [
-  { name: 'Gallery Concrete', key: '#fff4e8', keyInt: 1.05, fill: '#b4c8e8', rim: '#ef4444', rimInt: 0.36, bg: '#09090b' },
+  { name: 'Late-Night Walnut', key: '#ffecd2', keyInt: 1.12, fill: '#b4c8e8', rim: '#ef4444', rimInt: 0.38, bg: '#0c0806' },
   { name: 'Crimson Cyber', key: '#ffccd5', keyInt: 0.95, fill: '#ef4444', rim: '#dc2626', rimInt: 1.25, bg: '#0c0608' },
   { name: 'Midnight Neon', key: '#dbeafe', keyInt: 0.92, fill: '#a855f7', rim: '#38bdf8', rimInt: 1.08, bg: '#070811' },
 ];

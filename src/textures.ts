@@ -80,51 +80,61 @@ export function createContactShadowTexture(isCircle = false): THREE.CanvasTextur
   return toTexture(c, 1, 1, true);
 }
 
-/** Brutalist Architectural Micro-Cement Concrete Studio Tabletop Texture */
-export function createConcreteDeskTexture(): THREE.CanvasTexture {
+/** Rich Warm Dark Walnut Wood Studio Tabletop Texture */
+export function createWalnutDeskTexture(): THREE.CanvasTexture {
   const S = 1024;
   const [c, ctx] = makeCanvas(S, S);
 
-  // Base cool architectural concrete tone
-  ctx.fillStyle = '#47494f';
+  // Warm espresso-walnut base gradient
+  const base = ctx.createLinearGradient(0, 0, 0, S);
+  base.addColorStop(0, '#2e1d13');
+  base.addColorStop(0.5, '#3b2518');
+  base.addColorStop(1, '#291910');
+  ctx.fillStyle = base;
   ctx.fillRect(0, 0, S, S);
 
-  // Soft trowel clouding & tonal mineral washes
-  for (let i = 0; i < 42; i++) {
-    const x = (i * 197 + 83) % S;
-    const y = (i * 313 + 47) % S;
-    const r = 120 + (i % 5) * 55;
-    const g = ctx.createRadialGradient(x, y, 8, x, y, r);
-    const bright = i % 2 === 0;
-    g.addColorStop(0, bright ? 'rgba(135, 138, 146, 0.16)' : 'rgba(20, 21, 25, 0.18)');
-    g.addColorStop(1, 'rgba(71, 73, 79, 0)');
-    ctx.fillStyle = g;
-    ctx.fillRect(0, 0, S, S);
+  // Subtle horizontal walnut butcher-block planks (4 planks)
+  const planks = 4;
+  const plankH = S / planks;
+  for (let p = 0; p < planks; p++) {
+    const py = p * plankH;
+    const toneShift = (p % 2 === 0 ? 1 : -1) * 10;
+    ctx.fillStyle = toneShift > 0 ? 'rgba(255, 200, 145, 0.05)' : 'rgba(10, 5, 2, 0.08)';
+    ctx.fillRect(0, py, S, plankH);
+
+    // Organic flowing walnut wood grain streaks along each plank
+    for (let g = 0; g < 95; g++) {
+      const gy = py + ((g * 29 + p * 43) % plankH);
+      const amp = 3 + (g % 5) * 1.4;
+      const freq = 0.004 + (g % 4) * 0.0018;
+      ctx.strokeStyle =
+        g % 3 === 0 ? 'rgba(18, 9, 4, 0.24)' : g % 3 === 1 ? 'rgba(135, 86, 48, 0.14)' : 'rgba(28, 15, 7, 0.16)';
+      ctx.lineWidth = 1 + (g % 3) * 0.8;
+      ctx.beginPath();
+      for (let x = 0; x <= S; x += 24) {
+        const y = gy + Math.sin(x * freq + p * 1.7 + g * 0.6) * amp;
+        if (x === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+    }
+
+    // Crisp dark plank seam
+    ctx.strokeStyle = 'rgba(12, 6, 3, 0.42)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(0, py);
+    ctx.lineTo(S, py);
+    ctx.stroke();
   }
 
-  // Fine mineral aggregate & micro-cement speckles
-  for (let i = 0; i < 24000; i++) {
-    const px = (i * 173 + (i >> 3) * 29) % S;
-    const py = (i * 257 + (i >> 2) * 41) % S;
-    const tone = i % 3 === 0 ? 'rgba(220,224,232,0.08)' : 'rgba(12,13,16,0.11)';
-    ctx.fillStyle = tone;
-    ctx.fillRect(px, py, (i % 2) + 1, (i % 2) + 1);
+  // Fine wood pore texture
+  for (let i = 0; i < 12000; i++) {
+    const px = (i * 193) % S;
+    const py = (i * 317) % S;
+    ctx.fillStyle = i % 2 === 0 ? 'rgba(14, 7, 3, 0.12)' : 'rgba(180, 122, 74, 0.06)';
+    ctx.fillRect(px, py, 5, 1);
   }
-
-  // Subtle architectural expansion seam & hairline micro-fissures
-  ctx.strokeStyle = 'rgba(15, 16, 20, 0.22)';
-  ctx.lineWidth = 1.5;
-  ctx.beginPath();
-  ctx.moveTo(0, S * 0.5);
-  ctx.lineTo(S, S * 0.5);
-  ctx.stroke();
-
-  ctx.strokeStyle = 'rgba(255, 255, 255, 0.05)';
-  ctx.lineWidth = 1;
-  ctx.beginPath();
-  ctx.moveTo(0, S * 0.5 + 2);
-  ctx.lineTo(S, S * 0.5 + 2);
-  ctx.stroke();
 
   return toTexture(c, 3, 2, true);
 }
