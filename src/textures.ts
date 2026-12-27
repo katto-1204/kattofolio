@@ -211,7 +211,7 @@ export function createFolderCoverTexture(): THREE.CanvasTexture {
     ctx.fillStyle = 'rgba(255, 255, 255, 0.68)';
     ctx.font = '700 18px "Space Mono", monospace';
     ctx.textAlign = 'left';
-    ctx.fillText('KATTO.JSX // PORTFOLIO', 74, 56);
+    ctx.fillText('KATTO.JSX PORTFOLIO', 74, 56);
 
     ctx.textAlign = 'center';
     ctx.fillStyle = 'rgba(255, 255, 255, 0.52)';

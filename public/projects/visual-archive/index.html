@@ -268,7 +268,7 @@
     }
 
     .vhs-cassette::before {
-      content: 'KATTO // VHS-HI-FI';
+      content: 'KATTO VHS-HI-FI';
       writing-mode: vertical-rl;
       font-family: 'JetBrains Mono', monospace;
       font-size: 9px;
@@ -410,8 +410,7 @@
     <button class="nav-arrow" id="prev-btn" aria-label="Previous work">←</button>
     <div class="caption-center">
       <div class="cap-title" id="cap-title">CET Final Pitching</div>
-      <div class="cap-sub" id="cap-sub">PUBMATS // CAMPAIGN</div>
-      <div class="cap-year" id="cap-year">2026 · 01 / 16</div>
+      <div class="cap-year" id="cap-year">2026</div>
     </div>
     <button class="nav-arrow" id="next-btn" aria-label="Next work">→</button>
   </footer>
@@ -467,7 +466,6 @@
     const filterBar = document.getElementById('filter-bar');
     const shelf = document.getElementById('shelf');
     const capTitle = document.getElementById('cap-title');
-    const capSub = document.getElementById('cap-sub');
     const capYear = document.getElementById('cap-year');
     const modal = document.getElementById('modal');
     const modalImg = document.getElementById('modal-img');
@@ -477,7 +475,7 @@
       CATS.forEach((cat) => {
         const btn = document.createElement('button');
         btn.className = 'filter-btn' + (cat === activeCat ? ' active' : '');
-        btn.textContent = cat === 'ALL' ? 'ALL / すべて' : cat;
+        btn.textContent = cat;
         btn.addEventListener('click', () => {
           activeCat = cat;
           filtered = cat === 'ALL' ? [...WORKS] : WORKS.filter((w) => w.cat === cat);
@@ -530,8 +528,7 @@
       const cur = filtered[activeIdx];
       if (cur) {
         capTitle.textContent = cur.title;
-        capSub.textContent = cur.sub;
-        capYear.textContent = `${cur.year} · ${String(activeIdx + 1).padStart(2, '0')} / ${String(filtered.length).padStart(2, '0')}`;
+        capYear.textContent = cur.year;
       }
     }
 
