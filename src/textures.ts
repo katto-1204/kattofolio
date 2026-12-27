@@ -1064,7 +1064,11 @@ export function createToolsSlipTexture(): THREE.CanvasTexture {
   return toTexture(c);
 }
 
-/** Scrapbook / Editorial Collage Note Sheet inside the folder (highlighter tape, gradient ribbons, red pushpins + string, pinned real art & curled corner!) */
+/** Mixed-Paper Zine Note Sheets inside the folder — each sheet uses a distinct physical paper stock:
+ *  - Experience: Cool slate-blue Engineering Graph-Grid Paper + masking tape + folder-tab software icons
+ *  - Organizations: Torn Spiral-Bound Notebook Paper + wire paperclip + rounded outline pills + MBTI ENFJ
+ *  - Education: Warm Textured Vintage Kraft/Cream Paper + masking-taped verified certificates
+ */
 export function createNoteSheetTexture(_bgColor: string, title: string, _lines: string[]): THREE.CanvasTexture {
   const W = 768;
   const H = 1024;
@@ -1072,358 +1076,444 @@ export function createNoteSheetTexture(_bgColor: string, title: string, _lines: 
   const tex = toTexture(c);
   const key = title.toLowerCase();
 
-  // Helper: neon highlighter tape strip behind headings
-  const drawHighlighter = (x: number, y: number, w: number, h: number, color = '#d9f99d', tilt = -0.02) => {
+  const loadedImgs = new Map<string, HTMLImageElement>();
+
+  // Helper: translucent masking tape strip
+  const drawMaskingTape = (cx: number, cy: number, w: number, h: number, rot: number, tint = 'rgba(246, 244, 236, 0.78)') => {
     ctx.save();
-    ctx.translate(x + w / 2, y + h / 2);
-    ctx.rotate(tilt);
-    ctx.fillStyle = color;
-    ctx.shadowColor = 'rgba(0,0,0,0.08)';
-    ctx.shadowBlur = 6;
-    ctx.shadowOffsetY = 3;
-    ctx.fillRect(-w / 2, -h / 2, w, h);
+    ctx.translate(cx, cy);
+    ctx.rotate(rot);
+    ctx.shadowColor = 'rgba(0,0,0,0.10)';
+    ctx.shadowBlur = 5;
+    ctx.shadowOffsetY = 2;
+    ctx.fillStyle = tint;
+    ctx.beginPath();
+    ctx.moveTo(-w / 2, -h / 2);
+    ctx.lineTo(w / 2, -h / 2 + 2);
+    ctx.lineTo(w / 2 - 4, h / 2);
+    ctx.lineTo(-w / 2 + 3, h / 2 - 1);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,0.45)';
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
     ctx.restore();
   };
 
-  // Helper: glossy 3D red pushpin
-  const drawPushpin = (px: number, py: number) => {
+  // Helper: realistic silver wire paperclip clipped on top-left corner
+  const drawPaperclip = (x: number, y: number, rot = 0.42) => {
     ctx.save();
-    ctx.fillStyle = 'rgba(0,0,0,0.28)';
+    ctx.translate(x, y);
+    ctx.rotate(rot);
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    // Soft drop shadow
+    ctx.strokeStyle = 'rgba(0,0,0,0.22)';
+    ctx.lineWidth = 8;
     ctx.beginPath();
-    ctx.ellipse(px + 5, py + 7, 13, 10, 0, 0, Math.PI * 2);
-    ctx.fill();
-    const g = ctx.createRadialGradient(px - 4, py - 4, 2, px, py, 14);
-    g.addColorStop(0, '#ff6b6b');
-    g.addColorStop(0.55, '#dc2626');
-    g.addColorStop(1, '#7f1d1d');
-    ctx.fillStyle = g;
-    ctx.beginPath();
-    ctx.arc(px, py, 13, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = 'rgba(255,255,255,0.65)';
-    ctx.beginPath();
-    ctx.arc(px - 4, py - 4, 3.5, 0, Math.PI * 2);
-    ctx.fill();
+    ctx.moveTo(-16, 48);
+    ctx.lineTo(-16, -24);
+    ctx.arc(0, -24, 16, Math.PI, 0, false);
+    ctx.lineTo(16, 54);
+    ctx.arc(3, 54, 13, 0, Math.PI, false);
+    ctx.lineTo(-10, -10);
+    ctx.stroke();
+    // Metallic wire body
+    ctx.strokeStyle = '#3f3f46';
+    ctx.lineWidth = 6.5;
+    ctx.stroke();
+    // Specular highlight
+    ctx.strokeStyle = '#d4d4d8';
+    ctx.lineWidth = 2.2;
+    ctx.stroke();
     ctx.restore();
   };
 
-  // Helper: double-bordered outlined pill badge (Reference #2 style!)
-  const drawPillBadge = (x: number, y: number, w: number, h: number, label: string, sub = '', fill = '#facc15') => {
+  // Helper: outlined pill header (like TARLAC STATE UNIVERSITY in reference)
+  const drawOutlinePill = (x: number, y: number, w: number, h: number, label: string, bg = '#ffffff') => {
     ctx.save();
-    ctx.shadowColor = 'rgba(0,0,0,0.12)';
-    ctx.shadowBlur = 10;
-    ctx.shadowOffsetY = 4;
-    ctx.fillStyle = '#ffffff';
-    ctx.beginPath();
-    ctx.roundRect(x - 6, y - 6, w + 12, h + 12, (h + 12) / 2);
-    ctx.fill();
-    ctx.shadowColor = 'transparent';
-
-    ctx.fillStyle = fill;
+    ctx.fillStyle = bg;
     ctx.beginPath();
     ctx.roundRect(x, y, w, h, h / 2);
     ctx.fill();
     ctx.strokeStyle = '#18181b';
-    ctx.lineWidth = 3;
+    ctx.lineWidth = 2.6;
     ctx.stroke();
-
-    ctx.fillStyle = '#141416';
-    ctx.textAlign = 'center';
+    ctx.fillStyle = '#18181b';
+    ctx.font = '700 22px "JetBrains Mono", monospace';
+    ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
-    if (sub) {
-      ctx.font = '700 26px "Inter", sans-serif';
-      ctx.fillText(label, x + w / 2, y + h * 0.38);
-      ctx.font = '600 20px "Inter", sans-serif';
-      ctx.fillText(sub, x + w / 2, y + h * 0.70);
-    } else {
-      ctx.font = '700 26px "Inter", sans-serif';
-      ctx.fillText(label, x + w / 2, y + h / 2);
-    }
+    ctx.fillText(label, x + 22, y + h / 2 + 1);
     ctx.restore();
   };
 
-  // Helper: curled bottom-right page corner shadow
-  const drawCurledCorner = () => {
+  // Helper: folder-tab software icon card (Ps, TS, Fg, Py, etc. like reference)
+  const drawFolderIcon = (
+    x: number,
+    y: number,
+    w: number,
+    h: number,
+    bodyCol: string,
+    tabCol: string,
+    fgCol: string,
+    glyph: string,
+    level: string
+  ) => {
     ctx.save();
-    const cs = 108;
-    const g = ctx.createLinearGradient(W - cs, H - cs, W, H);
-    g.addColorStop(0, 'rgba(0,0,0,0.0)');
-    g.addColorStop(0.45, 'rgba(0,0,0,0.14)');
-    g.addColorStop(0.55, '#fafaf9');
-    g.addColorStop(1, '#d4d4d8');
-    ctx.fillStyle = g;
-    ctx.beginPath();
-    ctx.moveTo(W - cs, H);
-    ctx.quadraticCurveTo(W - cs * 0.35, H - cs * 0.35, W, H - cs);
-    ctx.lineTo(W, H);
-    ctx.closePath();
-    ctx.fill();
-    ctx.restore();
-  };
-
-  // Helper: glossy app icon badge
-  const drawAppIcon = (cx: number, cy: number, bg: string, fg: string, txt: string, sub: string) => {
-    ctx.save();
-    ctx.shadowColor = 'rgba(0,0,0,0.14)';
+    ctx.shadowColor = 'rgba(0,0,0,0.16)';
     ctx.shadowBlur = 10;
     ctx.shadowOffsetY = 4;
-    ctx.fillStyle = bg;
+
+    // Back tab
+    ctx.fillStyle = tabCol;
     ctx.beginPath();
-    ctx.roundRect(cx - 42, cy - 42, 84, 84, 20);
+    ctx.roundRect(x, y - 14, w * 0.48, 28, [8, 8, 0, 0]);
+    ctx.fill();
+
+    // Main folder card body
+    ctx.fillStyle = bodyCol;
+    ctx.beginPath();
+    ctx.roundRect(x, y, w, h, 14);
     ctx.fill();
     ctx.shadowColor = 'transparent';
-    ctx.fillStyle = fg;
-    ctx.font = '800 32px "Inter", sans-serif';
+
+    // Top inner rim highlight
+    ctx.strokeStyle = 'rgba(255,255,255,0.16)';
+    ctx.lineWidth = 1.8;
+    ctx.stroke();
+
+    // Glyph
+    ctx.fillStyle = fgCol;
+    ctx.font = '800 44px "Inter", sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText(txt, cx, cy);
-    ctx.fillStyle = '#27272a';
-    ctx.font = '600 20px "JetBrains Mono", monospace';
-    ctx.fillText(sub, cx, cy + 62);
+    ctx.fillText(glyph, x + w / 2, y + h / 2 + 2);
+
+    // Proficiency label below
+    ctx.fillStyle = '#1e293b';
+    ctx.font = '700 16px "JetBrains Mono", monospace';
+    ctx.fillText(level, x + w / 2, y + h + 22);
     ctx.restore();
   };
 
-  const loadedImgs = new Map<string, HTMLImageElement>();
-
-  const drawFrameCard = (
+  // Helper: taped photo/cert card
+  const drawTapedPhoto = (
     cx: number,
     cy: number,
     w: number,
     h: number,
     rot: number,
-    borderColor: string,
     src: string
   ) => {
     ctx.save();
     ctx.translate(cx, cy);
     ctx.rotate(rot);
-    ctx.shadowColor = 'rgba(0,0,0,0.22)';
-    ctx.shadowBlur = 16;
-    ctx.shadowOffsetY = 6;
+    ctx.shadowColor = 'rgba(0,0,0,0.18)';
+    ctx.shadowBlur = 12;
+    ctx.shadowOffsetY = 5;
     ctx.fillStyle = '#ffffff';
-    ctx.fillRect(-w / 2 - 10, -h / 2 - 10, w + 20, h + 20);
+    ctx.fillRect(-w / 2 - 8, -h / 2 - 8, w + 16, h + 16);
     ctx.shadowColor = 'transparent';
-    ctx.fillStyle = borderColor;
-    ctx.fillRect(-w / 2 - 5, -h / 2 - 5, w + 10, h + 10);
-
     const img = loadedImgs.get(src);
     if (img && img.naturalWidth > 0) {
       ctx.drawImage(img, -w / 2, -h / 2, w, h);
     } else {
-      ctx.fillStyle = '#18181b';
+      ctx.fillStyle = '#27272a';
       ctx.fillRect(-w / 2, -h / 2, w, h);
     }
+    // Translucent masking tape holding top edge
+    drawMaskingTape(0, -h / 2 - 6, 86, 24, -0.04, 'rgba(250, 246, 232, 0.84)');
     ctx.restore();
   };
 
   const renderAll = () => {
     ctx.clearRect(0, 0, W, H);
     ctx.save();
-    // Crisp editorial paper card silhouette with subtle torn top edge
-    ctx.beginPath();
-    ctx.moveTo(0, 14);
-    for (let x = 0; x <= W; x += 18) {
-      ctx.lineTo(x, 10 + Math.sin(x * 0.21) * 3.5);
-    }
-    ctx.lineTo(W, H);
-    ctx.lineTo(0, H);
-    ctx.closePath();
-    ctx.clip();
-
-    // Clean warm-white heavy paper stock + ultra-subtle fiber
-    ctx.fillStyle = '#faf9f6';
-    ctx.fillRect(0, 0, W, H);
-    for (let i = 0; i < 4500; i++) {
-      ctx.fillStyle = `rgba(0,0,0,${(i % 7) * 0.004})`;
-      ctx.fillRect((i * 197) % W, (i * 313) % H, 2, 2);
-    }
-
-    // Metallic silver binder clip at top-right/center (Reference #1 detail!)
-    ctx.save();
-    ctx.fillStyle = '#52525b';
-    ctx.fillRect(W - 210, 0, 126, 46);
-    ctx.fillStyle = '#a1a1aa';
-    ctx.fillRect(W - 196, 12, 98, 22);
-    ctx.restore();
 
     if (key.includes('experience')) {
-      // === SHEET 1: EXPERIENCE & ROLE (Gradient Role Ribbons + App Icons + Curled Corner) ===
-      drawHighlighter(46, 62, 415, 62, '#d9f99d', -0.015);
-      ctx.fillStyle = '#18181b';
-      ctx.font = '800 50px "Inter", sans-serif';
+      // =========================================================================
+      // PAPER TYPE 1: COOL ENGINEERING GRAPH-GRID PAPER + MASKING TAPE
+      // =========================================================================
+      ctx.fillStyle = '#edf1f6';
+      ctx.fillRect(0, 0, W, H);
+
+      // Subtle paper grain
+      for (let i = 0; i < 4000; i++) {
+        ctx.fillStyle = `rgba(15,23,42,${(i % 6) * 0.004})`;
+        ctx.fillRect((i * 197) % W, (i * 313) % H, 2, 2);
+      }
+
+      // Crisp 28px engineering graph grid
+      const step = 28;
+      for (let gx = 0; gx <= W; gx += step) {
+        ctx.strokeStyle = gx % (step * 5) === 0 ? 'rgba(100,116,139,0.28)' : 'rgba(148,163,184,0.22)';
+        ctx.lineWidth = gx % (step * 5) === 0 ? 1.4 : 1;
+        ctx.beginPath();
+        ctx.moveTo(gx, 0);
+        ctx.lineTo(gx, H);
+        ctx.stroke();
+      }
+      for (let gy = 0; gy <= H; gy += step) {
+        ctx.strokeStyle = gy % (step * 5) === 0 ? 'rgba(100,116,139,0.28)' : 'rgba(148,163,184,0.22)';
+        ctx.lineWidth = gy % (step * 5) === 0 ? 1.4 : 1;
+        ctx.beginPath();
+        ctx.moveTo(0, gy);
+        ctx.lineTo(W, gy);
+        ctx.stroke();
+      }
+
+      // Subtle dark-edge border on right/bottom like stacked graph pad
+      ctx.fillStyle = 'rgba(30,41,59,0.16)';
+      ctx.fillRect(W - 8, 0, 8, H);
+
+      // Top-left masking tape
+      drawMaskingTape(96, 26, 148, 36, -0.18, 'rgba(248, 247, 240, 0.82)');
+
+      // Section 1: WORK EXPERIENCES
+      ctx.fillStyle = '#0f172a';
+      ctx.font = '800 34px "JetBrains Mono", monospace';
       ctx.textAlign = 'left';
       ctx.textBaseline = 'alphabetic';
-      ctx.fillText('Experience & Role', 60, 110);
+      ctx.fillText('WORK EXPERIENCES', 54, 108);
 
-      // Intro blurb
-      ctx.fillStyle = '#3f3f46';
-      ctx.font = '500 22px "Inter", sans-serif';
-      ctx.fillText('Full-stack developer, AI engineer & visual designer', 54, 162);
-      ctx.fillText('shipping high-craft web apps, CV kiosks & 3D sites.', 54, 192);
-
-      // 3 Vibrant Horizontal Gradient Role Ribbons (Reference #1 style!)
-      const ribbons = [
+      const roles = [
         {
-          y: 230,
-          c1: '#4ade80',
-          c2: 'rgba(74,222,128,0.04)',
-          role: 'Full-Stack & AI Engineer',
-          date: '2024 – Ongoing  ·  TunaEye · CROSSCERT · KIESIS',
-          fg: '#14532d',
+          org: 'KATTO.JSX STUDIO · FREELANCE',
+          title: 'FULL-STACK & AI ENGINEER',
+          meta: '2024 – ONGOING · TUNAEYE · CROSSCERT · KIESIS',
         },
         {
-          y: 356,
-          c1: '#6366f1',
-          c2: 'rgba(99,102,241,0.06)',
-          role: 'Visual & 3D Web Designer',
-          date: '2023 – Ongoing  ·  Katto.jsx · Secret Santa 3D',
-          fg: '#ffffff',
+          org: 'CETSO & HCDC CAMPUS MEDIA',
+          title: 'VISUAL & 3D WEB DESIGNER',
+          meta: '2023 – ONGOING · PUBMATS · BRANDING · 3D WEB',
         },
         {
-          y: 482,
-          c1: '#f59e0b',
-          c2: 'rgba(245,158,11,0.06)',
-          role: 'Media & Brand Designer',
-          date: '2023 – 2026  ·  CETSO · HCDC ITS · Freelance',
-          fg: '#451a03',
+          org: 'FOR GIRLS WHO BUILD PH',
+          title: 'BUILDER & PRODUCT CREATOR',
+          meta: '2024 – 2026 · COMMUNITY & SHIPPED APPS',
         },
       ];
 
-      ribbons.forEach((rb) => {
-        const g = ctx.createLinearGradient(52, rb.y, 700, rb.y);
-        g.addColorStop(0, rb.c1);
-        g.addColorStop(0.75, rb.c1 + '55');
-        g.addColorStop(1, rb.c2);
-        ctx.fillStyle = g;
-        ctx.beginPath();
-        ctx.roundRect(52, rb.y, 650, 102, 10);
-        ctx.fill();
-
-        ctx.fillStyle = rb.fg;
-        ctx.font = '800 34px "Inter", sans-serif';
-        ctx.fillText(rb.role, 72, rb.y + 46);
-        ctx.font = 'italic 600 21px "Inter", sans-serif';
-        ctx.fillText(rb.date, 72, rb.y + 82);
+      roles.forEach((r, idx) => {
+        const ry = 158 + idx * 102;
+        ctx.fillStyle = '#475569';
+        ctx.font = 'italic 600 18px "JetBrains Mono", monospace';
+        ctx.fillText(r.org, 60, ry);
+        ctx.fillStyle = '#0f172a';
+        ctx.font = '800 24px "JetBrains Mono", monospace';
+        ctx.fillText(r.title, 76, ry + 32);
+        ctx.fillStyle = '#1d4ed8';
+        ctx.font = '600 17px "JetBrains Mono", monospace';
+        ctx.fillText(r.meta, 76, ry + 60);
       });
 
-      // Shipped highlights
-      drawHighlighter(52, 624, 210, 40, '#fecaca', 0.01);
-      ctx.fillStyle = '#18181b';
-      ctx.font = '800 28px "Inter", sans-serif';
-      ctx.fillText('Key Builds', 64, 654);
+      // Section 2: SOFTWARE EXPERTISE (folder-tab icon grid!)
+      ctx.fillStyle = '#0f172a';
+      ctx.font = '800 30px "JetBrains Mono", monospace';
+      ctx.fillText('SOFTWARE EXPERTISE', 54, 492);
 
-      const bullets = [
-        '• TunaEye Kiosk — CNN + YOLOv8 freshness grading',
-        '• CETSO Elections 2026 — 500+ live student votes',
-        '• CROSSCERT & HCDC Archive — campus web systems',
-      ];
-      ctx.fillStyle = '#27272a';
-      ctx.font = '500 22px "Inter", sans-serif';
-      bullets.forEach((b, i) => ctx.fillText(b, 56, 704 + i * 36));
+      drawFolderIcon(62, 534, 136, 106, '#001e36', '#0c4a6e', '#31a8ff', 'Ps', 'ADVANCED');
+      drawFolderIcon(232, 534, 136, 106, '#1e3a8a', '#3b82f6', '#ffffff', 'TS', 'ADVANCED');
+      drawFolderIcon(402, 534, 136, 106, '#18181b', '#52525b', '#f43f5e', 'Fg', 'ADVANCED');
+      drawFolderIcon(572, 534, 136, 106, '#0f172a', '#38bdf8', '#38bdf8', '⚛', 'ADVANCED');
 
-      // Bottom Glossy App Icon Badges Row (Reference #1 & #2 style!)
-      drawAppIcon(114, 886, '#3178c6', '#ffffff', 'TS', 'TypeScript');
-      drawAppIcon(248, 886, '#09090b', '#38bdf8', '⚛', 'React');
-      drawAppIcon(382, 886, '#001e36', '#31a8ff', 'Ps', 'Photoshop');
-      drawAppIcon(516, 886, '#06b6d4', '#ffffff', 'Cv', 'Canva');
-      drawAppIcon(650, 886, '#18181b', '#f4f4f5', 'CC', 'CapCut');
+      drawFolderIcon(140, 696, 136, 106, '#14532d', '#22c55e', '#fde047', 'Py', 'INTERMEDIATE');
+      drawFolderIcon(316, 696, 136, 106, '#0e7490', '#22d3ee', '#ffffff', 'Cv', 'ADVANCED');
+      drawFolderIcon(492, 696, 136, 106, '#450a0a', '#dc2626', '#fca5a5', '3D', 'INTERMEDIATE');
+
+      // Section 3: AREA OF EXPERTISE
+      ctx.fillStyle = '#0f172a';
+      ctx.font = '800 28px "JetBrains Mono", monospace';
+      ctx.fillText('AREA OF EXPERTISE', 54, 874);
+
+      const areasL = ['FULL-STACK WEB', 'COMPUTER VISION', '3D INTERACTIVE UI'];
+      const areasR = ['BRAND IDENTITY', 'UI / UX DESIGN', 'PUBMATS & MERCH'];
+      ctx.fillStyle = '#1e293b';
+      ctx.font = '600 19px "JetBrains Mono", monospace';
+      areasL.forEach((a, i) => ctx.fillText(a, 74, 912 + i * 30));
+      areasR.forEach((a, i) => ctx.fillText(a, 396, 912 + i * 30));
+
+      // Translucent masking tape across bottom-right corner (signature reference touch!)
+      drawMaskingTape(W - 96, H - 52, 190, 52, -0.24, 'rgba(248, 246, 238, 0.86)');
     } else if (key.includes('org')) {
-      // === SHEET 2: ORGANIZATIONS & SKILLS (Red Pushpins + Curved Connecting String + Pinned Design Cards!) ===
-      drawHighlighter(46, 58, 345, 58, '#d9f99d', -0.018);
-      ctx.fillStyle = '#18181b';
-      ctx.font = '800 46px "Inter", sans-serif';
-      ctx.textAlign = 'left';
-      ctx.fillText('Organizations', 60, 104);
+      // =========================================================================
+      // PAPER TYPE 2: TORN SPIRAL-BOUND NOTEBOOK PAPER + WIRE PAPERCLIP
+      // =========================================================================
+      // Left dark backing strip for spiral punch holes
+      ctx.fillStyle = '#cbd5e1';
+      ctx.fillRect(0, 0, 58, H);
 
-      // Curved thin connecting strings between red pushpins (exact Reference #2 look!)
-      ctx.save();
-      ctx.strokeStyle = '#27272a';
-      ctx.lineWidth = 2.6;
+      // Torn cool-white notebook sheet
       ctx.beginPath();
-      ctx.moveTo(210, 184);
-      ctx.quadraticCurveTo(360, 230, 560, 206);
-      ctx.moveTo(210, 184);
-      ctx.quadraticCurveTo(100, 290, 124, 340);
-      ctx.moveTo(124, 340);
-      ctx.quadraticCurveTo(220, 430, 310, 488);
-      ctx.moveTo(560, 206);
-      ctx.quadraticCurveTo(540, 350, 490, 376);
+      ctx.moveTo(42, 0);
+      ctx.lineTo(W, 0);
+      ctx.lineTo(W, H - 14);
+      for (let x = W; x >= 42; x -= 18) {
+        ctx.lineTo(x, H - 10 - Math.sin(x * 0.19) * 4);
+      }
+      ctx.closePath();
+      ctx.fillStyle = '#f8f9fb';
+      ctx.fill();
+
+      // Subtle paper fiber noise
+      for (let i = 0; i < 4200; i++) {
+        ctx.fillStyle = `rgba(0,0,0,${(i % 6) * 0.004})`;
+        ctx.fillRect(42 + ((i * 211) % (W - 42)), (i * 293) % H, 2, 2);
+      }
+
+      // Faint blue horizontal notebook rules
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.18)';
+      ctx.lineWidth = 1.2;
+      for (let y = 148; y < H - 30; y += 36) {
+        ctx.beginPath();
+        ctx.moveTo(56, y);
+        ctx.lineTo(W - 24, y);
+        ctx.stroke();
+      }
+
+      // Punched spiral binding notches along left edge (matching reference!)
+      for (let sy = 56; sy < H - 36; sy += 66) {
+        ctx.fillStyle = '#334155';
+        ctx.beginPath();
+        ctx.arc(44, sy, 12, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillRect(0, sy - 6, 44, 12);
+        ctx.fillStyle = '#94a3b8';
+        ctx.fillRect(0, sy - 3, 38, 4);
+      }
+
+      // Wire paperclip clipped at top-left!
+      drawPaperclip(72, 62, 0.44);
+
+      // Header
+      ctx.fillStyle = '#0f172a';
+      ctx.font = '800 36px "JetBrains Mono", monospace';
+      ctx.textAlign = 'left';
+      ctx.fillText('EXTRACURRICULAR', 112, 102);
+      ctx.fillText('& ORGANIZATIONS', 112, 144);
+
+      // MBTI ENFJ stamp badge at top-right
+      ctx.save();
+      ctx.fillStyle = '#fef2f2';
+      ctx.strokeStyle = '#dc2626';
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.roundRect(536, 74, 186, 44, 22);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#b91c1c';
+      ctx.font = '800 18px "JetBrains Mono", monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText('MBTI · ENFJ', 629, 102);
+      ctx.restore();
+
+      // Outlined institution pills + cobalt-blue date lines (exact reference rhythm!)
+      drawOutlinePill(92, 182, 616, 46, 'HCDC INFORMATION TECH SOCIETY (ITS)');
+      ctx.fillStyle = '#1d4ed8';
+      ctx.font = '700 20px "JetBrains Mono", monospace';
+      ctx.textAlign = 'left';
+      ctx.fillText('2023–PRESENT', 102, 260);
+      ctx.fillStyle = '#1e293b';
+      ctx.font = '500 20px "JetBrains Mono", monospace';
+      ctx.fillText('TECH BUILDER & MEDIA CREATIVE', 292, 260);
+      ctx.fillText('CAMPUS DEV SYSTEMS & VISUALS', 292, 288);
+
+      drawOutlinePill(92, 322, 616, 46, 'CETSO · ENG & TECH STUDENTS ORG');
+      ctx.fillStyle = '#1d4ed8';
+      ctx.font = '700 20px "JetBrains Mono", monospace';
+      ctx.fillText('2024–PRESENT', 102, 400);
+      ctx.fillStyle = '#1e293b';
+      ctx.font = '500 20px "JetBrains Mono", monospace';
+      ctx.fillText('ELECTIONS 2026 VOTING SYSTEM', 292, 400);
+      ctx.fillText('PUBMATS & ROSTER ART DIRECTION', 292, 428);
+
+      drawOutlinePill(92, 462, 616, 46, 'FOR GIRLS WHO BUILD PH & GDG DAVAO');
+      ctx.fillStyle = '#1d4ed8';
+      ctx.font = '700 20px "JetBrains Mono", monospace';
+      ctx.fillText('2024–PRESENT', 102, 540);
+      ctx.fillStyle = '#1e293b';
+      ctx.font = '500 20px "JetBrains Mono", monospace';
+      ctx.fillText('BUILDER CARD #FGWB-34799', 292, 540);
+      ctx.fillText('COMMUNITY BUILDER · DAVAO PH', 292, 568);
+
+      // Bottom taped featured design prints
+      ctx.fillStyle = '#0f172a';
+      ctx.font = '800 22px "JetBrains Mono", monospace';
+      ctx.fillText('FEATURED ORG VISUALS', 96, 636);
+
+      drawTapedPhoto(244, 804, 240, 240, -0.05, '/designs/pubmat_media.webp');
+      drawTapedPhoto(538, 802, 240, 240, 0.04, '/designs/roster_redzone.webp');
+    } else {
+      // =========================================================================
+      // PAPER TYPE 3: WARM VINTAGE KRAFT / CREAM TEXTURED PAPER + WASHI TAPE
+      // =========================================================================
+      ctx.fillStyle = '#ede2cf';
+      ctx.fillRect(0, 0, W, H);
+
+      // Rich organic kraft paper fibers & flecks
+      for (let i = 0; i < 9000; i++) {
+        const px = (i * 199) % W;
+        const py = (i * 317) % H;
+        ctx.fillStyle = i % 3 === 0 ? 'rgba(120, 86, 46, 0.08)' : 'rgba(255, 252, 244, 0.14)';
+        ctx.fillRect(px, py, (i % 4) + 1, 2);
+      }
+
+      // Subtle warm vintage border vignette
+      ctx.strokeStyle = 'rgba(120, 86, 46, 0.22)';
+      ctx.lineWidth = 10;
+      ctx.strokeRect(5, 5, W - 10, H - 10);
+
+      // Diagonal masking tape strips on top-right & bottom-left
+      drawMaskingTape(W - 84, 34, 152, 34, 0.24, 'rgba(220, 38, 38, 0.24)');
+      drawMaskingTape(90, H - 36, 160, 36, 0.2, 'rgba(250, 246, 232, 0.80)');
+
+      // Header
+      ctx.fillStyle = '#292018';
+      ctx.font = '800 36px "JetBrains Mono", monospace';
+      ctx.textAlign = 'left';
+      ctx.fillText('EDUCATIONAL', 54, 96);
+      ctx.fillText('BACKGROUND', 54, 138);
+
+      // Outlined university pill on warm paper
+      drawOutlinePill(52, 166, 650, 48, 'HOLY CROSS OF DAVAO COLLEGE', '#faf5eb');
+
+      ctx.fillStyle = '#1d4ed8';
+      ctx.font = '700 22px "JetBrains Mono", monospace';
+      ctx.fillText('2022–PRESENT', 58, 254);
+
+      ctx.fillStyle = '#292018';
+      ctx.font = '700 22px "JetBrains Mono", monospace';
+      ctx.fillText('BS INFORMATION TECHNOLOGY', 260, 254);
+      ctx.fillStyle = '#574736';
+      ctx.font = '500 19px "JetBrains Mono", monospace';
+      ctx.fillText('DAVAO CITY, PH · ENFJ · AI & WEB TRACK', 260, 286);
+
+      // Divider dashed line
+      ctx.save();
+      ctx.setLineDash([8, 8]);
+      ctx.strokeStyle = 'rgba(87, 71, 54, 0.35)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(52, 320);
+      ctx.lineTo(W - 52, 320);
       ctx.stroke();
       ctx.restore();
 
-      // Double-bordered outlined pill badges (Reference #2 style!)
-      drawPillBadge(205, 166, 370, 74, 'HCDC ITS', 'Information Tech Society', '#fde047');
-      drawPillBadge(88, 294, 320, 82, 'CETSO Media', 'Eng & Tech Students Org', '#facc15');
-      drawPillBadge(435, 318, 275, 76, 'GDG Davao', 'Google Dev Groups', '#fde047');
-      drawPillBadge(195, 436, 420, 80, 'For Girls Who Build PH', 'Builder Card #FGWB-34799', '#fecaca');
+      ctx.fillStyle = '#292018';
+      ctx.font = '800 26px "JetBrains Mono", monospace';
+      ctx.fillText('VERIFIED CERTIFICATES', 54, 368);
 
-      // 3D glossy red pushpins pinned onto the pill edges!
-      drawPushpin(210, 184);
-      drawPushpin(560, 206);
-      drawPushpin(106, 340);
-      drawPushpin(490, 376);
-      drawPushpin(310, 488);
+      // 2×2 Masking-Taped Real Certificates
+      drawTapedPhoto(212, 514, 274, 198, -0.035, '/certs/cert_1.webp');
+      drawTapedPhoto(546, 522, 274, 198, 0.035, '/certs/cert_2.webp');
+      drawTapedPhoto(216, 774, 274, 198, 0.03, '/certs/cert_3.webp');
+      drawTapedPhoto(544, 780, 274, 198, -0.035, '/certs/cert_4.webp');
 
-      // Pinned Recent Design Collage Cards (Reference #1 style!)
-      drawHighlighter(52, 562, 260, 44, '#bae6fd', -0.015);
-      ctx.fillStyle = '#18181b';
-      ctx.font = '800 30px "Inter", sans-serif';
-      ctx.textAlign = 'left';
-      ctx.fillText('Featured Art', 66, 594);
-
-      drawFrameCard(220, 790, 290, 290, -0.05, '#facc15', '/designs/pubmat_media.webp');
-      drawFrameCard(535, 785, 290, 290, 0.05, '#ef4444', '/designs/roster_redzone.webp');
-      drawPushpin(215, 648);
-      drawPushpin(538, 642);
-    } else {
-      // === SHEET 3: EDUCATION & VERIFIED CERTS (Highlighter Tape + 2026 Badge + Pinned Cert Collage!) ===
-      drawHighlighter(46, 58, 285, 58, '#d9f99d', -0.015);
-      ctx.fillStyle = '#18181b';
-      ctx.font = '800 46px "Inter", sans-serif';
-      ctx.textAlign = 'left';
-      ctx.fillText('Education', 62, 104);
-
-      // Year badge pill + University info (Reference #2 layout!)
-      ctx.save();
-      ctx.fillStyle = '#ffffff';
-      ctx.shadowColor = 'rgba(0,0,0,0.12)';
-      ctx.shadowBlur = 10;
-      ctx.fillRect(52, 148, 175, 52);
-      ctx.restore();
-      ctx.fillStyle = '#b45309';
-      ctx.font = '800 28px "JetBrains Mono", monospace';
-      ctx.fillText('2022–26', 76, 184);
-
-      ctx.fillStyle = '#18181b';
-      ctx.font = '800 30px "Inter", sans-serif';
-      ctx.fillText('Holy Cross of Davao College', 252, 172);
-      ctx.fillStyle = '#52525b';
-      ctx.font = '500 22px "Inter", sans-serif';
-      ctx.fillText('BS Information Technology · Davao City, PH', 252, 206);
-
-      // Focus pills with red pushpin string
-      drawHighlighter(52, 244, 240, 44, '#fecaca', 0.01);
-      ctx.fillStyle = '#18181b';
-      ctx.font = '800 28px "Inter", sans-serif';
-      ctx.fillText('Certificates', 64, 276);
-
-      // 2x2 Pinned Real Certificates Collage (Reference #1 yellow-framed cards!)
-      drawFrameCard(212, 456, 285, 210, -0.04, '#facc15', '/certs/cert_1.webp');
-      drawFrameCard(545, 466, 285, 210, 0.04, '#38bdf8', '/certs/cert_2.webp');
-      drawFrameCard(218, 742, 285, 210, 0.03, '#a855f7', '/certs/cert_3.webp');
-      drawFrameCard(542, 748, 285, 210, -0.04, '#ef4444', '/certs/cert_4.webp');
-
-      drawPushpin(210, 355);
-      drawPushpin(545, 365);
-      drawPushpin(215, 640);
-      drawPushpin(545, 646);
-
-      ctx.fillStyle = '#52525b';
-      ctx.font = '700 20px "JetBrains Mono", monospace';
-      ctx.fillText('BITDEGREE · CETSO · CODECHUM · GDG DAVAO', 58, 946);
+      ctx.fillStyle = '#574736';
+      ctx.font = '700 18px "JetBrains Mono", monospace';
+      ctx.fillText('BITDEGREE · CETSO · CODECHUM · GDG DAVAO', 58, 954);
     }
 
-    drawCurledCorner();
     ctx.restore();
     tex.needsUpdate = true;
   };
@@ -1449,91 +1539,194 @@ export function createNoteSheetTexture(_bgColor: string, title: string, _lines: 
   return tex;
 }
 
-/** White lined bio sheet inside the folder with clickable résumé & contact me highlights */
+/** Crisp White Double-Bordered ID-Dossier Bio Card (Paper Type 4) with MBTI: ENFJ & clickable résumé / contact me buttons */
 export function createBioSheetTexture(): THREE.CanvasTexture {
-  const [c, ctx] = makeCanvas(1024, 720);
-  ctx.fillStyle = '#f4f1ec';
-  ctx.fillRect(0, 0, 1024, 720);
+  const W = 1024;
+  const H = 720;
+  const [c, ctx] = makeCanvas(W, H);
 
-  ctx.strokeStyle = 'rgba(0,0,0,0.08)';
-  ctx.lineWidth = 2;
-  for (let y = 120; y < 680; y += 44) {
-    ctx.beginPath();
-    ctx.moveTo(42, y);
-    ctx.lineTo(982, y);
-    ctx.stroke();
+  // Crisp bright archival white cardstock
+  ctx.fillStyle = '#fcfcfd';
+  ctx.fillRect(0, 0, W, H);
+
+  // Subtle fine cotton cardstock grain
+  for (let i = 0; i < 5000; i++) {
+    ctx.fillStyle = `rgba(15,23,42,${(i % 5) * 0.003})`;
+    ctx.fillRect((i * 193) % W, (i * 311) % H, 2, 2);
   }
 
-  [180, 360, 540].forEach((hy) => {
-    ctx.fillStyle = '#18181b';
-    ctx.beginPath();
-    ctx.arc(46, hy, 12, 0, Math.PI * 2);
-    ctx.fill();
-  });
+  // Crisp double-bordered archival ID frame (matching top-right card in reference!)
+  ctx.strokeStyle = '#94a3b8';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(22, 22, W - 44, H - 44);
+  ctx.strokeStyle = '#18181b';
+  ctx.lineWidth = 2.5;
+  ctx.strokeRect(36, 36, W - 72, H - 72);
 
-  ctx.fillStyle = '#141316';
-  ctx.font = '700 84px "Caveat", cursive';
-  ctx.fillText("hi, I'm Catherine", 110, 152);
+  // Subtle starburst sticker accent peeking behind top-left of portrait
+  ctx.save();
+  ctx.translate(78, 96);
+  ctx.fillStyle = '#fbbf24';
+  ctx.beginPath();
+  for (let i = 0; i < 12; i++) {
+    const r = i % 2 === 0 ? 44 : 20;
+    const a = (i * Math.PI) / 6;
+    if (i === 0) ctx.moveTo(Math.cos(a) * r, Math.sin(a) * r);
+    else ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+  }
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
 
-  const lines = [
-    'Full-stack developer, AI engineer & visual',
+  // Left portrait frame (rounded-square archival photo like reference!)
+  const photoX = 76;
+  const photoY = 78;
+  const photoW = 296;
+  const photoH = 382;
+  ctx.save();
+  ctx.fillStyle = '#e2e8f0';
+  ctx.beginPath();
+  ctx.roundRect(photoX, photoY, photoW, photoH, 26);
+  ctx.fill();
+  ctx.strokeStyle = '#cbd5e1';
+  ctx.lineWidth = 3;
+  ctx.stroke();
+  ctx.restore();
+
+  // Caption pill under portrait
+  ctx.fillStyle = '#18181b';
+  ctx.font = '700 22px "JetBrains Mono", monospace';
+  ctx.textAlign = 'center';
+  ctx.fillText('@katto.jsx', photoX + photoW / 2, photoY + photoH + 34);
+
+  // Right column: Big bold display name (sized cleanly inside right frame border)
+  const rx = 408;
+  ctx.textAlign = 'left';
+  ctx.fillStyle = '#3b6cb7';
+  ctx.font = '900 46px "Inter", sans-serif';
+  ctx.fillText('CATHERINE ARNADO', rx, 122);
+
+  // Micro contact line
+  ctx.fillStyle = '#334155';
+  ctx.font = '600 18px "JetBrains Mono", monospace';
+  ctx.fillText('✉ katto.jsx@gmail.com   ·   ⌘ github.com/katto-1204', rx, 156);
+
+  // Structured ID Info Table (exact reference style with MBTI: ENFJ!)
+  const tx = rx;
+  const ty = 178;
+  const tw = 564;
+  const th = 148;
+  ctx.save();
+  ctx.fillStyle = '#f8fafc';
+  ctx.beginPath();
+  ctx.roundRect(tx, ty, tw, th, 14);
+  ctx.fill();
+  ctx.strokeStyle = '#18181b';
+  ctx.lineWidth = 2.4;
+  ctx.stroke();
+
+  // Horizontal dividers
+  ctx.beginPath();
+  ctx.moveTo(tx, ty + 48);
+  ctx.lineTo(tx + tw, ty + 48);
+  ctx.moveTo(tx, ty + 100);
+  ctx.lineTo(tx + tw, ty + 100);
+  ctx.stroke();
+
+  // Table Row 1: Column Headers
+  ctx.fillStyle = '#475569';
+  ctx.font = '700 17px "JetBrains Mono", monospace';
+  ctx.fillText('MBTI', tx + 22, ty + 31);
+  ctx.fillText('ROLE', tx + 150, ty + 31);
+  ctx.fillText('LOCATION', tx + 382, ty + 31);
+
+  // Table Row 2: Values (ENFJ highlighted in crimson!)
+  ctx.fillStyle = '#dc2626';
+  ctx.font = '900 24px "JetBrains Mono", monospace';
+  ctx.fillText('ENFJ', tx + 22, ty + 82);
+
+  ctx.fillStyle = '#0f172a';
+  ctx.font = '700 20px "JetBrains Mono", monospace';
+  ctx.fillText('FULL-STACK & AI', tx + 150, ty + 81);
+  ctx.fillText('DAVAO CITY, PH', tx + 382, ty + 81);
+
+  // Table Row 3: Languages & Handle
+  ctx.fillStyle = '#475569';
+  ctx.font = '700 17px "JetBrains Mono", monospace';
+  ctx.fillText('LANGUAGES', tx + 22, ty + 131);
+  ctx.fillStyle = '#0f172a';
+  ctx.font = '700 19px "JetBrains Mono", monospace';
+  ctx.fillText('ENG · FIL · CEB', tx + 150, ty + 131);
+  ctx.fillText('HCDC · BSIT', tx + 382, ty + 131);
+  ctx.restore();
+
+  // Clean typewriter bio paragraph below table
+  const bioLines = [
+    '   Full-stack developer, AI engineer & visual',
     'designer based in Davao City, Philippines.',
     'I build high-performance web apps, 3D',
-    'interactive interfaces, and computer vision',
+    'interactive interfaces & computer vision',
     'systems like TunaEye Kiosk & CROSSCERT.',
-    'Always shipping clean craft with speed.',
   ];
-  ctx.font = '500 36px "Caveat", cursive';
-  ctx.fillStyle = 'rgba(24,20,22,0.9)';
-  lines.forEach((line, i) => {
-    ctx.fillText(line, 110, 234 + i * 44);
+  ctx.fillStyle = '#1e293b';
+  ctx.font = '500 20px "JetBrains Mono", monospace';
+  bioLines.forEach((line, i) => {
+    ctx.fillText(line, rx, 366 + i * 32);
   });
 
-  // Clickable buttons on the bio sheet (matched by UV hitboxes in main.ts!)
-  ctx.fillStyle = 'rgba(220, 38, 38, 0.16)';
-  ctx.fillRect(108, 550, 200, 48);
-  ctx.fillRect(334, 550, 236, 48);
-  ctx.strokeStyle = 'rgba(220, 38, 38, 0.55)';
-  ctx.lineWidth = 2;
-  ctx.strokeRect(108, 550, 200, 48);
-  ctx.strokeRect(334, 550, 236, 48);
-
-  ctx.fillStyle = '#141316';
-  ctx.font = '700 34px "Caveat", cursive';
-  ctx.fillText('résumé →', 142, 584);
-  ctx.fillText('contact me →', 368, 584);
-
-  // Polaroid frame on right
+  // Clickable buttons on the bio sheet — EXACT UV coordinates preserved for main.ts!
   ctx.save();
-  ctx.translate(815, 290);
-  ctx.rotate(0.08);
-  ctx.fillStyle = '#ffffff';
-  ctx.shadowColor = 'rgba(0,0,0,0.22)';
-  ctx.shadowBlur = 18;
-  ctx.fillRect(-130, -155, 260, 315);
-  ctx.shadowBlur = 0;
-  ctx.fillStyle = '#1c1c21';
-  ctx.fillRect(-110, -135, 220, 220);
-  ctx.fillStyle = '#141316';
-  ctx.font = '700 34px "Caveat", cursive';
+  ctx.fillStyle = '#fef2f2';
+  ctx.beginPath();
+  ctx.roundRect(108, 550, 200, 48, 10);
+  ctx.fill();
+  ctx.strokeStyle = '#dc2626';
+  ctx.lineWidth = 2.4;
+  ctx.stroke();
+
+  ctx.fillStyle = '#eff6ff';
+  ctx.beginPath();
+  ctx.roundRect(334, 550, 236, 48, 10);
+  ctx.fill();
+  ctx.strokeStyle = '#2563eb';
+  ctx.lineWidth = 2.4;
+  ctx.stroke();
+
+  ctx.fillStyle = '#991b1b';
+  ctx.font = '800 24px "JetBrains Mono", monospace';
   ctx.textAlign = 'center';
-  ctx.fillText('@katto.jsx', 0, 130);
+  ctx.fillText('résumé →', 108 + 100, 582);
+
+  ctx.fillStyle = '#1e40af';
+  ctx.fillText('contact me →', 334 + 118, 582);
   ctx.restore();
+
+  // Subtle archival serial stamp bottom-right
+  ctx.fillStyle = '#64748b';
+  ctx.font = '600 16px "JetBrains Mono", monospace';
+  ctx.textAlign = 'right';
+  ctx.fillText('DOSSIER // KATTO.JSX · ENFJ-A', W - 56, H - 56);
 
   const tex = toTexture(c);
   const img = new Image();
   img.crossOrigin = 'anonymous';
   img.onload = () => {
     ctx.save();
-    ctx.translate(815, 290);
-    ctx.rotate(0.08);
     ctx.beginPath();
-    ctx.rect(-110, -135, 220, 220);
+    ctx.roundRect(photoX, photoY, photoW, photoH, 26);
     ctx.clip();
-    const scale = Math.max(220 / img.width, 220 / img.height);
+    const scale = Math.max(photoW / img.width, photoH / img.height);
     const dw = img.width * scale;
     const dh = img.height * scale;
-    ctx.drawImage(img, -dw / 2, -25 - dh / 2, dw, dh);
+    ctx.drawImage(img, photoX + (photoW - dw) / 2, photoY + (photoH - dh) / 2, dw, dh);
+    ctx.restore();
+    // Re-stroke clean frame border over photo
+    ctx.save();
+    ctx.strokeStyle = '#cbd5e1';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.roundRect(photoX, photoY, photoW, photoH, 26);
+    ctx.stroke();
     ctx.restore();
     tex.needsUpdate = true;
   };
