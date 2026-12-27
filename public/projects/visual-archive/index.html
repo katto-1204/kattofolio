@@ -37,7 +37,22 @@
       overflow: hidden;
       user-select: none;
       -webkit-font-smoothing: antialiased;
+      position: relative;
     }
+
+    /* Dynamic ambient color aura synced to the active artwork's accent color */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: -20%;
+      background: radial-gradient(620px 380px at 50% 52%, var(--glow-color, rgba(220, 38, 38, 0.24)) 0%, transparent 68%);
+      opacity: 0.55;
+      pointer-events: none;
+      transition: background 0.7s ease, opacity 0.6s ease;
+      z-index: 0;
+    }
+
+    .header, .filter-wrap, .stage, .footer-meta { position: relative; z-index: 1; }
 
     .mono { font-family: 'JetBrains Mono', monospace; }
 
@@ -153,9 +168,21 @@
       display: flex;
       align-items: flex-end;
       justify-content: center;
-      transition: all 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: margin 0.45s cubic-bezier(0.22, 1, 0.36, 1), transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
       flex-shrink: 0;
       cursor: pointer;
+      will-change: transform;
+    }
+
+    .spine-item.entering {
+      opacity: 0;
+      animation: spineCascade 0.46s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      animation-delay: calc(var(--i, 0) * 26ms);
+    }
+
+    @keyframes spineCascade {
+      from { opacity: 0; transform: translateY(38px) scale(0.92); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
     }
 
     .spine-box {
@@ -174,8 +201,9 @@
         inset 3px 0 6px rgba(255,255,255,0.16),
         inset -3px 0 8px rgba(0,0,0,0.45),
         0 14px 32px rgba(0,0,0,0.65);
-      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease;
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.32s ease, filter 0.25s ease;
       overflow: hidden;
+      will-change: transform;
     }
 
     /* Subtle worn VHS paper crease overlay */
@@ -188,8 +216,9 @@
     }
 
     .spine-item:not(.active):hover .spine-box {
-      transform: translateY(-20px) rotate(-3.5deg);
-      box-shadow: 0 24px 44px rgba(0,0,0,0.85), 0 0 0 1px rgba(255,255,255,0.35);
+      transform: translateY(-26px) rotate(-4deg) scale(1.04);
+      box-shadow: 0 28px 50px rgba(0,0,0,0.88), 0 0 0 1.5px rgba(255,255,255,0.45);
+      filter: brightness(1.08);
       z-index: 10;
     }
 
@@ -237,7 +266,10 @@
       position: relative;
       width: 280px;
       height: 360px;
-      animation: pullOut 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      perspective: 900px;
+      transform-style: preserve-3d;
+      animation: pullOut 0.48s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      will-change: transform, opacity;
     }
 
     .spine-item.active .cover-stage {
@@ -245,11 +277,12 @@
     }
 
     @keyframes pullOut {
-      from { opacity: 0; transform: scale(0.84) rotate(-8deg) translateY(24px); }
-      to { opacity: 1; transform: scale(1) rotate(-4.5deg) translateY(-10px); }
+      0% { opacity: 0; transform: scale(0.82) rotate(-9deg) translateY(28px); }
+      65% { opacity: 1; transform: scale(1.02) rotate(-3.8deg) translateY(-13px); }
+      100% { opacity: 1; transform: scale(1) rotate(-4.2deg) translateY(-10px); }
     }
 
-    /* Black VHS cassette tape peeking out the right side of the sleeve! */
+    /* Black VHS cassette tape peeking & smoothly sliding out on hover! */
     .vhs-cassette {
       position: absolute;
       top: 16px;
@@ -261,10 +294,16 @@
       border-right: 6px solid var(--accent-spine, #dc2626);
       border-radius: 4px;
       box-shadow: 12px 18px 34px rgba(0,0,0,0.75);
-      transform: rotate(3.5deg);
+      transform: rotate(3.5deg) translateX(0);
+      transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
       display: flex;
       align-items: center;
       justify-content: center;
+      will-change: transform;
+    }
+
+    .cover-stage:hover .vhs-cassette {
+      transform: rotate(5deg) translateX(22px);
     }
 
     .vhs-cassette::before {
@@ -285,6 +324,24 @@
       background: #141418;
       border: 2px solid var(--accent-spine, #dc2626);
       box-shadow: 0 26px 55px rgba(0,0,0,0.85), inset 0 0 0 1px rgba(255,255,255,0.2);
+      transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease;
+      will-change: transform;
+    }
+
+    /* Live glossy studio sheen tracking mouse position on the cover */
+    .cover-sleeve::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(280px circle at var(--mx, 50%) var(--my, 30%), rgba(255,255,255,0.22), transparent 60%);
+      opacity: 0;
+      transition: opacity 0.25s ease;
+      pointer-events: none;
+    }
+
+    .cover-stage:hover .cover-sleeve::after {
+      opacity: 1;
     }
 
     .cover-sleeve img {
@@ -292,6 +349,11 @@
       height: 100%;
       object-fit: cover;
       display: block;
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .cover-stage:hover .cover-sleeve img {
+      transform: scale(1.035);
     }
 
     .cover-zoom-pill {
@@ -307,6 +369,11 @@
       border-radius: 999px;
       backdrop-filter: blur(6px);
       cursor: pointer;
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+    .cover-zoom-pill:hover {
+      transform: scale(1.08);
+      background: var(--accent-spine, #dc2626);
     }
 
     /* Bottom Caption & Arrows (exact Kurosawa footer!) */
@@ -339,6 +406,13 @@
       color: #ffffff;
       line-height: 1.15;
     }
+    .cap-swap {
+      animation: capReveal 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes capReveal {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
     .cap-sub {
       font-family: 'JetBrains Mono', monospace;
       font-size: 11px;
@@ -360,21 +434,32 @@
       inset: 0;
       background: rgba(5, 5, 8, 0.92);
       backdrop-filter: blur(12px);
-      display: none;
+      display: flex;
       align-items: center;
       justify-content: center;
       flex-direction: column;
       gap: 14px;
       z-index: 100;
       padding: 28px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.28s cubic-bezier(0.22, 1, 0.36, 1);
     }
-    .modal.open { display: flex; }
+    .modal.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
     .modal img {
       max-width: 88vw;
       max-height: 76vh;
       border-radius: 8px;
       border: 1px solid rgba(255,255,255,0.2);
       box-shadow: 0 30px 80px rgba(0,0,0,0.9);
+      transform: scale(0.92) translateY(14px);
+      transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .modal.open img {
+      transform: scale(1) translateY(0);
     }
     .modal-close {
       background: #dc2626;
@@ -476,17 +561,20 @@
           filtered = cat === 'ALL' ? [...WORKS] : WORKS.filter((w) => w.cat === cat);
           activeIdx = Math.min(Math.floor(filtered.length / 2), filtered.length - 1);
           renderFilters();
-          renderShelf();
+          renderShelf(true);
         });
         filterBar.appendChild(btn);
       });
     }
 
-    function renderShelf() {
+    function renderShelf(cascade = false) {
       shelf.innerHTML = '';
+      let activeEl = null;
+
       filtered.forEach((w, idx) => {
         const item = document.createElement('div');
-        item.className = 'spine-item' + (idx === activeIdx ? ' active' : '');
+        item.className = 'spine-item' + (idx === activeIdx ? ' active' : '') + (cascade ? ' entering' : '');
+        item.style.setProperty('--i', String(idx));
         item.style.setProperty('--bg-spine', w.bg);
         item.style.setProperty('--fg-spine', w.fg);
         item.style.setProperty('--accent-spine', w.accent);
@@ -507,6 +595,26 @@
           </div>
         `;
 
+        if (idx === activeIdx) {
+          activeEl = item;
+          // Live 3D tilt + glossy studio specular glare on hover!
+          const stageEl = item.querySelector('.cover-stage');
+          const sleeveEl = item.querySelector('.cover-sleeve');
+          stageEl.addEventListener('pointermove', (ev) => {
+            const rect = stageEl.getBoundingClientRect();
+            const nx = (ev.clientX - rect.left) / rect.width;
+            const ny = (ev.clientY - rect.top) / rect.height;
+            sleeveEl.style.setProperty('--rx', `${((0.5 - ny) * 14).toFixed(2)}deg`);
+            sleeveEl.style.setProperty('--ry', `${((nx - 0.5) * 16).toFixed(2)}deg`);
+            sleeveEl.style.setProperty('--mx', `${(nx * 100).toFixed(1)}%`);
+            sleeveEl.style.setProperty('--my', `${(ny * 100).toFixed(1)}%`);
+          });
+          stageEl.addEventListener('pointerleave', () => {
+            sleeveEl.style.setProperty('--rx', '0deg');
+            sleeveEl.style.setProperty('--ry', '0deg');
+          });
+        }
+
         item.addEventListener('click', (e) => {
           if (idx === activeIdx) {
             modalImg.src = w.src;
@@ -514,7 +622,7 @@
           } else {
             e.stopPropagation();
             activeIdx = idx;
-            renderShelf();
+            renderShelf(false);
           }
         });
         shelf.appendChild(item);
@@ -522,29 +630,52 @@
 
       const cur = filtered[activeIdx];
       if (cur) {
+        // Sync dynamic ambient aura color to active artwork!
+        document.body.style.setProperty('--glow-color', cur.accent + '44');
+
+        // Crisp slide-up reveal for caption swap
+        capTitle.classList.remove('cap-swap');
+        capYear.classList.remove('cap-swap');
+        void capTitle.offsetWidth;
         capTitle.textContent = cur.title;
         capYear.textContent = cur.year;
+        capTitle.classList.add('cap-swap');
+        capYear.classList.add('cap-swap');
+      }
+
+      if (activeEl) {
+        requestAnimationFrame(() => {
+          activeEl.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+        });
       }
     }
 
+    // Smooth horizontal mouse-wheel scrolling across the VHS shelf
+    document.querySelector('.stage').addEventListener('wheel', (e) => {
+      if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+        e.currentTarget.scrollBy({ left: e.deltaY * 1.4, behavior: 'smooth' });
+        e.preventDefault();
+      }
+    }, { passive: false });
+
     document.getElementById('prev-btn').addEventListener('click', () => {
       activeIdx = (activeIdx - 1 + filtered.length) % filtered.length;
-      renderShelf();
+      renderShelf(false);
     });
     document.getElementById('next-btn').addEventListener('click', () => {
       activeIdx = (activeIdx + 1) % filtered.length;
-      renderShelf();
+      renderShelf(false);
     });
     document.getElementById('modal-close').addEventListener('click', () => modal.classList.remove('open'));
     modal.addEventListener('click', (e) => { if (e.target === modal) modal.classList.remove('open'); });
     window.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') modal.classList.remove('open');
-      if (e.key === 'ArrowLeft') { activeIdx = (activeIdx - 1 + filtered.length) % filtered.length; renderShelf(); }
-      if (e.key === 'ArrowRight') { activeIdx = (activeIdx + 1) % filtered.length; renderShelf(); }
+      if (e.key === 'ArrowLeft') { activeIdx = (activeIdx - 1 + filtered.length) % filtered.length; renderShelf(false); }
+      if (e.key === 'ArrowRight') { activeIdx = (activeIdx + 1) % filtered.length; renderShelf(false); }
     });
 
     renderFilters();
-    renderShelf();
+    renderShelf(true);
   </script>
 </body>
 </html>
