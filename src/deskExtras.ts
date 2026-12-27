@@ -1082,16 +1082,16 @@ export class IpadTabletRig {
     body.receiveShadow = true;
     this.flipPivot.add(body);
 
-    // 1b. Authentic Silver iPad Pro Backside: Rounded-Square Camera Plateau, Dual Lenses (left col), Flash + Mic + LiDAR (right col)!
-    const bumpX = w / 2 - 0.34;
-    const bumpZ = -d / 2 + 0.34;
-    const bumpSurfaceY = -h / 2 - 0.044; // exact top surface of the extruded camera plateau when face-down!
+    // 1b. Authentic Sleek Silver iPad Pro Backside: Compact Rounded-Square Camera Plateau, Dual Lenses (left col), Flash + Mic + LiDAR (right col)!
+    const bumpX = w / 2 - 0.24;
+    const bumpZ = -d / 2 + 0.24;
+    const bumpSurfaceY = -h / 2 - 0.036; // exact top surface of the extruded camera plateau when face-down!
 
-    const bumpGeo = new THREE.ExtrudeGeometry(makeRoundedRect(0.44, 0.44, 0.095), {
-      depth: 0.022,
+    const bumpGeo = new THREE.ExtrudeGeometry(makeRoundedRect(0.30, 0.30, 0.068), {
+      depth: 0.018,
       bevelEnabled: true,
-      bevelThickness: 0.008,
-      bevelSize: 0.008,
+      bevelThickness: 0.006,
+      bevelSize: 0.006,
       bevelSegments: 4,
     });
     bumpGeo.rotateX(Math.PI / 2);
@@ -1099,73 +1099,73 @@ export class IpadTabletRig {
       bumpGeo,
       new THREE.MeshStandardMaterial({ color: '#c4c7cf', roughness: 0.22, metalness: 0.88 })
     );
-    camBump.position.set(bumpX, -h / 2 - 0.012, bumpZ);
+    camBump.position.set(bumpX, -h / 2 - 0.01, bumpZ);
     this.flipPivot.add(camBump);
 
-    // Dual stacked Pro camera lenses (outer-left column when viewed face-down: local +0.10!)
+    // Dual stacked Pro camera lenses (outer-left column when viewed face-down: local +0.068!)
     [
-      [0.10, -0.10],
-      [0.10, 0.10],
+      [0.068, -0.068],
+      [0.068, 0.068],
     ].forEach(([lx, lz]) => {
       const ring = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.082, 0.088, 0.024, 24),
+        new THREE.CylinderGeometry(0.056, 0.06, 0.02, 24),
         new THREE.MeshStandardMaterial({ color: '#8f949e', roughness: 0.18, metalness: 0.92 })
       );
-      ring.position.set(bumpX + lx, bumpSurfaceY - 0.006, bumpZ + lz);
+      ring.position.set(bumpX + lx, bumpSurfaceY - 0.005, bumpZ + lz);
       this.flipPivot.add(ring);
 
       const lens = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.06, 0.06, 0.026, 20),
+        new THREE.CylinderGeometry(0.041, 0.041, 0.022, 20),
         new THREE.MeshPhysicalMaterial({ color: '#070a14', roughness: 0.04, clearcoat: 1, iridescence: 0.85 })
       );
-      lens.position.set(bumpX + lx, bumpSurfaceY - 0.008, bumpZ + lz);
+      lens.position.set(bumpX + lx, bumpSurfaceY - 0.007, bumpZ + lz);
       this.flipPivot.add(lens);
 
       // Tiny inner sapphire pupil glint
       const pupil = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.024, 0.024, 0.028, 16),
+        new THREE.CylinderGeometry(0.016, 0.016, 0.024, 16),
         new THREE.MeshBasicMaterial({ color: '#172554' })
       );
-      pupil.position.set(bumpX + lx, bumpSurfaceY - 0.009, bumpZ + lz);
+      pupil.position.set(bumpX + lx, bumpSurfaceY - 0.008, bumpZ + lz);
       this.flipPivot.add(pupil);
     });
 
-    // True Tone LED Flash (top-right when face-down: local -0.10, -0.10) — protruding cleanly ABOVE bumpSurfaceY!
+    // True Tone LED Flash (top-right when face-down: local -0.068, -0.068)
     const flashBezel = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.048, 0.048, 0.012, 18),
+      new THREE.CylinderGeometry(0.032, 0.032, 0.01, 18),
       new THREE.MeshStandardMaterial({ color: '#9ea2ac', roughness: 0.2, metalness: 0.9 })
     );
-    flashBezel.position.set(bumpX - 0.10, bumpSurfaceY - 0.002, bumpZ - 0.10);
+    flashBezel.position.set(bumpX - 0.068, bumpSurfaceY - 0.002, bumpZ - 0.068);
     this.flipPivot.add(flashBezel);
 
     const flashDot = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.038, 0.038, 0.015, 16),
+      new THREE.CylinderGeometry(0.025, 0.025, 0.013, 16),
       new THREE.MeshStandardMaterial({ color: '#fef9e7', emissive: '#fffbeb', emissiveIntensity: 0.15, roughness: 0.18 })
     );
-    flashDot.position.set(bumpX - 0.10, bumpSurfaceY - 0.003, bumpZ - 0.10);
+    flashDot.position.set(bumpX - 0.068, bumpSurfaceY - 0.003, bumpZ - 0.068);
     this.flipPivot.add(flashDot);
 
-    // Dark glossy LiDAR Scanner (bottom-right when face-down: local -0.10, +0.10)
+    // Dark glossy LiDAR Scanner (bottom-right when face-down: local -0.068, +0.068)
     const lidarRing = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.062, 0.062, 0.012, 18),
+      new THREE.CylinderGeometry(0.042, 0.042, 0.01, 18),
       new THREE.MeshStandardMaterial({ color: '#8f949e', roughness: 0.2, metalness: 0.9 })
     );
-    lidarRing.position.set(bumpX - 0.10, bumpSurfaceY - 0.002, bumpZ + 0.10);
+    lidarRing.position.set(bumpX - 0.068, bumpSurfaceY - 0.002, bumpZ + 0.068);
     this.flipPivot.add(lidarRing);
 
     const lidarDot = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.052, 0.052, 0.016, 18),
+      new THREE.CylinderGeometry(0.035, 0.035, 0.014, 18),
       new THREE.MeshPhysicalMaterial({ color: '#0d0e12', roughness: 0.08, clearcoat: 1 })
     );
-    lidarDot.position.set(bumpX - 0.10, bumpSurfaceY - 0.004, bumpZ + 0.10);
+    lidarDot.position.set(bumpX - 0.068, bumpSurfaceY - 0.004, bumpZ + 0.068);
     this.flipPivot.add(lidarDot);
 
     // Tiny Microphone pinhole (middle-right between Flash and LiDAR)
     const micDot = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.016, 0.016, 0.016, 12),
+      new THREE.CylinderGeometry(0.011, 0.011, 0.014, 12),
       new THREE.MeshBasicMaterial({ color: '#141418' })
     );
-    micDot.position.set(bumpX - 0.10, bumpSurfaceY - 0.003, bumpZ);
+    micDot.position.set(bumpX - 0.068, bumpSurfaceY - 0.003, bumpZ);
     this.flipPivot.add(micDot);
 
     // Mirror-polished chrome Apple logo centered on the silver aluminum back + 3-dot Smart Connector at edge!
