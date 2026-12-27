@@ -326,13 +326,12 @@ canvas.addEventListener('pointerup', (e) => {
   }
 
   // 2. Direct clickable links on open Laptop screen, Phone lockscreen, or Folder bio sheet
+  //    (External navigation runs in the native 'click' handler below so browsers NEVER popup-block it!)
   const linkHit = getHoveredActiveLink();
   if (linkHit) {
     foley.playTap(1150);
     if (linkHit.action === 'phone') {
       setActiveTarget('phone');
-    } else if (linkHit.href) {
-      window.open(linkHit.href, '_blank', 'noopener,noreferrer');
     }
     return;
   }
@@ -406,6 +405,25 @@ canvas.addEventListener('pointerup', (e) => {
   }
   if (hit && rig.megadesk.roots.has(hit as MegadeskPropId)) {
     rig.megadesk.handleClick(hit as MegadeskPropId);
+  }
+});
+
+// Native 'click' event for external links (iPhone notifications & Bio Résumé) so browsers never block popups!
+canvas.addEventListener('click', (e) => {
+  const dist = Math.hypot(e.clientX - pointerDownPos.x, e.clientY - pointerDownPos.y);
+  if (dist > 6) return;
+  pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
+  pointer.y = -(e.clientY / window.innerHeight) * 2 + 1;
+  const linkHit = getHoveredActiveLink();
+  if (!linkHit || !linkHit.href) return;
+  if (linkHit.href.startsWith('mailto:')) {
+    const email = linkHit.href.replace('mailto:', '');
+    navigator.clipboard?.writeText(email).catch(() => {});
+    showDeskToast(`✉ Opening Mail · copied ${email}`);
+    window.location.href = linkHit.href;
+  } else {
+    showDeskToast(`↗ Opening ${linkHit.label}…`);
+    window.open(linkHit.href, '_blank', 'noopener,noreferrer');
   }
 });
 
@@ -535,7 +553,7 @@ function animate() {
   // Phone fly-to-center + hover micro-lift + dynamic crimson light spill
   const isPhone = activeTarget === 'phone';
   const phoneHoverLift = activeTarget === null && hoveredTarget === 'phone' ? 0.055 : 0;
-  rig.phoneGroup.position.x = THREE.MathUtils.lerp(rig.phoneGroup.position.x, isPhone ? 0.06 : 3.42, damp);
+  rig.phoneGroup.position.x = THREE.MathUtils.lerp(rig.phoneGroup.position.x, isPhone ? -0.48 : 3.42, damp);
   rig.phoneGroup.position.y = THREE.MathUtils.lerp(rig.phoneGroup.position.y, isPhone ? 4.35 : 0.075 + phoneHoverLift, damp);
   rig.phoneGroup.position.z = THREE.MathUtils.lerp(rig.phoneGroup.position.z, isPhone ? 0.56 : 0.98, damp);
   rig.phoneGroup.rotation.x = THREE.MathUtils.lerp(rig.phoneGroup.rotation.x, isPhone ? 0.13 : 0, damp);

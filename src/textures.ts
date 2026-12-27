@@ -1407,42 +1407,47 @@ export function createNoteSheetTexture(_bgColor: string, title: string, _lines: 
       ctx.fillText('MBTI · ENFJ', 629, 102);
       ctx.restore();
 
-      // Outlined institution pills + cobalt-blue date lines (exact reference rhythm!)
-      drawOutlinePill(92, 182, 616, 46, 'HCDC INFORMATION TECH SOCIETY (ITS)');
+      // Outlined institution pills + cobalt-blue date lines (4 distinct orgs — FGWB & GDG separated!)
+      drawOutlinePill(92, 174, 616, 42, 'HCDC INFORMATION TECH SOCIETY (ITS)');
       ctx.fillStyle = '#1d4ed8';
-      ctx.font = '700 20px "JetBrains Mono", monospace';
+      ctx.font = '700 18px "JetBrains Mono", monospace';
       ctx.textAlign = 'left';
-      ctx.fillText('2023–PRESENT', 102, 260);
+      ctx.fillText('2023–PRESENT', 102, 240);
       ctx.fillStyle = '#1e293b';
-      ctx.font = '500 20px "JetBrains Mono", monospace';
-      ctx.fillText('TECH BUILDER & MEDIA CREATIVE', 292, 260);
-      ctx.fillText('CAMPUS DEV SYSTEMS & VISUALS', 292, 288);
+      ctx.font = '500 18px "JetBrains Mono", monospace';
+      ctx.fillText('TECH BUILDER & MEDIA CREATIVE', 274, 240);
 
-      drawOutlinePill(92, 322, 616, 46, 'CETSO · ENG & TECH STUDENTS ORG');
+      drawOutlinePill(92, 266, 616, 42, 'CETSO · ENG & TECH STUDENTS ORG');
       ctx.fillStyle = '#1d4ed8';
-      ctx.font = '700 20px "JetBrains Mono", monospace';
-      ctx.fillText('2024–PRESENT', 102, 400);
+      ctx.font = '700 18px "JetBrains Mono", monospace';
+      ctx.fillText('2024–PRESENT', 102, 332);
       ctx.fillStyle = '#1e293b';
-      ctx.font = '500 20px "JetBrains Mono", monospace';
-      ctx.fillText('ELECTIONS 2026 VOTING SYSTEM', 292, 400);
-      ctx.fillText('PUBMATS & ROSTER ART DIRECTION', 292, 428);
+      ctx.font = '500 18px "JetBrains Mono", monospace';
+      ctx.fillText('ELECTIONS 2026 & PUBMATS / ROSTERS', 274, 332);
 
-      drawOutlinePill(92, 462, 616, 46, 'FOR GIRLS WHO BUILD PH & GDG DAVAO');
+      drawOutlinePill(92, 358, 616, 42, 'FOR GIRLS WHO BUILD PH');
       ctx.fillStyle = '#1d4ed8';
-      ctx.font = '700 20px "JetBrains Mono", monospace';
-      ctx.fillText('2024–PRESENT', 102, 540);
+      ctx.font = '700 18px "JetBrains Mono", monospace';
+      ctx.fillText('2024–PRESENT', 102, 424);
       ctx.fillStyle = '#1e293b';
-      ctx.font = '500 20px "JetBrains Mono", monospace';
-      ctx.fillText('BUILDER CARD #FGWB-34799', 292, 540);
-      ctx.fillText('COMMUNITY BUILDER · DAVAO PH', 292, 568);
+      ctx.font = '500 18px "JetBrains Mono", monospace';
+      ctx.fillText('VERIFIED BUILDER CARD #FGWB-34799', 274, 424);
+
+      drawOutlinePill(92, 450, 616, 42, 'GDG DAVAO · GOOGLE DEV GROUPS');
+      ctx.fillStyle = '#1d4ed8';
+      ctx.font = '700 18px "JetBrains Mono", monospace';
+      ctx.fillText('2024–PRESENT', 102, 516);
+      ctx.fillStyle = '#1e293b';
+      ctx.font = '500 18px "JetBrains Mono", monospace';
+      ctx.fillText('COMMUNITY BUILDER · DAVAO CITY PH', 274, 516);
 
       // Bottom taped featured design prints
       ctx.fillStyle = '#0f172a';
       ctx.font = '800 22px "JetBrains Mono", monospace';
-      ctx.fillText('FEATURED ORG VISUALS', 96, 636);
+      ctx.fillText('FEATURED ORG VISUALS', 96, 588);
 
-      drawTapedPhoto(244, 804, 240, 240, -0.05, '/designs/pubmat_media.webp');
-      drawTapedPhoto(538, 802, 240, 240, 0.04, '/designs/roster_redzone.webp');
+      drawTapedPhoto(244, 774, 244, 244, -0.05, '/designs/pubmat_media.webp');
+      drawTapedPhoto(538, 772, 244, 244, 0.04, '/designs/roster_redzone.webp');
     } else {
       // =========================================================================
       // PAPER TYPE 3: WARM VINTAGE KRAFT / CREAM TEXTURED PAPER + WASHI TAPE
@@ -1910,11 +1915,11 @@ export const LAPTOP_PROJECT_REGIONS: ClickableRegion[] = [
 ];
 
 export const PHONE_NOTIF_REGIONS: ClickableRegion[] = [
-  { uMin: 0.05, uMax: 0.95, vMin: 0.319, vMax: 0.371, label: 'GitHub', href: 'https://github.com/katto-1204' },
-  { uMin: 0.05, uMax: 0.95, vMin: 0.263, vMax: 0.314, label: 'Email', href: 'mailto:g11arnadoc@gmail.com' },
-  { uMin: 0.05, uMax: 0.95, vMin: 0.206, vMax: 0.258, label: 'Book a Call', href: 'https://cal.com/catherine-arnado-qjp0c2' },
-  { uMin: 0.05, uMax: 0.95, vMin: 0.150, vMax: 0.201, label: 'Instagram', href: 'https://instagram.com/katto.jsx' },
-  { uMin: 0.05, uMax: 0.95, vMin: 0.093, vMax: 0.145, label: 'FGWB Builder Card', href: 'https://forgirlswhobuild.com/card/FGWB-34799' },
+  { uMin: 0.03, uMax: 0.97, vMin: 0.317, vMax: 0.376, label: 'GitHub', href: 'https://github.com/katto-1204' },
+  { uMin: 0.03, uMax: 0.97, vMin: 0.260, vMax: 0.317, label: 'Mail', href: 'mailto:g11arnadoc@gmail.com' },
+  { uMin: 0.03, uMax: 0.97, vMin: 0.203, vMax: 0.260, label: 'Calendar', href: 'https://cal.com/catherine-arnado-qjp0c2' },
+  { uMin: 0.03, uMax: 0.97, vMin: 0.146, vMax: 0.203, label: 'Instagram', href: 'https://instagram.com/katto.jsx' },
+  { uMin: 0.03, uMax: 0.97, vMin: 0.088, vMax: 0.146, label: 'FGWB PH', href: 'https://forgirlswhobuild.com/card/FGWB-34799' },
 ];
 
 export const BIO_LINK_REGIONS: ClickableRegion[] = [

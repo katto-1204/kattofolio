@@ -1175,7 +1175,11 @@ export class IpadTabletRig {
     const bctx = backCanvas.getContext('2d')!;
     bctx.clearRect(0, 0, 512, 512);
 
-    // Clean iconic Apple silhouette (chrome-silver sheen)
+    // Clean iconic Apple silhouette (chrome-silver sheen, scaled sleek & compact like a real iPad Pro!)
+    bctx.save();
+    bctx.translate(256, 256);
+    bctx.scale(0.64, 0.64);
+    bctx.translate(-256, -256);
     const ag = bctx.createLinearGradient(180, 160, 330, 350);
     ag.addColorStop(0, '#ffffff');
     ag.addColorStop(0.5, '#9ca3af');
@@ -1200,6 +1204,7 @@ export class IpadTabletRig {
     bctx.bezierCurveTo(302, 174, 280, 196, 256, 196);
     bctx.closePath();
     bctx.fill();
+    bctx.restore();
 
     // 3-dot Smart Connector pins near bottom center
     [-26, 0, 26].forEach((dx) => {
