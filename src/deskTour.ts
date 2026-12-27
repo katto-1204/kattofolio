@@ -93,6 +93,7 @@ export class DeskCursorGuide {
     this.el.hidden = false;
     this.el.classList.add('tour-mode', 'visible');
     this.controlsEl.hidden = false;
+    document.getElementById('hint-pill')?.classList.add('hidden');
     this.showStop(0, guestName);
   }
 
@@ -142,6 +143,7 @@ export class DeskCursorGuide {
     window.clearTimeout(this.autoTimer);
     this.el.classList.remove('tour-mode', 'visible');
     this.controlsEl.hidden = true;
+    document.getElementById('hint-pill')?.classList.remove('hidden');
     this.lastHoverKey = null;
   }
 
