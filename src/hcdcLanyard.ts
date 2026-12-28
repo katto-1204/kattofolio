@@ -168,6 +168,18 @@ export class HcdcVerletLanyard {
   private readonly geo: THREE.BufferGeometry;
   private readonly vPos: Float32Array;
   private readonly vNorm: Float32Array;
+  private readonly restOffsets: THREE.Vector3[];
+  private readonly curPts: THREE.Vector3[];
+  private readonly rolls: Float32Array;
+  private readonly minYs: Float32Array;
+  private readonly tmpAnchor = new THREE.Vector3();
+  private readonly tmpTarget = new THREE.Vector3();
+  private readonly tangent = new THREE.Vector3();
+  private readonly flatSide = new THREE.Vector3();
+  private readonly flatNormal = new THREE.Vector3();
+  private readonly side = new THREE.Vector3();
+  private readonly normal = new THREE.Vector3();
+  private readonly worldUp = new THREE.Vector3(0, 1, 0);
 
   constructor(initialCollarPos: THREE.Vector3, initialCollarQuat: THREE.Quaternion) {
     const f = new THREE.Vector3(0, 1, 0).applyQuaternion(initialCollarQuat).normalize();
@@ -199,23 +211,26 @@ export class HcdcVerletLanyard {
     const spline = new THREE.CatmullRomCurve3(ctrlPts, false, 'centripetal', 0.5);
     const sampledPts = spline.getSpacedPoints(this.RENDER_N);
 
-    // Compute realistic developable ribbon roll along u:
-    // - Arm 1 (u: 0..0.34): flat on desk (roll = 0)
-    // - Turnaround arch (u: 0.34..0.66): rolls smoothly 0 -> +PI/2 (standing on edge at apex!) -> +PI (flat return face!)
-    // - Arm 2 (u: 0.66..1.0): flat on desk (roll = PI)
-    const rolls = new Float32Array(this.RENDER_N + 1);
+    this.rolls = new Float32Array(this.RENDER_N + 1);
+    this.minYs = new Float32Array(this.RENDER_N + 1);
+    this.restOffsets = [];
+    this.curPts = [];
+
     for (let i = 0; i <= this.RENDER_N; i++) {
       const u = i / this.RENDER_N;
       const archRoll = smoothstep(0.32, 0.68, u) * Math.PI;
-      rolls[i] = archRoll;
+      this.rolls[i] = archRoll;
 
-      // Enforce exact physical desk-contact clearance so the standing rolled edge rests right ON TOP of the felt mat!
       const sinR = Math.abs(Math.sin(archRoll));
       const cosR = Math.abs(Math.cos(archRoll));
       const minCenterY = this.ribbonHalfW * sinR + this.ribbonHalfT * cosR + 0.01;
+      this.minYs[i] = minCenterY;
       if (sampledPts[i].y < minCenterY) {
         sampledPts[i].y = minCenterY;
       }
+
+      this.curPts.push(sampledPts[i].clone());
+      this.restOffsets.push(sampledPts[i].clone().sub(initialCollarPos));
     }
 
     // Build 3D Volumetric Ribbon Geometry (top face, bottom face, left selvedge, right selvedge = 8 verts/ring)
@@ -267,23 +282,51 @@ export class HcdcVerletLanyard {
     const tangent = new THREE.Vector3();
     const flatSide = new THREE.Vector3();
     const flatNormal = new THREE.Vector3();
-    const side = new THREE.Vector3();
-    const normal = new THREE.Vector3();
-    const worldUp = new THREE.Vector3(0, 1, 0);
+    this.geo = new THREE.BufferGeometry();
+    this.geo.setAttribute('position', new THREE.BufferAttribute(this.vPos, 3));
+    this.geo.setAttribute('normal', new THREE.BufferAttribute(this.vNorm, 3));
+    this.geo.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
+    this.geo.setIndex(indices);
+    this.rebuildRibbon();
+
+    const { map, bumpMap } = createHcdcStrapTextures();
+    // Silky satin-matte sublimated polyester material matching the reference fabric sheen
+    const mat = new THREE.MeshPhysicalMaterial({
+      map,
+      bumpMap,
+      bumpScale: 0.006,
+      roughness: 0.62,
+      metalness: 0.05,
+      sheen: 0.85,
+      sheenRoughness: 0.44,
+      sheenColor: new THREE.Color('#f4cfd4'),
+      side: THREE.DoubleSide,
+    });
+
+    this.mesh = new THREE.Mesh(this.geo, mat);
+    this.mesh.castShadow = true;
+    this.mesh.receiveShadow = true;
+    this.mesh.frustumCulled = false;
+    this.mesh.raycast = () => {};
+  }
+
+  private rebuildRibbon() {
+    const vertsPerRing = 8;
     const ht = this.ribbonHalfT;
+    const { tangent, flatSide, flatNormal, side, normal, worldUp } = this;
 
     for (let i = 0; i <= this.RENDER_N; i++) {
-      const p = sampledPts[i];
+      const p = this.curPts[i];
       if (i === 0) {
-        tangent.subVectors(sampledPts[1], sampledPts[0]);
+        tangent.subVectors(this.curPts[1], this.curPts[0]);
       } else if (i === this.RENDER_N) {
-        tangent.subVectors(sampledPts[this.RENDER_N], sampledPts[this.RENDER_N - 1]);
+        tangent.subVectors(this.curPts[this.RENDER_N], this.curPts[this.RENDER_N - 1]);
       } else {
-        tangent.subVectors(sampledPts[i + 1], sampledPts[i - 1]);
+        tangent.subVectors(this.curPts[i + 1], this.curPts[i - 1]);
       }
-      tangent.normalize();
+      if (tangent.lengthSq() < 1e-8) tangent.set(0, 0, -1);
+      else tangent.normalize();
 
-      // Base desk-flat ribbon frame (flatSide points RIGHT of tangent, flatNormal points UP)
       flatSide.crossVectors(tangent, worldUp);
       if (flatSide.lengthSq() < 1e-5) flatSide.set(1, 0, 0);
       else flatSide.normalize();
@@ -291,14 +334,12 @@ export class HcdcVerletLanyard {
       flatNormal.crossVectors(flatSide, tangent).normalize();
       if (flatNormal.y < 0) flatNormal.negate();
 
-      // Apply authentic 3D standing-arch roll around tangent
-      const roll = rolls[i];
+      const roll = this.rolls[i];
       const cosR = Math.cos(roll);
       const sinR = Math.sin(roll);
       side.copy(flatSide).multiplyScalar(cosR).addScaledVector(flatNormal, sinR).normalize();
       normal.copy(flatNormal).multiplyScalar(cosR).addScaledVector(flatSide, -sinR).normalize();
 
-      // Gentle width taper right where fabric enters the black leather crimp collar
       const u = i / this.RENDER_N;
       const edgeDist = Math.min(u, 1 - u);
       const endTaper = edgeDist < 0.05 ? 0.62 + 0.38 * (edgeDist / 0.05) : 1.0;
@@ -330,52 +371,68 @@ export class HcdcVerletLanyard {
         this.vNorm[k + 2] = nz;
       };
 
-      // Top face (left, right)
       writeVert(0, tlx, tly, tlz, normal.x, normal.y, normal.z);
       writeVert(1, trx, try_, trz, normal.x, normal.y, normal.z);
-
-      // Bottom face (+S, -S -> faces UP on Arm 2 after 180deg standing roll!)
       writeVert(2, brx, bry, brz, -normal.x, -normal.y, -normal.z);
       writeVert(3, blx, bly, blz, -normal.x, -normal.y, -normal.z);
-
-      // Left royal-blue selvedge edge
       writeVert(4, tlx, tly, tlz, -side.x, -side.y, -side.z);
       writeVert(5, blx, bly, blz, -side.x, -side.y, -side.z);
-
-      // Right royal-blue selvedge edge
       writeVert(6, trx, try_, trz, side.x, side.y, side.z);
       writeVert(7, brx, bry, brz, side.x, side.y, side.z);
     }
-
-    this.geo = new THREE.BufferGeometry();
-    this.geo.setAttribute('position', new THREE.BufferAttribute(this.vPos, 3));
-    this.geo.setAttribute('normal', new THREE.BufferAttribute(this.vNorm, 3));
-    this.geo.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
-    this.geo.setIndex(indices);
-
-    const { map, bumpMap } = createHcdcStrapTextures();
-    // Silky satin-matte sublimated polyester material matching the reference fabric sheen
-    const mat = new THREE.MeshPhysicalMaterial({
-      map,
-      bumpMap,
-      bumpScale: 0.006,
-      roughness: 0.62,
-      metalness: 0.05,
-      sheen: 0.85,
-      sheenRoughness: 0.44,
-      sheenColor: new THREE.Color('#f4cfd4'),
-      side: THREE.DoubleSide,
-    });
-
-    this.mesh = new THREE.Mesh(this.geo, mat);
-    this.mesh.castShadow = true;
-    this.mesh.receiveShadow = true;
-    this.mesh.frustumCulled = false;
-    this.mesh.raycast = () => {};
   }
 
-  /** Statically sculpted 3D folded-arch lanyard — stays completely still on the desk */
-  public update(_dt: number, _collarAnchor: THREE.Object3D) {
-    // Intentionally static: zero jitter or flopping
+  /**
+   * Silky damped fabric follow-through:
+   * - Completely still & 0-CPU at rest (zero jitter!).
+   * - When the ID slides aside, lifts, or flips 180°, the pinned ends stay glued to the carabiner
+   *   while the long satin loop flexes & trails naturally across the desk (riding cleanly over the iPad!).
+   */
+  public update(dt: number, collarAnchor: THREE.Object3D) {
+    collarAnchor.getWorldPosition(this.tmpAnchor);
+    let maxMoved = 0;
+
+    for (let i = 0; i <= this.RENDER_N; i++) {
+      const u = i / this.RENDER_N;
+      // 0 at carabiner ends, 1 at far loop apex
+      const distFromPin = Math.sin(u * Math.PI);
+      const restOff = this.restOffsets[i];
+
+      // Keep far fabric resting on desk surface even when the carabiner lifts up during a card flip!
+      const anchorYInfluence = 1 - Math.min(1, distFromPin * 1.45);
+      const restY = Math.max(this.minYs[i], this.tmpAnchor.y + restOff.y);
+      const targetY = THREE.MathUtils.lerp(this.minYs[i] + 0.015, restY, anchorYInfluence);
+
+      this.tmpTarget.set(
+        this.tmpAnchor.x + restOff.x,
+        targetY,
+        this.tmpAnchor.z + restOff.z
+      );
+
+      // Keep lanyard cleanly resting ON TOP of the Silver iPad Pro if the ID slides near it!
+      if (this.tmpTarget.x < -3.95 && this.tmpTarget.x > -6.15 && this.tmpTarget.z > -1.9 && this.tmpTarget.z < -0.25) {
+        this.tmpTarget.y = Math.max(this.tmpTarget.y, 0.135);
+      }
+
+      // Distance-based fabric drag: pinned ends track instantly, far arch trails lazily like real satin!
+      const speed = THREE.MathUtils.lerp(30, 4.4, distFromPin);
+      const alpha = 1 - Math.exp(-speed * dt);
+      const p = this.curPts[i];
+      const dx = (this.tmpTarget.x - p.x) * alpha;
+      const dy = (this.tmpTarget.y - p.y) * alpha;
+      const dz = (this.tmpTarget.z - p.z) * alpha;
+      p.x += dx;
+      p.y += dy;
+      p.z += dz;
+
+      const d = Math.abs(dx) + Math.abs(dy) + Math.abs(dz);
+      if (d > maxMoved) maxMoved = d;
+    }
+
+    if (maxMoved > 0.00015) {
+      this.rebuildRibbon();
+      (this.geo.attributes.position as THREE.BufferAttribute).needsUpdate = true;
+      (this.geo.attributes.normal as THREE.BufferAttribute).needsUpdate = true;
+    }
   }
 }

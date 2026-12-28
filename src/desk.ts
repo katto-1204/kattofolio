@@ -822,8 +822,6 @@ export function buildDeskScene(scene: THREE.Scene, megadeskCallbacks: MegadeskCa
 
   const hcdcLanyard = new HcdcVerletLanyard(initCollarPos, initCollarQuat);
   scene.add(hcdcLanyard.mesh);
-  // Attach rigidly to idCardGroup so it stays completely motionless at rest and moves smoothly with the badge
-  idCardGroup.attach(hcdcLanyard.mesh);
 
   tagInteractive(idCardGroup, 'idcard');
   interactiveRoots.set('idcard', idCardGroup);
