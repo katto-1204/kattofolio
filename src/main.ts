@@ -624,8 +624,8 @@ function animate() {
   const folderAtRest = !folderRoot || folderRoot.position.x > -0.45;
   const idShouldStayAside =
     isFolder || isLaptop || isFolderHovered || !folderClosed || !folderAtRest || !laptopClosed;
-  const idRestX = isLaptop ? -3.75 : idShouldStayAside ? -4.25 : -2.42;
-  const idRestZ = isLaptop ? 2.48 : idShouldStayAside ? -0.05 : 0.62;
+  const idRestX = isLaptop ? -3.75 : idShouldStayAside ? -3.82 : -2.42;
+  const idRestZ = isLaptop ? 2.48 : idShouldStayAside ? 1.18 : 0.62;
 
   const flipTarget = isId && idCardFlipped ? 1 : 0;
   const flipSpeed = 1 - Math.exp(-5.4 * dt);
@@ -835,7 +835,7 @@ function animate() {
     dt,
     activeTarget === 'ipad',
     activeTarget === null && hoveredTarget === 'ipad',
-    idShouldStayAside || isLaptop
+    isLaptop
   );
   rig.megadesk.update(dt);
 

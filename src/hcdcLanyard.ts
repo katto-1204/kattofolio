@@ -410,8 +410,8 @@ export class HcdcVerletLanyard {
       );
 
       // Keep lanyard cleanly resting ON TOP of the Silver iPad Pro if the ID slides near it!
-      if (this.tmpTarget.x < -3.95 && this.tmpTarget.x > -6.15 && this.tmpTarget.z > -1.9 && this.tmpTarget.z < -0.25) {
-        this.tmpTarget.y = Math.max(this.tmpTarget.y, 0.135);
+      if (this.tmpTarget.x < -3.8 && this.tmpTarget.x > -6.35 && this.tmpTarget.z > -2.15 && this.tmpTarget.z < 0.05) {
+        this.tmpTarget.y = Math.max(this.tmpTarget.y, 0.22);
       }
 
       // Distance-based fabric drag: pinned ends track instantly, far arch trails lazily like real satin!
