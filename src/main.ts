@@ -144,6 +144,21 @@ function showDeskToast(msg: string) {
 
 const desiredCamPos = DEFAULT_CAM_POS.clone();
 const desiredTarget = DEFAULT_TARGET.clone();
+const LAPTOP_CAM_CURVE = new THREE.CatmullRomCurve3([
+  new THREE.Vector3(-0.22, 9.2, 1.15), // 0.0: Smooth zoom onto sticker-bombed lid
+  new THREE.Vector3(-0.22, 7.35, 0.8), // 0.3: Linger over GitHub & dev stickers
+  new THREE.Vector3(-4.15, 5.45, 2.55), // 0.65: Sweeping diagonal side-angle showcase as lid opens
+  new THREE.Vector3(-0.22, 3.55, 5.1), // 1.0: Gentle straight-on landing into live Chrome screen
+]);
+const LAPTOP_TARGET_CURVE = new THREE.CatmullRomCurve3([
+  new THREE.Vector3(-0.22, 0.08, 0.02),
+  new THREE.Vector3(-0.22, 0.14, 0.0),
+  new THREE.Vector3(-0.12, 0.85, -0.18),
+  new THREE.Vector3(-0.22, 1.52, -0.45),
+]);
+const LAPTOP_SHOWCASE_DURATION = 3.8; // Silky 3.8s cinematic showcase!
+const tmpCurvePos = new THREE.Vector3();
+const tmpCurveTarget = new THREE.Vector3();
 const DESK_GROUND_PLANE = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
 const tmpFigPos = new THREE.Vector3();
 const tmpGroundHit = new THREE.Vector3();
@@ -459,42 +474,34 @@ function animate() {
 
   const dt = Math.min(clock.getDelta(), 0.05);
   const elapsed = clock.elapsedTime;
-  const damp = 1 - Math.exp(-7.0 * dt);
-  const hoverDamp = 1 - Math.exp(-11.0 * dt);
+  const damp = 1 - Math.exp(-4.8 * dt);
+  const hoverDamp = 1 - Math.exp(-8.5 * dt);
 
-  // Cinematic 3-Stage MacBook Opening Showcase (just like reference video:
-  //   0.00-0.85s: Hold overhead to showcase the sticker-bombed lid as folder slides away
-  //   0.85-1.75s: Sweep dramatically around the left/side angle as the lid swings open!
-  //   1.75s+:     Glide cleanly straight-on in front of the live Chrome screen!)
+  // Silky Continuous-Spline 3.8s MacBook Opening Showcase (zero sudden jumps!):
+  //   0.00 - 1.30s: Glide overhead & linger over the full sticker-bombed lid
+  //   1.30 - 2.90s: Smooth curved diagonal side-orbit arc as the lid opens slowly
+  //   2.90 - 3.80s: Decelerate softly straight-on into the live Chrome browser!
   const isLaptopActive = activeTarget === 'laptop';
   if (isLaptopActive) {
     laptopOpenElapsed += dt;
-    if (laptopOpenElapsed < 0.85) {
-      // Stage 1: Overhead sticker-lid showcase
-      desiredCamPos.set(-0.22, 7.6, 0.85);
-      desiredTarget.set(-0.22, 0.1, 0.0);
-      isCameraTransitioning = true;
-    } else if (laptopOpenElapsed < 1.72) {
-      // Stage 2: Dramatic diagonal side-angle sweep showing off opening lid & glowing keyboard!
-      desiredCamPos.set(-4.35, 5.25, 2.55);
-      desiredTarget.set(-0.1, 0.72, -0.15);
-      isCameraTransitioning = true;
-    } else if (laptopOpenElapsed < 2.65) {
-      // Stage 3: Settle straight-on into the live Chrome browser view
-      desiredCamPos.copy(FOCUS_VIEWS.laptop.pos);
-      desiredTarget.copy(FOCUS_VIEWS.laptop.target);
-      isCameraTransitioning = true;
-    }
+    const rawT = THREE.MathUtils.clamp(laptopOpenElapsed / LAPTOP_SHOWCASE_DURATION, 0, 1);
+    // Smooth S-curve easing (gentle start, silky middle sweep, soft landing)
+    const easedT = rawT < 0.5 ? 2 * rawT * rawT : 1 - Math.pow(-2 * rawT + 2, 2) / 2;
+    LAPTOP_CAM_CURVE.getPoint(easedT, tmpCurvePos);
+    LAPTOP_TARGET_CURVE.getPoint(easedT, tmpCurveTarget);
+    desiredCamPos.copy(tmpCurvePos);
+    desiredTarget.copy(tmpCurveTarget);
+    if (rawT < 1) isCameraTransitioning = true;
   }
 
   // Camera transition or gentle living studio parallax when idle
   if (isCameraTransitioning) {
     controls.enabled = false;
-    const camDamp = isLaptopActive ? 1 - Math.exp(-4.6 * dt) : damp;
+    const camDamp = isLaptopActive ? 1 - Math.exp(-3.4 * dt) : damp;
     camera.position.lerp(desiredCamPos, camDamp);
     controls.target.lerp(desiredTarget, camDamp);
     if (
-      (!isLaptopActive || laptopOpenElapsed >= 2.65) &&
+      (!isLaptopActive || laptopOpenElapsed >= LAPTOP_SHOWCASE_DURATION + 0.15) &&
       camera.position.distanceTo(desiredCamPos) < 0.04 &&
       controls.target.distanceTo(desiredTarget) < 0.04
     ) {
@@ -563,10 +570,11 @@ function animate() {
   }
 
   // 3. Laptop lid, backlit keyboard, pulsing power LED, and dynamic screen PointLight spill:
-  //    - Opening laptop -> wait until folder has slid clear AND brief sticker-lid showcase beat finishes!
+  //    - Opening laptop -> wait until folder has slid clear AND smooth sticker-lid showcase beat finishes!
   const folderClearedLaptop = !folderRoot || folderRoot.position.x < -3.8;
-  const openLidNow = isLaptop && folderClearedLaptop && laptopOpenElapsed >= 0.82;
-  rig.laptopLidPivot.rotation.x = THREE.MathUtils.lerp(rig.laptopLidPivot.rotation.x, openLidNow ? -1.82 : 0, damp * 0.82);
+  const openLidNow = isLaptop && folderClearedLaptop && laptopOpenElapsed >= 1.25;
+  const lidDamp = 1 - Math.exp(-(openLidNow ? 2.6 : 4.2) * dt);
+  rig.laptopLidPivot.rotation.x = THREE.MathUtils.lerp(rig.laptopLidPivot.rotation.x, openLidNow ? -1.82 : 0, lidDamp);
   rig.laptopScreenMat.emissiveIntensity = THREE.MathUtils.lerp(
     rig.laptopScreenMat.emissiveIntensity,
     openLidNow ? 0.94 : 0.0,
@@ -682,8 +690,8 @@ function animate() {
   controls.update();
   renderer.render(scene, camera);
 
-  // Sync live interactive Chrome Browser overlay AFTER camera/controls update & showcase sweep settles!
-  const showChrome = isLaptop && laptopOpenElapsed >= 2.05 && rig.laptopLidPivot.rotation.x < -1.55;
+  // Sync live interactive Chrome Browser overlay AFTER camera/controls update & silky 3.8s showcase settles!
+  const showChrome = isLaptop && laptopOpenElapsed >= 3.35 && rig.laptopLidPivot.rotation.x < -1.62;
   laptopChrome.setOpen(showChrome);
   if (showChrome) {
     camera.updateMatrixWorld();
