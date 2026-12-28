@@ -806,7 +806,7 @@ export function buildDeskScene(scene: THREE.Scene, megadeskCallbacks: MegadeskCa
 
   // 7. Left Side: Clean Catherine Arnado LanyardIdCard + Tactical Carabiner + Static Sculpted HCDC ID Lace
   const { root: idCardGroup, cardPivot: idCardPivot, collarAnchor } = buildKattoIdCardAssembly();
-  idCardGroup.position.set(-2.42, 0.62, 0.62);
+  idCardGroup.position.set(-2.42, 0.74, 0.62);
   idCardGroup.rotation.y = 0.54;
   scene.add(idCardGroup);
   addContactShadow(idCardGroup, 1.9, 2.55, -0.05, rectShadowTex, 0.42);
