@@ -1383,8 +1383,8 @@ export class IpadTabletRig {
     return this.faceDown;
   }
 
-  public update(dt: number, isOpen: boolean, isHovered: boolean) {
-    const damp = 1 - Math.exp(-8 * dt);
+  public update(dt: number, isOpen: boolean, isHovered: boolean, makeRoom = false) {
+    const damp = 1 - Math.exp(-6.5 * dt);
     if (isOpen && this.faceDown) {
       this.faceDown = false;
     }
@@ -1392,13 +1392,17 @@ export class IpadTabletRig {
     const hopY = Math.sin(this.flipHop * Math.PI) * 0.45;
     const hoverLift = !isOpen && isHovered ? 0.055 : 0;
 
-    this.group.position.x = THREE.MathUtils.lerp(this.group.position.x, isOpen ? -0.2 : this.restPos.x, damp);
+    // Politely scoot up-left when ID card or folder slides aside so nothing ever overlaps!
+    const restX = makeRoom ? this.restPos.x - 0.68 : this.restPos.x;
+    const restZ = makeRoom ? this.restPos.z - 1.05 : this.restPos.z;
+
+    this.group.position.x = THREE.MathUtils.lerp(this.group.position.x, isOpen ? -0.2 : restX, damp);
     this.group.position.y = THREE.MathUtils.lerp(
       this.group.position.y,
       isOpen ? 3.2 : this.restPos.y + hoverLift + hopY,
       damp * 1.4
     );
-    this.group.position.z = THREE.MathUtils.lerp(this.group.position.z, isOpen ? 0.6 : this.restPos.z, damp);
+    this.group.position.z = THREE.MathUtils.lerp(this.group.position.z, isOpen ? 0.6 : restZ, damp);
     this.group.rotation.y = THREE.MathUtils.lerp(this.group.rotation.y, isOpen ? 0 : this.restRotY, damp);
     this.flipPivot.rotation.z = THREE.MathUtils.lerp(this.flipPivot.rotation.z, this.faceDown ? Math.PI : 0, damp);
     this.screenMat.emissiveIntensity = THREE.MathUtils.lerp(this.screenMat.emissiveIntensity, isOpen ? 1.0 : 0.72, damp);

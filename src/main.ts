@@ -592,7 +592,8 @@ function animate() {
   const folderRoot = rig.interactiveRoots.get('folder');
   const folderAtRest = !folderRoot || folderRoot.position.x > -0.45;
   const idShouldStayAside = isFolder || isLaptop || !folderClosed || !folderAtRest || !laptopClosed;
-  const idRestX = idShouldStayAside ? -4.6 : -2.42;
+  const idRestX = isLaptop ? -3.75 : idShouldStayAside ? -4.25 : -2.42;
+  const idRestZ = isLaptop ? 2.48 : idShouldStayAside ? -0.05 : 0.62;
 
   const flipTarget = isId && idCardFlipped ? 1 : 0;
   const flipSpeed = 1 - Math.exp(-5.4 * dt);
@@ -605,7 +606,7 @@ function animate() {
     0.43 + idHover + flipArc * 0.72,
     damp * 1.4
   );
-  rig.idCardGroup.position.z = THREE.MathUtils.lerp(rig.idCardGroup.position.z, 0.62, damp);
+  rig.idCardGroup.position.z = THREE.MathUtils.lerp(rig.idCardGroup.position.z, idRestZ, damp * 1.15);
   rig.idCardGroup.rotation.x = THREE.MathUtils.lerp(rig.idCardGroup.rotation.x, flipArc * 0.22, damp * 1.4);
   rig.idCardGroup.rotation.y = THREE.MathUtils.lerp(rig.idCardGroup.rotation.y, 0.54, damp);
   rig.idCardPivot.rotation.y = idFlipProgress * Math.PI;
@@ -621,9 +622,12 @@ function animate() {
   );
 
   if (folderRoot) {
-    const folderTargetX = isLaptop && idCleared ? -5.1 : !isLaptop && laptopClosed ? -0.22 : folderRoot.position.x;
+    const folderTargetX = isLaptop && idCleared ? -5.45 : !isLaptop && laptopClosed ? -0.22 : folderRoot.position.x;
+    const folderTargetY = isLaptop && idCleared ? 0.24 : 0.198;
+    const folderTargetZ = isLaptop && idCleared ? -0.22 : 0.16;
     folderRoot.position.x = THREE.MathUtils.lerp(folderRoot.position.x, folderTargetX, damp * 1.1);
-    folderRoot.position.y = THREE.MathUtils.lerp(folderRoot.position.y, 0.198, hoverDamp);
+    folderRoot.position.y = THREE.MathUtils.lerp(folderRoot.position.y, folderTargetY, hoverDamp);
+    folderRoot.position.z = THREE.MathUtils.lerp(folderRoot.position.z, folderTargetZ, damp * 1.1);
     const innerClip = folderRoot.getObjectByName('bioBulldogClip');
     if (innerClip) innerClip.visible = rig.folderCoverPivot.rotation.x > 0.22;
   }
@@ -676,7 +680,12 @@ function animate() {
   const wakeDamp = 1 - Math.exp(-(targetWake > phoneWakeLevel ? 6.5 : 1.15) * dt); // Quick crisp wake, slow sleepy fade-off!
   phoneWakeLevel = THREE.MathUtils.lerp(phoneWakeLevel, targetWake, wakeDamp);
 
-  rig.phoneGroup.position.x = THREE.MathUtils.lerp(rig.phoneGroup.position.x, isPhone ? -0.48 : 3.42, damp);
+  // Phone politely scoots right when inspecting or hovering the Tools sheet underneath it!
+  const isToolsOpen = activeTarget === 'tools';
+  const isToolsHovered = activeTarget === null && hoveredTarget === 'tools';
+  const phoneDeskX = isToolsOpen ? 4.82 : isToolsHovered ? 3.64 : 3.42;
+
+  rig.phoneGroup.position.x = THREE.MathUtils.lerp(rig.phoneGroup.position.x, isPhone ? -0.48 : phoneDeskX, damp);
   rig.phoneGroup.position.y = THREE.MathUtils.lerp(rig.phoneGroup.position.y, isPhone ? 4.35 : 0.075 + phoneHoverLift, damp);
   rig.phoneGroup.position.z = THREE.MathUtils.lerp(rig.phoneGroup.position.z, isPhone ? 0.56 : 0.98, damp);
   rig.phoneGroup.rotation.x = THREE.MathUtils.lerp(rig.phoneGroup.rotation.x, isPhone ? 0.13 : 0, damp);
@@ -753,7 +762,12 @@ function animate() {
   rig.hcdcLanyard.update(dt, rig.collarAnchor);
   rig.monsterCan.update(dt, elapsed);
   rig.macroPad.update(dt);
-  rig.ipad.update(dt, activeTarget === 'ipad', activeTarget === null && hoveredTarget === 'ipad');
+  rig.ipad.update(
+    dt,
+    activeTarget === 'ipad',
+    activeTarget === null && hoveredTarget === 'ipad',
+    idShouldStayAside || isLaptop
+  );
   rig.megadesk.update(dt);
 
   // Step Figma-style Catherine cursor guide (both guided tour & live hover follow!)

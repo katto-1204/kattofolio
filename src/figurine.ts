@@ -20,8 +20,9 @@ const EMOTE_ROSTER: EmoteMeta[] = [
 const DESK_BOUNDS = { minX: -3.55, maxX: 3.45, minZ: -2.2, maxZ: 2.15 };
 const OBSTACLES = [
   { x: 3.18, z: -1.78, r: 0.96 }, // Monster Energy Ultra White tallboy can
-  { x: 4.55, z: -2.42, r: 0.85 }, // Desk Clamp Architect Lamp
-  { x: -4.58, z: -1.68, r: 0.95 }, // Polaroid Camera
+  { x: -5.06, z: -1.05, r: 1.32 }, // Silver iPad Pro
+  { x: -4.18, z: 1.48, r: 0.88 }, // Pin UI 3-Key Copy Paste Pad
+  { x: 1.65, z: 2.74, r: 0.68 }, // CV.PDF USB 3.2 Flash Drive
 ];
 
 function wrapAngle(a: number): number {
@@ -34,20 +35,24 @@ function lerpAngle(from: number, to: number, t: number): number {
   return from + wrapAngle(to - from) * t;
 }
 
-/** Approximate physical height of desk props so she smoothly climbs onto laptop/folder/ID/phone */
+/** Accurate physical height of every desk prop so she smoothly steps onto stuffed folder, ID, laptop, iPad & iPhone */
 function getDeskSurfaceY(x: number, z: number): number {
   let y = 0;
-  // ID card lying on left side
+  // Acrylic ID badge lying on left edge of folder
   if (x >= -3.35 && x <= -1.48 && z >= -0.4 && z <= 1.75) {
-    y = Math.max(y, 0.35);
+    y = Math.max(y, 0.48);
   }
-  // Laptop + folder stack in center
+  // Laptop + thick 3D stuffed portfolio folder stack in center
   if (x >= -2.55 && x <= 2.25 && z >= -1.55 && z <= 1.55) {
-    y = Math.max(y, 0.24);
+    y = Math.max(y, 0.42);
   }
-  // iPhone on bottom-right
+  // iPhone 16 Pro on bottom-right
   if (x >= 2.7 && x <= 4.12 && z >= -0.15 && z <= 2.15) {
-    y = Math.max(y, 0.16);
+    y = Math.max(y, 0.18);
+  }
+  // Silver iPad Pro on upper-left
+  if (x >= -6.1 && x <= -4.0 && z >= -1.85 && z <= -0.25) {
+    y = Math.max(y, 0.12);
   }
   return y;
 }
