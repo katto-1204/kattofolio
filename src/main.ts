@@ -155,8 +155,8 @@ function showDeskToast(msg: string) {
 const desiredCamPos = DEFAULT_CAM_POS.clone();
 const desiredTarget = DEFAULT_TARGET.clone();
 const LAPTOP_CAM_CURVE = new THREE.CatmullRomCurve3([
-  new THREE.Vector3(-0.22, 9.2, 1.15), // 0.0: Smooth zoom onto sticker-bombed lid
-  new THREE.Vector3(-0.22, 7.35, 0.8), // 0.3: Linger over GitHub & dev stickers
+  new THREE.Vector3(-0.22, 8.6, 0.85), // 0.0: Smooth overhead zoom onto sticker-bombed lid
+  new THREE.Vector3(-0.22, 6.85, 0.55), // 0.3: 3-second clear showcase of all MacBook lid stickers!
   new THREE.Vector3(-4.15, 5.45, 2.55), // 0.65: Sweeping diagonal side-angle showcase as lid opens
   new THREE.Vector3(-0.22, 3.55, 5.1), // 1.0: Gentle straight-on landing into live Chrome screen
 ]);
@@ -621,7 +621,7 @@ function animate() {
   const isFolder = activeTarget === 'folder';
   const isId = activeTarget === 'idcard';
 
-  const idCleared = rig.idCardGroup.position.x < -3.65;
+  const idCleared = rig.idCardGroup.position.x < -3.15 || rig.idCardGroup.position.z > 1.85;
   const folderClosed = rig.folderCoverPivot.rotation.x < 0.03;
   const laptopClosed = rig.laptopLidPivot.rotation.x > -0.1;
 
