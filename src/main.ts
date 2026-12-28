@@ -635,8 +635,59 @@ function animate() {
   const folderAtRest = !folderRoot || folderRoot.position.x > -0.45;
   const idShouldStayAside =
     isFolder || isLaptop || isFolderHovered || !folderClosed || !folderAtRest || !laptopClosed;
-  const idRestX = isLaptop ? -3.52 : idShouldStayAside ? -3.48 : -2.42;
-  const idRestZ = isLaptop ? 2.15 : idShouldStayAside ? 0.55 : 0.62;
+  // Real-time 5-point footprint surface-height awareness so the ID card NEVER clips through
+  // the Folder, MacBook, Copy Paste Pad, or Silver iPad — even mid-slide!
+  const sampleSurfaceY = (px: number, pz: number): number => {
+    let h = 0.02; // Felt desk mat
+    // 1. Portfolio Folder (uses live folderRoot position!)
+    if (folderRoot) {
+      const fx = folderRoot.position.x;
+      const fz = folderRoot.position.z;
+      if (Math.abs(px - fx) < 2.12 && Math.abs(pz - fz) < 1.44) {
+        h = Math.max(h, folderClosed ? 0.69 : 0.38);
+      }
+    }
+    // 2. MacBook Pro chassis
+    if (Math.abs(px - -0.22) < 2.42 && Math.abs(pz - 0.12) < 1.66) {
+      h = Math.max(h, 0.21);
+    }
+    // 3. Copy Paste Pad (front-left)
+    if (Math.abs(px - -4.4) < 0.88 && Math.abs(pz - 1.48) < 0.38) {
+      h = Math.max(h, 0.22);
+    }
+    // 4. Silver iPad Pro (top-left)
+    if (Math.abs(px - -5.06) < 1.04 && Math.abs(pz - -1.05) < 0.76) {
+      h = Math.max(h, 0.11);
+    }
+    return h;
+  };
+
+  const getIdCardSupportY = (cx: number, cz: number, rotY: number): number => {
+    const cos = Math.cos(rotY);
+    const sin = Math.sin(rotY);
+    // Center + 4 corners of the rotated 1.66 x 2.20 acrylic ID card
+    const hw = 0.84;
+    const hd = 1.12;
+    const pts: [number, number][] = [
+      [0, 0],
+      [-hw, -hd],
+      [hw, -hd],
+      [-hw, hd],
+      [hw, hd],
+    ];
+    let maxH = 0.02;
+    for (const [lx, lz] of pts) {
+      const wx = cx + lx * cos + lz * sin;
+      const wz = cz - lx * sin + lz * cos;
+      const sh = sampleSurfaceY(wx, wz);
+      if (sh > maxH) maxH = sh;
+    }
+    return maxH + 0.052;
+  };
+
+  const idRestX = isLaptop ? -3.35 : idShouldStayAside ? -3.88 : -2.42;
+  const idRestZ = isLaptop ? 2.48 : idShouldStayAside ? 0.06 : 0.62;
+  const idTargetRotY = isLaptop ? 0.22 : idShouldStayAside ? 0.1 : 0.54;
 
   const flipTarget = isId && idCardFlipped ? 1 : 0;
   const flipSpeed = 1 - Math.exp(-5.4 * dt);
@@ -644,15 +695,20 @@ function animate() {
   const flipArc = Math.sin(idFlipProgress * Math.PI); // 0 on desk -> 1.0 at mid-flip -> 0 back on desk!
 
   rig.idCardGroup.position.x = THREE.MathUtils.lerp(rig.idCardGroup.position.x, idRestX, damp * 1.35);
-  const idBaseY = idShouldStayAside ? 0.068 : 0.74;
+  rig.idCardGroup.position.z = THREE.MathUtils.lerp(rig.idCardGroup.position.z, idRestZ, damp * 1.35);
+  rig.idCardGroup.rotation.y = THREE.MathUtils.lerp(rig.idCardGroup.rotation.y, idTargetRotY, damp * 1.35);
+
+  const idBaseY = getIdCardSupportY(
+    rig.idCardGroup.position.x,
+    rig.idCardGroup.position.z,
+    rig.idCardGroup.rotation.y
+  );
   rig.idCardGroup.position.y = THREE.MathUtils.lerp(
     rig.idCardGroup.position.y,
     idBaseY + idHover + flipArc * 0.72,
-    damp * 1.4
+    damp * 1.8
   );
-  rig.idCardGroup.position.z = THREE.MathUtils.lerp(rig.idCardGroup.position.z, idRestZ, damp * 1.35);
   rig.idCardGroup.rotation.x = THREE.MathUtils.lerp(rig.idCardGroup.rotation.x, flipArc * 0.22, damp * 1.4);
-  rig.idCardGroup.rotation.y = THREE.MathUtils.lerp(rig.idCardGroup.rotation.y, 0.54, damp);
   rig.idCardPivot.rotation.y = idFlipProgress * Math.PI;
   rig.idCardPivot.rotation.x = -Math.PI / 2 + flipArc * 0.16;
 
