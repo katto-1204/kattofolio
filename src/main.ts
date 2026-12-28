@@ -602,7 +602,7 @@ function animate() {
   rig.idCardGroup.position.x = THREE.MathUtils.lerp(rig.idCardGroup.position.x, idRestX, damp * 1.15);
   rig.idCardGroup.position.y = THREE.MathUtils.lerp(
     rig.idCardGroup.position.y,
-    0.34 + idHover + flipArc * 0.72,
+    0.43 + idHover + flipArc * 0.72,
     damp * 1.4
   );
   rig.idCardGroup.position.z = THREE.MathUtils.lerp(rig.idCardGroup.position.z, 0.62, damp);

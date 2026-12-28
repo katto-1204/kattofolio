@@ -424,7 +424,7 @@ export function buildDeskScene(scene: THREE.Scene, megadeskCallbacks: MegadeskCa
       x: -1.16,
       z: -0.62,
       rot: 0.02,
-      y: 0.042,
+      y: 0.056,
       bg: '#e4e4e7',
       title: 'experience',
       lines: [
@@ -444,7 +444,7 @@ export function buildDeskScene(scene: THREE.Scene, megadeskCallbacks: MegadeskCa
       x: 0.02,
       z: -0.66,
       rot: -0.03,
-      y: 0.056,
+      y: 0.084,
       bg: '#f4f4f5',
       title: 'organizations',
       lines: [
@@ -463,7 +463,7 @@ export function buildDeskScene(scene: THREE.Scene, megadeskCallbacks: MegadeskCa
       x: 1.18,
       z: -0.58,
       rot: -0.04,
-      y: 0.068,
+      y: 0.112,
       bg: '#fee2e2',
       title: 'school & certs',
       lines: [
@@ -553,6 +553,53 @@ export function buildDeskScene(scene: THREE.Scene, megadeskCallbacks: MegadeskCa
 
   // Index divider tabs removed for a cleaner, lighter folder silhouette.
 
+  // Real 3D Portfolio Folder Volume: Heavy Cardstock Back Flap + Rounded Folded Spine Gusset!
+  const cardstockMat = new THREE.MeshStandardMaterial({
+    color: '#171518',
+    bumpMap: paperPhotoBump,
+    bumpScale: 0.046,
+    normalMap: paperNormal,
+    normalScale: new THREE.Vector2(0.9, 0.9),
+    roughness: 0.9,
+  });
+
+  const folderBackFlap = new THREE.Mesh(makeRoundedSlab(4.12, 2.74, 0.026, 0.08), cardstockMat);
+  folderBackFlap.position.set(0, 0.015, 0.11);
+  folderBackFlap.castShadow = true;
+  folderBackFlap.receiveShadow = true;
+  folderGroup.add(folderBackFlap);
+
+  // Rounded folded cardstock spine along bottom edge wrapping cleanly around the stuffed paper stack!
+  const spineMat = new THREE.MeshStandardMaterial({
+    color: '#1e1619',
+    bumpMap: paperPhotoBump,
+    bumpScale: 0.052,
+    normalMap: paperNormal,
+    normalScale: new THREE.Vector2(1.0, 1.0),
+    roughness: 0.92,
+  });
+  const spineGeo = new THREE.CylinderGeometry(0.086, 0.086, 4.10, 18, 1, false, 0, Math.PI);
+  spineGeo.rotateZ(Math.PI / 2);
+  const spineMesh = new THREE.Mesh(spineGeo, spineMat);
+  spineMesh.position.set(0, 0.095, 1.46);
+  spineMesh.castShadow = true;
+  spineMesh.receiveShadow = true;
+  folderGroup.add(spineMesh);
+
+  // Subtle layered filler-page edge stack tucked inside the folder mouth (gives real physical stack depth from side angles!)
+  const stackColors = ['#e8e6e0', '#dcd9d2', '#ede6d8'];
+  stackColors.forEach((col, i) => {
+    const filler = new THREE.Mesh(
+      new THREE.BoxGeometry(3.68, 0.012, 2.42),
+      new THREE.MeshStandardMaterial({ color: col, roughness: 0.95 })
+    );
+    filler.position.set(0.02 * (i - 1), 0.036 + i * 0.014, 0.14);
+    filler.rotation.y = (i - 1) * 0.012;
+    filler.castShadow = true;
+    filler.receiveShadow = true;
+    folderGroup.add(filler);
+  });
+
   sheets.forEach((s) => {
     const tex = createNoteSheetTexture(s.bg, s.title, s.lines);
     const mat = new THREE.MeshStandardMaterial({
@@ -572,6 +619,17 @@ export function buildDeskScene(scene: THREE.Scene, megadeskCallbacks: MegadeskCa
     mesh.castShadow = true;
     mesh.receiveShadow = true;
     mesh.userData.sheetId = s.id;
+
+    // Physical cardstock backing slab underneath each sheet so paper thickness is visible from low angles!
+    const edgeColor = s.id === 'school' ? '#e5d6be' : s.id === 'experience' ? '#dce4ee' : '#eef0f4';
+    const sheetSlab = new THREE.Mesh(
+      new THREE.BoxGeometry(1.4, 2.12, 0.012),
+      new THREE.MeshStandardMaterial({ color: edgeColor, roughness: 0.95 })
+    );
+    sheetSlab.position.z = -0.007;
+    sheetSlab.raycast = () => {};
+    mesh.add(sheetSlab);
+
     folderGroup.add(mesh);
     folderSheets.push({
       id: s.id,
@@ -604,32 +662,43 @@ export function buildDeskScene(scene: THREE.Scene, megadeskCallbacks: MegadeskCa
   );
   bioSheetMesh.rotation.x = -Math.PI / 2;
   bioSheetMesh.rotation.z = -0.015;
-  bioSheetMesh.position.set(-0.04, 0.075, 0.22);
+  bioSheetMesh.position.set(-0.04, 0.146, 0.22);
+  bioSheetMesh.castShadow = true;
   bioSheetMesh.receiveShadow = true;
+
+  // Thick archival white cardstock slab under Bio Card
+  const bioSlab = new THREE.Mesh(
+    new THREE.BoxGeometry(3.44, 2.34, 0.015),
+    new THREE.MeshStandardMaterial({ color: '#f1f1ef', roughness: 0.94 })
+  );
+  bioSlab.position.z = -0.009;
+  bioSlab.raycast = () => {};
+  bioSheetMesh.add(bioSlab);
   folderGroup.add(bioSheetMesh);
 
   // Hero 3D Mirror-Chrome Bulldog Binder Clip clamping the top edge of the Bio ID-Dossier card!
   const bioBulldogClip = makeBulldogClip(0.84, '#f4f4f7', 0.98, 0.08);
   bioBulldogClip.name = 'bioBulldogClip';
-  bioBulldogClip.position.set(0.74, 0.078, -0.94);
+  bioBulldogClip.position.set(0.74, 0.149, -0.94);
   bioBulldogClip.rotation.y = 0.09;
   folderGroup.add(bioBulldogClip);
 
-  // Bottom-hinged folder cover
+  // Bottom-hinged thick heavy-cardstock folder cover resting over the stuffed stack!
   const folderCoverPivot = new THREE.Group();
-  folderCoverPivot.position.set(0, 0.082, 1.48);
+  folderCoverPivot.position.set(0, 0.168, 1.48);
   folderGroup.add(folderCoverPivot);
 
   const coverMat = new THREE.MeshStandardMaterial({
     map: createFolderCoverTexture(),
     bumpMap: paperPhotoBump,
-    bumpScale: 0.018,
+    bumpScale: 0.044,
     normalMap: paperNormal,
-    normalScale: new THREE.Vector2(0.35, 0.35),
-    roughness: 0.84,
+    normalScale: new THREE.Vector2(0.88, 0.88),
+    roughness: 0.88,
   });
-  const coverMesh = new THREE.Mesh(makeTabbedFolderGeo(4.12, 2.66, 0.024), coverMat);
-  coverMesh.position.set(0, 0, -1.33);
+  const coverMesh = new THREE.Mesh(makeTabbedFolderGeo(4.12, 2.66, 0.036), coverMat);
+  coverMesh.position.set(0, 0.012, -1.33);
+  coverMesh.rotation.x = -0.018; // Subtle stuffed-folder lift at the open mouth!
   coverMesh.castShadow = true;
   coverMesh.receiveShadow = true;
   folderCoverPivot.add(coverMesh);
@@ -740,7 +809,7 @@ export function buildDeskScene(scene: THREE.Scene, megadeskCallbacks: MegadeskCa
 
   // 7. Left Side: Clean Catherine Arnado LanyardIdCard + Tactical Carabiner + Static Sculpted HCDC ID Lace
   const { root: idCardGroup, cardPivot: idCardPivot, collarAnchor } = buildKattoIdCardAssembly();
-  idCardGroup.position.set(-2.42, 0.34, 0.62);
+  idCardGroup.position.set(-2.42, 0.43, 0.62);
   idCardGroup.rotation.y = 0.54;
   scene.add(idCardGroup);
   addContactShadow(idCardGroup, 1.9, 2.55, -0.05, rectShadowTex, 0.42);
