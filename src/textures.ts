@@ -2191,7 +2191,7 @@ export interface ClickableRegion {
   vMax: number;
   label: string;
   href?: string;
-  action?: 'phone' | 'camera' | 'resume';
+  action?: 'phone' | 'camera' | 'resume' | 'gmail' | 'facetime';
 }
 
 export const LAPTOP_PROJECT_REGIONS: ClickableRegion[] = [
@@ -2202,21 +2202,16 @@ export const LAPTOP_PROJECT_REGIONS: ClickableRegion[] = [
 ];
 
 export const PHONE_NOTIF_REGIONS: ClickableRegion[] = [
-  // Row 0: Messenger (lilienne - "i miss u baby") — y=708..766 (v: 0.372..0.420)
-  { uMin: 0.03, uMax: 0.97, vMin: 0.372, vMax: 0.422, label: 'Messenger (lilienne)', href: 'https://www.facebook.com/katto.jsx/' },
-  // Row 1: Full Portfolio — y=774..832 (v: 0.318..0.366)
-  { uMin: 0.03, uMax: 0.97, vMin: 0.316, vMax: 0.372, label: 'Katto.jsx Portfolio', href: 'https://kattojsx.vercel.app' },
-  // Row 2: GitHub — y=840..898 (v: 0.264..0.311)
-  { uMin: 0.03, uMax: 0.97, vMin: 0.262, vMax: 0.316, label: 'GitHub', href: 'https://github.com/katto-1204' },
-  // Row 3: LinkedIn — y=906..964 (v: 0.210..0.257)
-  { uMin: 0.03, uMax: 0.97, vMin: 0.208, vMax: 0.262, label: 'LinkedIn', href: 'https://www.linkedin.com/in/catherinearnado/' },
-  // Row 4: Instagram x2 — y=972..1030 (v: 0.156..0.203)
-  { uMin: 0.03, uMax: 0.50, vMin: 0.154, vMax: 0.208, label: 'Instagram (@kattonova.xii)', href: 'https://www.instagram.com/kattonova.xii/' },
-  { uMin: 0.50, uMax: 0.97, vMin: 0.154, vMax: 0.208, label: 'Instagram (@twelve.the_casanova)', href: 'https://www.instagram.com/twelve.the_casanova/' },
-  // Row 5: Facebook — y=1038..1096 (v: 0.102..0.149)
-  { uMin: 0.03, uMax: 0.97, vMin: 0.098, vMax: 0.154, label: 'Facebook', href: 'https://www.facebook.com/katto.jsx/' },
-  // Bottom-right iOS Camera glass button
-  { uMin: 0.72, uMax: 0.96, vMin: 0.015, vMax: 0.095, label: 'Camera', action: 'camera' },
+  // Card 0: Messenger (lilienne — time-aware message) y=668..762 (v: 0.373..0.451)
+  { uMin: 0.03, uMax: 0.97, vMin: 0.370, vMax: 0.455, label: 'Messenger (lilienne)', href: 'https://www.facebook.com/katto.jsx/' },
+  // Card 1: FaceTime (Missed FaceTime Video) y=774..858 (v: 0.294..0.363)
+  { uMin: 0.03, uMax: 0.97, vMin: 0.290, vMax: 0.368, label: 'Missed FaceTime (lilienne)', action: 'facetime' },
+  // Card 2: Gmail (You found my portfolio! -> Opens Gmail app) y=870..970 (v: 0.202..0.285)
+  { uMin: 0.03, uMax: 0.97, vMin: 0.198, vMax: 0.288, label: 'Gmail — Open Message', action: 'gmail' },
+  // Card 3: Full Portfolio (Katto.jsx) y=982..1066 (v: 0.123..0.192)
+  { uMin: 0.03, uMax: 0.97, vMin: 0.120, vMax: 0.196, label: 'Katto.jsx Portfolio', href: 'https://kattojsx.vercel.app' },
+  // Bottom-right iOS 26 Liquid Glass Camera button
+  { uMin: 0.72, uMax: 0.96, vMin: 0.015, vMax: 0.098, label: 'Camera', action: 'camera' },
 ];
 
 export const BIO_LINK_REGIONS: ClickableRegion[] = [
@@ -2397,10 +2392,12 @@ export function createPhoneScreenTexture(): THREE.CanvasTexture {
     ctx.textAlign = 'center';
     ctx.fillText('95', batX + 18, batY + 13.5);
 
-    // 3. Authentic iOS Short Date + Liquid-Glass Depth-Effect Clock
+    // 3. Authentic iOS 26 Short Date + Sculpted Liquid-Glass Depth-Effect Clock
     const now = new Date();
-    const hh = now.getHours() % 12 || 12;
-    const mm = String(now.getMinutes()).padStart(2, '0');
+    const hour = now.getHours();
+    const min = now.getMinutes();
+    const hh = hour % 12 || 12;
+    const mm = String(min).padStart(2, '0');
     const wk = now.toLocaleDateString('en-US', { weekday: 'short' });
     const mo = now.toLocaleDateString('en-US', { month: 'short' });
     const dy = now.getDate();
@@ -2408,30 +2405,32 @@ export function createPhoneScreenTexture(): THREE.CanvasTexture {
 
     ctx.save();
     ctx.textAlign = 'center';
-    ctx.shadowColor = 'rgba(0, 0, 0, 0.25)';
-    ctx.shadowBlur = 8;
-    ctx.shadowOffsetY = 1;
+    ctx.shadowColor = 'rgba(0, 0, 0, 0.28)';
+    ctx.shadowBlur = 10;
+    ctx.shadowOffsetY = 1.5;
     ctx.fillStyle = 'rgba(255, 255, 255, 0.96)';
-    ctx.font = '600 26px -apple-system, BlinkMacSystemFont, "Manrope", sans-serif';
+    ctx.font = '600 28px -apple-system, BlinkMacSystemFont, "Manrope", sans-serif';
     ctx.fillText(dateStr, W / 2, 134);
 
-    // Sleek iOS Liquid-Glass Clock Digits (tucks cleanly behind her hair crown via Depth Effect!)
+    // iOS 26 Liquid Glass Clock Digits (translucent refractive glass + luminous specular rim!)
     const timeStr = `${hh}:${mm}`;
-    ctx.font = '800 144px -apple-system, BlinkMacSystemFont, "Manrope", sans-serif';
-    const clockGrad = ctx.createLinearGradient(0, 158, 0, 290);
-    clockGrad.addColorStop(0, 'rgba(255, 255, 255, 0.94)');
-    clockGrad.addColorStop(0.45, 'rgba(236, 238, 240, 0.72)');
-    clockGrad.addColorStop(1, 'rgba(255, 255, 255, 0.92)');
-    ctx.shadowColor = 'rgba(0, 0, 0, 0.22)';
-    ctx.shadowBlur = 14;
-    ctx.shadowOffsetY = 2;
+    ctx.font = '700 156px -apple-system, BlinkMacSystemFont, "Manrope", sans-serif';
+    const clockGrad = ctx.createLinearGradient(0, 152, 0, 298);
+    clockGrad.addColorStop(0, 'rgba(255, 255, 255, 0.56)');
+    clockGrad.addColorStop(0.42, 'rgba(218, 228, 248, 0.26)');
+    clockGrad.addColorStop(0.74, 'rgba(200, 214, 240, 0.34)');
+    clockGrad.addColorStop(1, 'rgba(255, 255, 255, 0.52)');
+    ctx.shadowColor = 'rgba(10, 18, 36, 0.34)';
+    ctx.shadowBlur = 22;
+    ctx.shadowOffsetY = 6;
     ctx.fillStyle = clockGrad;
-    ctx.fillText(timeStr, W / 2, 286);
+    ctx.fillText(timeStr, W / 2, 290);
 
+    // Inner luminous glass highlight & crisp iOS 26 specular edge stroke
     ctx.shadowColor = 'transparent';
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.92)';
-    ctx.lineWidth = 2.2;
-    ctx.strokeText(timeStr, W / 2, 286);
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.78)';
+    ctx.lineWidth = 2.4;
+    ctx.strokeText(timeStr, W / 2, 290);
     ctx.restore();
 
     // True iOS Depth Effect foreground layer: her hair crown naturally overlaps the bottom of the live clock!
@@ -2439,200 +2438,322 @@ export function createPhoneScreenTexture(): THREE.CanvasTexture {
       ctx.drawImage(crownImg, 0, wallOffsetY, W, crownImg.height * wallScale);
     }
 
-    // Subtle lower scrim so bottom Focus pill & notifications stay crisp against both collar & blazer
-    const botScrim = ctx.createLinearGradient(0, 740, 0, H);
-    botScrim.addColorStop(0, 'rgba(10, 10, 12, 0)');
-    botScrim.addColorStop(0.55, 'rgba(10, 10, 12, 0.28)');
-    botScrim.addColorStop(1, 'rgba(8, 8, 10, 0.72)');
+    // Subtle lower refractive scrim so Liquid Glass cards pop crisply
+    const botScrim = ctx.createLinearGradient(0, 620, 0, H);
+    botScrim.addColorStop(0, 'rgba(10, 14, 24, 0)');
+    botScrim.addColorStop(0.45, 'rgba(10, 14, 24, 0.24)');
+    botScrim.addColorStop(1, 'rgba(8, 12, 22, 0.58)');
     ctx.fillStyle = botScrim;
-    ctx.fillRect(0, 740, W, H - 740);
+    ctx.fillRect(0, 620, W, H - 620);
 
-    // 4. 6 Sleek Bottom-Stacked iOS 18 Frosted-Glass Notifications (Messenger "lilienne", Portfolio, GitHub, LinkedIn, IG x2, Facebook!)
-    type IconKind = 'messenger' | 'portfolio' | 'github' | 'linkedin' | 'ig' | 'facebook';
-    const notifs: { kind: IconKind; app: string; sub: string; time: string }[] = [
-      { kind: 'messenger', app: 'lilienne', sub: 'i miss u baby', time: 'now' },
-      { kind: 'portfolio', app: 'Full Portfolio', sub: 'kattojsx.vercel.app — Visit full site', time: '2m ago' },
-      { kind: 'github', app: 'GitHub', sub: '@katto-1204 — See my repositories', time: '4m ago' },
-      { kind: 'linkedin', app: 'LinkedIn', sub: 'in/catherinearnado — Connect with me', time: '12m ago' },
-      { kind: 'ig', app: 'Instagram', sub: '@kattonova.xii · @twelve.the_casanova', time: '28m ago' },
-      { kind: 'facebook', app: 'Facebook', sub: 'fb.com/katto.jsx — Message & updates', time: '1h ago' },
-    ];
+    // Time-aware dynamic Messenger text from lilienne!
+    const getLilienneText = (): { line1: string; line2: string } => {
+      if (hour >= 2 && hour < 5) {
+        return { line1: 'Messenger', line2: 'why are u still awake 🥺 go sleep!' };
+      }
+      if (hour === 0 || hour === 1) {
+        return { line1: 'Messenger', line2: 'good night baby, sleep well 🌙' };
+      }
+      const isBreakfast = hour === 7 || (hour === 8 && min < 30);
+      const isLunch = (hour === 11 && min >= 30) || hour === 12 || (hour === 13 && min < 30);
+      const isDinner = hour === 18 || hour === 19;
+      if (isBreakfast || isLunch || isDinner) {
+        return { line1: 'Messenger', line2: "eat well baby! don't skip meals 🍱" };
+      }
+      if (hour >= 5 && hour < 11) {
+        return { line1: 'Messenger', line2: 'good morning baby ☀️ good luck today!' };
+      }
+      return { line1: 'Messenger', line2: 'i miss you, good luck baby! ❤️' };
+    };
+    const lilMsg = getLilienneText();
 
-    const drawAppIcon = (kind: IconKind, x: number, y: number, s: number) => {
+    // Helper: authentic iOS 26 Liquid Glass rounded card (frosted dark-refractive glass + top specular caustic sheen + luminous white rim)
+    const drawLiquidGlassCard = (x: number, y: number, w: number, h: number, r = 28) => {
+      ctx.save();
+      ctx.shadowColor = 'rgba(0, 0, 0, 0.32)';
+      ctx.shadowBlur = 18;
+      ctx.shadowOffsetY = 6;
+      const glassGrad = ctx.createLinearGradient(x, y, x, y + h);
+      glassGrad.addColorStop(0, 'rgba(28, 36, 52, 0.52)');
+      glassGrad.addColorStop(0.5, 'rgba(18, 24, 36, 0.44)');
+      glassGrad.addColorStop(1, 'rgba(24, 32, 46, 0.50)');
+      ctx.fillStyle = glassGrad;
+      ctx.beginPath();
+      ctx.roundRect(x, y, w, h, r);
+      ctx.fill();
+      ctx.shadowColor = 'transparent';
+
+      // Subtle top-edge liquid glass caustic sheen
       ctx.save();
       ctx.beginPath();
-      ctx.roundRect(x, y, s, s, 10);
+      ctx.roundRect(x, y, w, h, r);
       ctx.clip();
+      const topSheen = ctx.createLinearGradient(x, y, x, y + 24);
+      topSheen.addColorStop(0, 'rgba(255, 255, 255, 0.28)');
+      topSheen.addColorStop(1, 'rgba(255, 255, 255, 0)');
+      ctx.fillStyle = topSheen;
+      ctx.fillRect(x, y, w, 24);
+      ctx.restore();
 
+      // Crisp specular Liquid Glass rim border
+      const rimGrad = ctx.createLinearGradient(x, y, x + w, y + h);
+      rimGrad.addColorStop(0, 'rgba(255, 255, 255, 0.72)');
+      rimGrad.addColorStop(0.5, 'rgba(255, 255, 255, 0.32)');
+      rimGrad.addColorStop(1, 'rgba(255, 255, 255, 0.58)');
+      ctx.strokeStyle = rimGrad;
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.roundRect(x, y, w, h, r);
+      ctx.stroke();
+      ctx.restore();
+    };
+
+    // Helper: crisp app badges inside Liquid Glass notifications
+    const drawNotifIcon = (kind: 'messenger' | 'facetime' | 'gmail' | 'portfolio', x: number, y: number, s: number) => {
+      ctx.save();
       if (kind === 'messenger') {
-        const mg = ctx.createLinearGradient(x, y + s, x + s, y);
-        mg.addColorStop(0, '#0084ff');
-        mg.addColorStop(0.55, '#a033ff');
-        mg.addColorStop(1, '#ff5280');
-        ctx.fillStyle = mg;
-        ctx.fillRect(x, y, s, s);
-        // Classic white Messenger speech bubble + lightning bolt
-        ctx.fillStyle = '#ffffff';
+        // Circular contact avatar + bottom-right Messenger bubble badge (exact iOS 26 contact notification look!)
+        ctx.save();
         ctx.beginPath();
-        ctx.ellipse(x + s * 0.5, y + s * 0.48, s * 0.32, s * 0.29, 0, 0, Math.PI * 2);
+        ctx.arc(x + s / 2, y + s / 2, s / 2, 0, Math.PI * 2);
+        const avGrad = ctx.createLinearGradient(x, y, x + s, y + s);
+        avGrad.addColorStop(0, '#f472b6');
+        avGrad.addColorStop(1, '#7c3aed');
+        ctx.fillStyle = avGrad;
         ctx.fill();
-        ctx.beginPath();
-        ctx.moveTo(x + s * 0.28, y + s * 0.68);
-        ctx.lineTo(x + s * 0.24, y + s * 0.82);
-        ctx.lineTo(x + s * 0.42, y + s * 0.74);
-        ctx.closePath();
-        ctx.fill();
-        ctx.fillStyle = '#8b5cf6';
-        ctx.beginPath();
-        ctx.moveTo(x + s * 0.34, y + s * 0.55);
-        ctx.lineTo(x + s * 0.47, y + s * 0.41);
-        ctx.lineTo(x + s * 0.53, y + s * 0.48);
-        ctx.lineTo(x + s * 0.66, y + s * 0.41);
-        ctx.lineTo(x + s * 0.53, y + s * 0.55);
-        ctx.lineTo(x + s * 0.47, y + s * 0.48);
-        ctx.closePath();
-        ctx.fill();
-      } else if (kind === 'portfolio') {
-        const pg = ctx.createLinearGradient(x, y, x + s, y + s);
-        pg.addColorStop(0, '#dc2626');
-        pg.addColorStop(1, '#111114');
-        ctx.fillStyle = pg;
-        ctx.fillRect(x, y, s, s);
-        ctx.fillStyle = '#ffffff';
-        ctx.font = '900 20px -apple-system, BlinkMacSystemFont, "Manrope", sans-serif';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText('K.', x + s / 2 + 1, y + s / 2 + 1);
-      } else if (kind === 'github') {
-        ctx.fillStyle = '#141418';
-        ctx.fillRect(x, y, s, s);
-        ctx.fillStyle = '#ffffff';
-        ctx.beginPath();
-        ctx.arc(x + s * 0.5, y + s * 0.53, s * 0.28, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.beginPath();
-        ctx.moveTo(x + s * 0.28, y + s * 0.36);
-        ctx.lineTo(x + s * 0.26, y + s * 0.2);
-        ctx.lineTo(x + s * 0.42, y + s * 0.28);
-        ctx.moveTo(x + s * 0.72, y + s * 0.36);
-        ctx.lineTo(x + s * 0.74, y + s * 0.2);
-        ctx.lineTo(x + s * 0.58, y + s * 0.28);
-        ctx.fill();
-        ctx.fillStyle = '#141418';
-        ctx.fillRect(x + s * 0.36, y + s * 0.68, s * 0.28, s * 0.14);
-      } else if (kind === 'linkedin') {
-        ctx.fillStyle = '#0a66c2';
-        ctx.fillRect(x, y, s, s);
         ctx.fillStyle = '#ffffff';
         ctx.font = '800 22px -apple-system, BlinkMacSystemFont, "Manrope", sans-serif';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillText('in', x + s / 2, y + s / 2 + 1);
-      } else if (kind === 'ig') {
-        const ig = ctx.createLinearGradient(x, y + s, x + s, y);
-        ig.addColorStop(0, '#facc15');
-        ig.addColorStop(0.4, '#ec4899');
-        ig.addColorStop(1, '#7c3aed');
-        ctx.fillStyle = ig;
-        ctx.fillRect(x, y, s, s);
-        ctx.strokeStyle = '#ffffff';
-        ctx.lineWidth = 2.4;
+        ctx.fillText('L', x + s / 2, y + s / 2 + 1);
+        ctx.restore();
+
+        // Corner Messenger gradient badge
+        const bx = x + s - 10;
+        const by = y + s - 10;
+        const mg = ctx.createLinearGradient(bx - 11, by + 11, bx + 11, by - 11);
+        mg.addColorStop(0, '#0084ff');
+        mg.addColorStop(0.55, '#a033ff');
+        mg.addColorStop(1, '#ff5280');
+        ctx.fillStyle = mg;
         ctx.beginPath();
-        ctx.roundRect(x + 9, y + 9, s - 18, s - 18, 6.5);
-        ctx.stroke();
-        ctx.beginPath();
-        ctx.arc(x + s / 2, y + s / 2, 6, 0, Math.PI * 2);
-        ctx.stroke();
-        ctx.fillStyle = '#ffffff';
-        ctx.beginPath();
-        ctx.arc(x + s - 13, y + 13, 1.8, 0, Math.PI * 2);
+        ctx.arc(bx, by, 11.5, 0, Math.PI * 2);
         ctx.fill();
-      } else {
-        ctx.fillStyle = '#1877f2';
-        ctx.fillRect(x, y, s, s);
+        ctx.strokeStyle = 'rgba(255,255,255,0.85)';
+        ctx.lineWidth = 1.6;
+        ctx.stroke();
         ctx.fillStyle = '#ffffff';
-        ctx.font = '900 28px -apple-system, BlinkMacSystemFont, "Manrope", sans-serif';
+        ctx.beginPath();
+        ctx.moveTo(bx - 5, by + 2.5);
+        ctx.lineTo(bx - 1, by - 3);
+        ctx.lineTo(bx + 1.5, by);
+        ctx.lineTo(bx + 5, by - 2.5);
+        ctx.lineTo(bx + 1, by + 3);
+        ctx.lineTo(bx - 1.5, by);
+        ctx.closePath();
+        ctx.fill();
+      } else if (kind === 'facetime') {
+        // Authentic iOS green FaceTime tile + red missed indicator dot
+        ctx.beginPath();
+        ctx.roundRect(x, y, s, s, 13);
+        const fg = ctx.createLinearGradient(x, y, x, y + s);
+        fg.addColorStop(0, '#4ade80');
+        fg.addColorStop(1, '#16a34a');
+        ctx.fillStyle = fg;
+        ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.roundRect(x + 9, y + 14, 21, 18, 4.5);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(x + 31, y + 20);
+        ctx.lineTo(x + 40, y + 15);
+        ctx.lineTo(x + 40, y + 31);
+        ctx.lineTo(x + 31, y + 26);
+        ctx.closePath();
+        ctx.fill();
+        // Red missed-call badge dot
+        ctx.fillStyle = '#ef4444';
+        ctx.beginPath();
+        ctx.arc(x + s - 3, y + 3, 7, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+      } else if (kind === 'gmail') {
+        // Authentic crisp white Gmail tile + multicolor M
+        ctx.beginPath();
+        ctx.roundRect(x, y, s, s, 13);
+        ctx.fillStyle = '#ffffff';
+        ctx.fill();
+        ctx.lineWidth = 5.2;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        // Blue left leg
+        ctx.strokeStyle = '#4285f4';
+        ctx.beginPath();
+        ctx.moveTo(x + 11, y + 34);
+        ctx.lineTo(x + 11, y + 15);
+        ctx.stroke();
+        // Green right leg
+        ctx.strokeStyle = '#34a853';
+        ctx.beginPath();
+        ctx.moveTo(x + 37, y + 34);
+        ctx.lineTo(x + 37, y + 15);
+        ctx.stroke();
+        // Red left V + Yellow right V
+        ctx.strokeStyle = '#ea4335';
+        ctx.beginPath();
+        ctx.moveTo(x + 11, y + 15);
+        ctx.lineTo(x + 24, y + 25);
+        ctx.stroke();
+        ctx.strokeStyle = '#fbbc05';
+        ctx.beginPath();
+        ctx.moveTo(x + 37, y + 15);
+        ctx.lineTo(x + 24, y + 25);
+        ctx.stroke();
+      } else {
+        ctx.beginPath();
+        ctx.roundRect(x, y, s, s, 13);
+        const pg = ctx.createLinearGradient(x, y, x + s, y + s);
+        pg.addColorStop(0, '#dc2626');
+        pg.addColorStop(1, '#111114');
+        ctx.fillStyle = pg;
+        ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '900 22px -apple-system, BlinkMacSystemFont, "Manrope", sans-serif';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillText('f', x + s / 2 + 1, y + s / 2 + 3);
+        ctx.fillText('K.', x + s / 2 + 1, y + s / 2 + 1);
       }
       ctx.restore();
     };
 
-    notifs.forEach((n, i) => {
-      const y = 708 + i * 66;
-      ctx.fillStyle = n.kind === 'messenger' ? 'rgba(32, 26, 44, 0.84)' : 'rgba(24, 24, 28, 0.78)';
-      ctx.beginPath();
-      ctx.roundRect(26, y, W - 52, 58, 18);
-      ctx.fill();
+    // 4. Four Living iOS 26 Liquid Glass Notifications (aligned cleanly with PHONE_NOTIF_REGIONS!)
+    type NotifItem = {
+      kind: 'messenger' | 'facetime' | 'gmail' | 'portfolio';
+      y: number;
+      h: number;
+      title: string;
+      subtitle: string;
+      body: string;
+      time: string;
+      subColor?: string;
+    };
+    const glassNotifs: NotifItem[] = [
+      {
+        kind: 'messenger',
+        y: 668,
+        h: 94,
+        title: 'lilienne',
+        subtitle: lilMsg.line1,
+        body: lilMsg.line2,
+        time: 'now',
+      },
+      {
+        kind: 'facetime',
+        y: 774,
+        h: 84,
+        title: 'FaceTime',
+        subtitle: 'Missed FaceTime Video',
+        body: 'lilienne · Tap to call back',
+        time: '4m ago',
+        subColor: '#fecaca',
+      },
+      {
+        kind: 'gmail',
+        y: 870,
+        h: 100,
+        title: 'Catherine Arnado',
+        subtitle: 'You found my portfolio! ✨',
+        body: 'Connect to my socials & explore my works',
+        time: '2m ago',
+      },
+      {
+        kind: 'portfolio',
+        y: 982,
+        h: 84,
+        title: 'Katto.jsx',
+        subtitle: 'Full Portfolio Live ↗',
+        body: 'kattojsx.vercel.app — Tap to visit',
+        time: 'pinned',
+      },
+    ];
 
-      ctx.strokeStyle = n.kind === 'messenger' ? 'rgba(192, 132, 252, 0.42)' : 'rgba(255, 255, 255, 0.22)';
-      ctx.lineWidth = 1.1;
-      ctx.stroke();
+    glassNotifs.forEach((n) => {
+      drawLiquidGlassCard(24, n.y, W - 48, n.h, 28);
+      drawNotifIcon(n.kind, 42, n.y + (n.h - 48) / 2, 48);
 
-      drawAppIcon(n.kind, 38, y + 9, 40);
-
+      ctx.save();
       ctx.textAlign = 'left';
+      ctx.shadowColor = 'rgba(0,0,0,0.32)';
+      ctx.shadowBlur = 4;
+
+      // Title
       ctx.fillStyle = '#ffffff';
-      ctx.font = '700 17px -apple-system, BlinkMacSystemFont, "Manrope", sans-serif';
-      ctx.fillText(n.app, 90, y + 26);
+      ctx.font = '700 18px -apple-system, BlinkMacSystemFont, "Manrope", sans-serif';
+      ctx.fillText(n.title, 104, n.y + 28);
 
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.86)';
-      ctx.font = '400 14.5px -apple-system, BlinkMacSystemFont, "Manrope", sans-serif';
-      ctx.fillText(n.sub, 90, y + 46, W - 134);
+      // Subtitle (bold line)
+      ctx.fillStyle = n.subColor ?? 'rgba(255, 255, 255, 0.96)';
+      ctx.font = '700 16px -apple-system, BlinkMacSystemFont, "Manrope", sans-serif';
+      ctx.fillText(n.subtitle, 104, n.y + 51, W - 156);
 
+      // Body line
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.88)';
+      ctx.font = '500 15px -apple-system, BlinkMacSystemFont, "Manrope", sans-serif';
+      ctx.fillText(n.body, 104, n.y + (n.h >= 94 ? 75 : 72), W - 144);
+
+      // Right timestamp
       ctx.textAlign = 'right';
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.56)';
-      ctx.font = '500 13px -apple-system, BlinkMacSystemFont, "Manrope", sans-serif';
-      ctx.fillText(n.time, W - 42, y + 25);
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.72)';
+      ctx.font = '500 14px -apple-system, BlinkMacSystemFont, "Manrope", sans-serif';
+      ctx.fillText(n.time, W - 44, n.y + 27);
+      ctx.restore();
     });
 
-    // 5. Real Bottom iOS Flashlight, Personal Focus Pill & Camera Glass Buttons + Home Indicator
-    const flX = 94;
-    const btnY = H - 68;
-    ctx.fillStyle = 'rgba(34, 34, 38, 0.82)';
-    ctx.beginPath();
-    ctx.arc(flX, btnY, 29, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.strokeStyle = 'rgba(255,255,255,0.18)';
-    ctx.lineWidth = 1.1;
-    ctx.stroke();
-    ctx.fillStyle = '#ffffff';
-    ctx.fillRect(flX - 6, btnY - 12, 12, 5);
-    ctx.fillRect(flX - 4, btnY - 6, 8, 17);
+    // 5. iOS 26 Liquid Glass Bottom Flashlight & Camera Circles + Home Indicator
+    const drawGlassCircle = (cx: number, cy: number, r: number) => {
+      ctx.save();
+      const cg = ctx.createLinearGradient(cx, cy - r, cx, cy + r);
+      cg.addColorStop(0, 'rgba(255, 255, 255, 0.26)');
+      cg.addColorStop(1, 'rgba(220, 232, 248, 0.14)');
+      ctx.fillStyle = cg;
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.56)';
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
+      ctx.restore();
+    };
 
-    // Center "Personal" Focus indicator matching her real screenshot
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
-    ctx.beginPath();
-    ctx.arc(W / 2 - 44, btnY - 4, 4.5, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.beginPath();
-    ctx.arc(W / 2 - 44, btnY + 8, 7.5, Math.PI, Math.PI * 2);
-    ctx.fill();
-    ctx.textAlign = 'left';
-    ctx.font = '500 20px -apple-system, BlinkMacSystemFont, "Manrope", sans-serif';
-    ctx.fillText('Personal', W / 2 - 30, btnY + 7);
+    const flX = 96;
+    const camX = W - 96;
+    const btnY = H - 72;
 
-    // Right: Camera button
-    const camX = W - 94;
-    ctx.fillStyle = 'rgba(34, 34, 38, 0.82)';
-    ctx.beginPath();
-    ctx.arc(camX, btnY, 29, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.strokeStyle = 'rgba(255,255,255,0.18)';
-    ctx.stroke();
+    drawGlassCircle(flX, btnY, 32);
     ctx.fillStyle = '#ffffff';
     ctx.beginPath();
-    ctx.roundRect(camX - 12, btnY - 8, 24, 17, 3.5);
+    ctx.roundRect(flX - 7, btnY - 14, 14, 6, 2);
     ctx.fill();
-    ctx.fillRect(camX - 5, btnY - 11.5, 10, 4);
-    ctx.fillStyle = '#222226';
     ctx.beginPath();
-    ctx.arc(camX, btnY + 0.5, 4.8, 0, Math.PI * 2);
+    ctx.roundRect(flX - 4.5, btnY - 7, 9, 20, 2);
+    ctx.fill();
+
+    drawGlassCircle(camX, btnY, 32);
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.roundRect(camX - 13, btnY - 9, 26, 18, 4);
+    ctx.fill();
+    ctx.fillRect(camX - 5.5, btnY - 13, 11, 4.5);
+    ctx.fillStyle = 'rgba(28, 34, 48, 0.85)';
+    ctx.beginPath();
+    ctx.arc(camX, btnY + 0.5, 5.2, 0, Math.PI * 2);
     ctx.fill();
 
     // Home indicator pill
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.95)';
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.96)';
     ctx.beginPath();
     ctx.roundRect(W / 2 - 96, H - 20, 192, 5.5, 3);
     ctx.fill();
@@ -2662,6 +2783,14 @@ export function createPhoneScreenTexture(): THREE.CanvasTexture {
     tex.needsUpdate = true;
   };
   crown.src = '/phone-wallpaper-crown.png';
+
+  // Keep live clock & time-aware Messenger texts alive automatically every 30s!
+  if (typeof window !== 'undefined') {
+    window.setInterval(() => {
+      drawLockscreen(loadedWall, loadedCrown);
+      tex.needsUpdate = true;
+    }, 30000);
+  }
 
   return tex;
 }

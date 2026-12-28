@@ -8,6 +8,7 @@ import type { MegadeskPropId } from './megadeskProps';
 import { startArcadeLoader } from './arcadeLoader';
 import { LaptopChromeController } from './laptopBrowser';
 import { IphoneCameraController } from './iphoneCamera';
+import { IphoneGmailController } from './iphoneGmail';
 import { DeskCursorGuide } from './deskTour';
 import { foley } from './sound';
 import {
@@ -117,6 +118,7 @@ scene.add(crimsonRim);
 let rig!: ReturnType<typeof buildDeskScene>;
 const laptopChrome = new LaptopChromeController();
 const iphoneCamera = new IphoneCameraController();
+const iphoneGmail = new IphoneGmailController();
 const cursorGuide = new DeskCursorGuide();
 type InspectableTarget = 'laptop' | 'folder' | 'tools' | 'phone' | 'idcard' | 'ipad' | null;
 let activeTarget: InspectableTarget = null;
@@ -438,6 +440,12 @@ canvas.addEventListener('pointerup', (e) => {
       setActiveTarget('phone');
     } else if (linkHit.action === 'camera') {
       iphoneCamera.open();
+    } else if (linkHit.action === 'gmail') {
+      iphoneGmail.open();
+    } else if (linkHit.action === 'facetime') {
+      foley.playTap(1180);
+      window.setTimeout(() => foley.playTap(1480), 140);
+      showDeskToast('FaceTime — Calling lilienne back... 📞');
     } else if (linkHit.action === 'resume') {
       setActiveTarget('laptop');
       laptopChrome.selectTab('resume');
@@ -825,7 +833,7 @@ function animate() {
   rig.megadesk.update(dt);
 
   // Step Figma-style Catherine cursor guide (both guided tour & live hover follow!)
-  cursorGuide.update(dt, hoveredTarget, activeTarget === null && !iphoneCamera.isOpen());
+  cursorGuide.update(dt, hoveredTarget, activeTarget === null && !iphoneCamera.isOpen() && !iphoneGmail.isOpen());
 
   controls.update();
   renderer.render(scene, camera);
