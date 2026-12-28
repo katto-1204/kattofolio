@@ -125,7 +125,11 @@ function drawBarcode(
   });
 }
 
-function drawFrontCanvas(ctx: CanvasRenderingContext2D, portrait: HTMLImageElement | null) {
+function drawFrontCanvas(
+  ctx: CanvasRenderingContext2D,
+  portrait: HTMLImageElement | null,
+  wordmark: HTMLImageElement | null = null
+) {
   const W = CARD_W;
   const H = CARD_H;
 
@@ -189,18 +193,30 @@ function drawFrontCanvas(ctx: CanvasRenderingContext2D, portrait: HTMLImageEleme
   ctx.fillStyle = PALETTE.bright;
   ctx.fillText('FULL-STACK ENGINEER  ×  VISUAL DESIGNER', 82, H - 454, W - 164);
 
-  // Giant Stacked CATHERINE ARNADO Lockup in Brier
-  const maxNameWidth = W - 164;
-  ctx.font = '900 176px "Brier", "Manrope", sans-serif';
-  ctx.fillStyle = '#ffffff';
-  ctx.fillText('CATHERINE', 78, H - 294, maxNameWidth);
+  // Custom Metal/Y2K CATHERINE ARNADO Wordmark PNG (drawn with 'screen' blend so black BG is 100% invisible!)
+  if (wordmark && wordmark.naturalWidth > 0) {
+    ctx.save();
+    ctx.globalCompositeOperation = 'screen';
+    const maxW = W - 156;
+    const maxH = 345;
+    const sc = Math.min(maxW / wordmark.width, maxH / wordmark.height);
+    const dw = wordmark.width * sc;
+    const dh = wordmark.height * sc;
+    ctx.drawImage(wordmark, (W - dw) / 2, H - 434 + (maxH - dh) * 0.25, dw, dh);
+    ctx.restore();
+  } else {
+    const maxNameWidth = W - 164;
+    ctx.font = '900 176px "Brier", "Manrope", sans-serif';
+    ctx.fillStyle = '#ffffff';
+    ctx.fillText('CATHERINE', 78, H - 294, maxNameWidth);
 
-  const nameGrad = ctx.createLinearGradient(78, H - 270, W - 200, H - 135);
-  nameGrad.addColorStop(0, '#ffffff');
-  nameGrad.addColorStop(0.42, PALETTE.bright);
-  nameGrad.addColorStop(1, PALETTE.primary);
-  ctx.fillStyle = nameGrad;
-  ctx.fillText('ARNADO', 78, H - 144, maxNameWidth);
+    const nameGrad = ctx.createLinearGradient(78, H - 270, W - 200, H - 135);
+    nameGrad.addColorStop(0, '#ffffff');
+    nameGrad.addColorStop(0.42, PALETTE.bright);
+    nameGrad.addColorStop(1, PALETTE.primary);
+    ctx.fillStyle = nameGrad;
+    ctx.fillText('ARNADO', 78, H - 144, maxNameWidth);
+  }
 
   // Crisp scannable barcode + ID serial
   drawBarcode(ctx, W - 438, H - 122, 232, 40, 'rgba(255, 255, 255, 0.9)');
@@ -457,14 +473,29 @@ export function buildKattoIdCardAssembly(): {
   frontTex.colorSpace = THREE.SRGBColorSpace;
   frontTex.anisotropy = 16;
 
-  // Load real portrait async and redraw front canvas
+  // Load real portrait + custom CATHERINE ARNADO wordmark async and redraw front canvas
+  let loadedPortrait: HTMLImageElement | null = null;
+  let loadedWordmark: HTMLImageElement | null = null;
+  const redrawFront = () => {
+    drawFrontCanvas(fCtx, loadedPortrait, loadedWordmark);
+    frontTex.needsUpdate = true;
+  };
+
   const img = new Image();
   img.crossOrigin = 'anonymous';
   img.onload = () => {
-    drawFrontCanvas(fCtx, img);
-    frontTex.needsUpdate = true;
+    loadedPortrait = img;
+    redrawFront();
   };
   img.src = '/profile.webp';
+
+  const wmImg = new Image();
+  wmImg.crossOrigin = 'anonymous';
+  wmImg.onload = () => {
+    loadedWordmark = wmImg;
+    redrawFront();
+  };
+  wmImg.src = '/catherine-id-wordmark.png';
 
   const bCanvas = document.createElement('canvas');
   bCanvas.width = CARD_W;
