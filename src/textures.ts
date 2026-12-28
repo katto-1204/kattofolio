@@ -1773,32 +1773,32 @@ export function createBioSheetTexture(): THREE.CanvasTexture {
     ctx.fillText('@katto.jsx  ·  ENFJ', photoX + photoW / 2, 504);
     ctx.restore();
 
-    // 3. RIGHT COLUMN: Expressive Cobalt-Blue Brush-Marker Heading + Crisp Editorial Grotesk Bio
+    // 3. RIGHT COLUMN: Expressive Dry-Brush Heading ("The Awakening" vibe) + Handwritten 3-Block Bio
     const rx = 414;
-    const maxBioW = 544;
+    const maxBioW = 554;
 
-    // Bold expressive cobalt-blue brush-marker handwriting ("hi, i'm Catherine!")
+    // Bold slanted dry-brush signature heading ("hi, i'm Catherine!")
     ctx.save();
     ctx.translate(rx, 118);
-    ctx.rotate(-0.024);
-    ctx.fillStyle = '#1e32e8';
-    ctx.font = '400 62px "Sedgwick Ave", "Caveat", cursive';
+    ctx.rotate(-0.042);
+    ctx.fillStyle = '#141316';
+    ctx.font = '400 66px "Sedgwick Ave Display", "Sedgwick Ave", "Caveat", cursive';
     ctx.textAlign = 'left';
     ctx.fillText("hi, i'm Catherine!", 0, 0);
     ctx.restore();
 
-    // Subtle hand-swept cobalt accent underline
+    // Subtle hand-swept accent underline
     ctx.save();
-    ctx.strokeStyle = 'rgba(30, 50, 232, 0.28)';
+    ctx.strokeStyle = 'rgba(30, 50, 232, 0.34)';
     ctx.lineWidth = 3.2;
     ctx.lineCap = 'round';
     ctx.beginPath();
-    ctx.moveTo(rx + 2, 130);
-    ctx.quadraticCurveTo(rx + 225, 123, rx + 468, 126);
+    ctx.moveTo(rx + 2, 132);
+    ctx.quadraticCurveTo(rx + 235, 122, rx + 478, 125);
     ctx.stroke();
     ctx.restore();
 
-    // Helper: word-wrap cleanly inside maxBioW so nothing ever clips the inner border
+    // Helper: word-wrap cleanly inside maxBioW so nothing ever clips the edge
     const wrapText = (text: string, maxW: number): string[] => {
       const words = text.split(' ');
       const out: string[] = [];
@@ -1834,13 +1834,13 @@ export function createBioSheetTexture(): THREE.CanvasTexture {
       'i enjoy working across both the technical and creative sides of a project, figuring out how things work, and making products people can actually use.',
     ];
 
-    // Crisp editorial grotesk body (matching reference pairing!)
+    // Expressive handwritten bio body (Caveat) with subtle separators between the 3 blocks
     ctx.fillStyle = '#18181b';
-    ctx.font = '600 18.5px "Manrope", sans-serif';
+    ctx.font = '600 24.5px "Caveat", cursive';
     ctx.textAlign = 'left';
 
-    let cursorY = 184;
-    const lineH = 25;
+    let cursorY = 168;
+    const lineH = 26;
     paragraphs.forEach((para, pIdx) => {
       const wrapped = wrapText(para, maxBioW);
       wrapped.forEach((line) => {
@@ -1848,37 +1848,37 @@ export function createBioSheetTexture(): THREE.CanvasTexture {
         cursorY += lineH;
       });
       if (pIdx < paragraphs.length - 1) {
-        drawBioSeparator(cursorY - 7);
+        drawBioSeparator(cursorY - 6);
         cursorY += 16;
       }
     });
 
-    // 4. Compact "when i'm not coding..." strip (ONLY 3 items — "i watch anime" removed!)
-    const offY = Math.max(cursorY + 14, 494);
+    // 4. "when i'm not coding..." tucked cleanly on the RIGHT side (3 handwritten items — no "i watch anime")
+    const wx = 708;
+    const wy = 516;
     ctx.save();
-    ctx.fillStyle = 'rgba(30, 50, 232, 0.10)';
+    ctx.fillStyle = 'rgba(30, 50, 232, 0.11)';
     ctx.beginPath();
-    ctx.roundRect(rx - 4, offY - 22, 238, 28, 14);
+    ctx.roundRect(wx - 8, wy - 24, 256, 30, 15);
     ctx.fill();
     ctx.fillStyle = '#1e32e8';
-    ctx.font = '400 24px "Sedgwick Ave", "Caveat", cursive';
-    ctx.fillText("when i'm not coding...", rx + 8, offY);
+    ctx.font = '400 26px "Sedgwick Ave", "Caveat", cursive';
+    ctx.textAlign = 'left';
+    ctx.fillText("when i'm not coding...", wx + 4, wy);
 
     const hobbies = ['i design jerseys', 'i listen to music', 'i dance'];
-    let hx = rx + 2;
-    const hy = offY + 32;
-    ctx.font = '600 17px "Manrope", sans-serif';
-    hobbies.forEach((label) => {
+    ctx.font = '600 24px "Caveat", cursive';
+    hobbies.forEach((label, idx) => {
+      const hy = wy + 34 + idx * 30;
       ctx.strokeStyle = '#1e32e8';
-      ctx.lineWidth = 1.9;
-      ctx.strokeRect(hx, hy - 13, 12, 12);
+      ctx.lineWidth = 2;
+      ctx.strokeRect(wx + 6, hy - 15, 13, 13);
       ctx.fillStyle = '#18181b';
-      ctx.fillText(label, hx + 19, hy);
-      hx += ctx.measureText(label).width + 42;
+      ctx.fillText(label, wx + 28, hy);
     });
     ctx.restore();
 
-    // 5. Clickable buttons at bottom — matched cleanly by BIO_LINK_REGIONS!
+    // 5. Clickable buttons at bottom-left — matched cleanly by BIO_LINK_REGIONS!
     ctx.save();
     // Red button: see my full portfolio -> (x: 76..372, y: 582..636)
     ctx.fillStyle = 'rgba(239, 68, 68, 0.06)';
@@ -1905,9 +1905,9 @@ export function createBioSheetTexture(): THREE.CanvasTexture {
     ctx.fillText('résumé →', 392 + 93, 618);
 
     ctx.fillStyle = '#1e32e8';
-    ctx.font = '400 22px "Sedgwick Ave", "Caveat", cursive';
-    ctx.textAlign = 'left';
-    ctx.fillText('← (or pick up the flashdrive!)', 594, 617);
+    ctx.font = '600 22px "Caveat", cursive';
+    ctx.textAlign = 'center';
+    ctx.fillText('↑ (or pick up the flashdrive!)', 392 + 93, 666);
     ctx.restore();
 
     tex.needsUpdate = true;
