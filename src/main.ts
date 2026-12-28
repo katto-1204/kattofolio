@@ -69,12 +69,12 @@ controls.enableDamping = true;
 controls.dampingFactor = 0.07;
 controls.enablePan = true;
 controls.panSpeed = 0.7;
-controls.minDistance = 3.2;
-controls.maxDistance = 20.0;
+controls.minDistance = 2.8;
+controls.maxDistance = 22.0;
 controls.minPolarAngle = 0.05;
-controls.maxPolarAngle = 1.35;
-controls.minAzimuthAngle = -0.55;
-controls.maxAzimuthAngle = 0.55;
+controls.maxPolarAngle = 1.46;
+controls.minAzimuthAngle = -Infinity;
+controls.maxAzimuthAngle = Infinity;
 controls.target.copy(DEFAULT_TARGET);
 
 // Cozy Late-Night Walnut Studio Lighting Rig (balanced exposure — zero blown-out white stickers!)
@@ -630,9 +630,10 @@ function animate() {
   const flipArc = Math.sin(idFlipProgress * Math.PI); // 0 on desk -> 1.0 at mid-flip -> 0 back on desk!
 
   rig.idCardGroup.position.x = THREE.MathUtils.lerp(rig.idCardGroup.position.x, idRestX, damp * 1.15);
+  const idBaseY = idShouldStayAside ? 0.36 : 0.65;
   rig.idCardGroup.position.y = THREE.MathUtils.lerp(
     rig.idCardGroup.position.y,
-    0.43 + idHover + flipArc * 0.72,
+    idBaseY + idHover + flipArc * 0.72,
     damp * 1.4
   );
   rig.idCardGroup.position.z = THREE.MathUtils.lerp(rig.idCardGroup.position.z, idRestZ, damp * 1.15);
@@ -683,14 +684,14 @@ function animate() {
 
   // Main Bio sheet + its top chrome bulldog clip slide smoothly downward (+Z) onto the open lower flap when scrolled down
   const bioTargetZ = 0.22 + revealEase * 2.52;
-  const bioTargetY = 0.146 - revealEase * 0.012;
+  const bioTargetY = 0.332 - revealEase * 0.012;
   rig.bioSheetMesh.position.z = THREE.MathUtils.lerp(rig.bioSheetMesh.position.z, bioTargetZ, hoverDamp);
   rig.bioSheetMesh.position.y = THREE.MathUtils.lerp(rig.bioSheetMesh.position.y, bioTargetY, hoverDamp);
   if (folderRoot) {
     const innerClip = folderRoot.getObjectByName('bioBulldogClip');
     if (innerClip) {
       innerClip.position.z = THREE.MathUtils.lerp(innerClip.position.z, -0.94 + revealEase * 2.52, hoverDamp);
-      innerClip.position.y = THREE.MathUtils.lerp(innerClip.position.y, 0.149 - revealEase * 0.012, hoverDamp);
+      innerClip.position.y = THREE.MathUtils.lerp(innerClip.position.y, 0.336 - revealEase * 0.012, hoverDamp);
     }
   }
 
@@ -706,7 +707,7 @@ function animate() {
     const sEase = rawP * rawP * (3 - 2 * rawP);
 
     const spreadX = THREE.MathUtils.lerp(s.restPos.x, fanXs[idx] ?? s.restPos.x, sEase);
-    const spreadY = THREE.MathUtils.lerp(s.restPos.y, 0.158 + idx * 0.012, sEase) + (isHov && sEase > 0.2 ? 0.045 : 0);
+    const spreadY = THREE.MathUtils.lerp(s.restPos.y, 0.342 + idx * 0.014, sEase) + (isHov && sEase > 0.2 ? 0.045 : 0);
     const spreadZ = THREE.MathUtils.lerp(s.restPos.z, 0.14, sEase) - (isHov ? (sEase > 0.2 ? 0.14 : 0.18) : 0);
     const spreadRot = THREE.MathUtils.lerp(s.restRotZ, fanRots[idx] ?? 0, sEase);
     const spreadScale = THREE.MathUtils.lerp(1.0, 1.08, sEase);
