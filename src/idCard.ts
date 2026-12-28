@@ -191,18 +191,18 @@ function drawFrontCanvas(
   ctx.textBaseline = 'alphabetic';
   ctx.font = '700 27px "Space Mono", monospace';
   ctx.fillStyle = PALETTE.bright;
-  ctx.fillText('FULL-STACK ENGINEER  ×  VISUAL DESIGNER', 82, H - 454, W - 164);
+  ctx.fillText('FULL-STACK ENGINEER  ×  VISUAL DESIGNER', 82, H - 506, W - 164);
 
-  // Custom Metal/Y2K CATHERINE ARNADO Wordmark PNG (drawn with 'screen' blend so black BG is 100% invisible!)
+  // Custom Metal/Y2K CATHERINE ARNADO Wordmark PNG (large, bold, cleanly above barcode with zero overlap!)
   if (wordmark && wordmark.naturalWidth > 0) {
     ctx.save();
     ctx.globalCompositeOperation = 'screen';
     const maxW = W - 156;
-    const maxH = 345;
+    const maxH = 368;
     const sc = Math.min(maxW / wordmark.width, maxH / wordmark.height);
     const dw = wordmark.width * sc;
     const dh = wordmark.height * sc;
-    ctx.drawImage(wordmark, (W - dw) / 2, H - 434 + (maxH - dh) * 0.25, dw, dh);
+    ctx.drawImage(wordmark, 76, H - 494, dw, dh);
     ctx.restore();
   } else {
     const maxNameWidth = W - 164;
@@ -218,12 +218,12 @@ function drawFrontCanvas(
     ctx.fillText('ARNADO', 78, H - 144, maxNameWidth);
   }
 
-  // Crisp scannable barcode + ID serial
-  drawBarcode(ctx, W - 438, H - 122, 232, 40, 'rgba(255, 255, 255, 0.9)');
+  // Crisp scannable barcode + ID serial tucked cleanly below ARNADO
+  drawBarcode(ctx, W - 412, H - 112, 224, 38, 'rgba(255, 255, 255, 0.9)');
   ctx.textAlign = 'right';
   ctx.font = '700 21px "Space Mono", monospace';
   ctx.fillStyle = 'rgba(203, 213, 225, 0.92)';
-  ctx.fillText('ID // KATTO-026', W - 206, H - 62);
+  ctx.fillText('ID // KATTO-026', W - 188, H - 54);
 
   ctx.restore();
 }
