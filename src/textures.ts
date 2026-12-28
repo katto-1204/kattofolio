@@ -1673,6 +1673,7 @@ export function createBioSheetTexture(): THREE.CanvasTexture {
   const [c, ctx] = makeCanvas(W, H);
   const tex = toTexture(c);
   let loadedPortrait: HTMLImageElement | undefined;
+  let loadedNameTag: HTMLImageElement | undefined;
 
   const renderBioCard = () => {
     ctx.clearRect(0, 0, W, H);
@@ -1790,28 +1791,46 @@ export function createBioSheetTexture(): THREE.CanvasTexture {
     ctx.fillText('@katto.jsx  ·  ENFJ', photoX + photoW / 2, 504);
     ctx.restore();
 
-    // 3. RIGHT COLUMN: Expressive Dry-Brush Heading ("The Awakening" vibe) + Handwritten 3-Block Bio
+    // 3. RIGHT COLUMN: "hi, i'm" + Custom CATHERINE Graffiti Tag + Handwritten 3-Block Bio
     const rx = 414;
     const maxBioW = 554;
 
-    // Bold slanted dry-brush signature heading ("hi, i'm Catherine!")
-    ctx.save();
-    ctx.translate(rx, 118);
-    ctx.rotate(-0.042);
-    ctx.fillStyle = '#141316';
-    ctx.font = '400 66px "Sedgwick Ave Display", "Sedgwick Ave", "Caveat", cursive';
-    ctx.textAlign = 'left';
-    ctx.fillText("hi, i'm Catherine!", 0, 0);
-    ctx.restore();
+    if (loadedNameTag && loadedNameTag.naturalWidth > 0) {
+      // Cobalt marker "hi, i'm" prefix beside her custom CATHERINE graffiti tag!
+      ctx.save();
+      ctx.translate(rx, 108);
+      ctx.rotate(-0.04);
+      ctx.fillStyle = '#1e32e8';
+      ctx.font = '400 44px "Sedgwick Ave", "Caveat", cursive';
+      ctx.textAlign = 'left';
+      ctx.fillText("hi, i'm", 0, 0);
+      ctx.restore();
+
+      const tagMaxW = 398;
+      const tagMaxH = 122;
+      const tsc = Math.min(tagMaxW / loadedNameTag.width, tagMaxH / loadedNameTag.height);
+      const tw = loadedNameTag.width * tsc;
+      const th = loadedNameTag.height * tsc;
+      ctx.drawImage(loadedNameTag, rx + 128, 34 + (tagMaxH - th) / 2, tw, th);
+    } else {
+      ctx.save();
+      ctx.translate(rx, 118);
+      ctx.rotate(-0.042);
+      ctx.fillStyle = '#141316';
+      ctx.font = '400 66px "Sedgwick Ave Display", "Sedgwick Ave", "Caveat", cursive';
+      ctx.textAlign = 'left';
+      ctx.fillText("hi, i'm Catherine!", 0, 0);
+      ctx.restore();
+    }
 
     // Subtle hand-swept accent underline
     ctx.save();
-    ctx.strokeStyle = 'rgba(30, 50, 232, 0.34)';
-    ctx.lineWidth = 3.2;
+    ctx.strokeStyle = 'rgba(30, 50, 232, 0.28)';
+    ctx.lineWidth = 2.8;
     ctx.lineCap = 'round';
     ctx.beginPath();
-    ctx.moveTo(rx + 2, 132);
-    ctx.quadraticCurveTo(rx + 235, 122, rx + 478, 125);
+    ctx.moveTo(rx + 2, 146);
+    ctx.quadraticCurveTo(rx + 255, 138, rx + 518, 142);
     ctx.stroke();
     ctx.restore();
 
@@ -1944,6 +1963,14 @@ export function createBioSheetTexture(): THREE.CanvasTexture {
     renderBioCard();
   };
   img.src = '/profile-day.webp';
+
+  const tagImg = new Image();
+  tagImg.crossOrigin = 'anonymous';
+  tagImg.onload = () => {
+    loadedNameTag = tagImg;
+    renderBioCard();
+  };
+  tagImg.src = '/catherine-bio-tag.png';
 
   return tex;
 }
