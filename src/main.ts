@@ -687,17 +687,18 @@ function animate() {
   folderScroll = THREE.MathUtils.lerp(folderScroll, targetFolderScroll, 1 - Math.exp(-6.5 * dt));
   const revealEase = folderScroll * folderScroll * (3 - 2 * folderScroll);
 
-  // Smoothly scroll the camera downward along the open folder as the notes glide out onto the lower flap
+  // Smoothly scroll the camera downward & pull slightly higher so all 3 fanned notes breathe with generous margin!
   if (activeTarget === 'folder' && !isCameraTransitioning && !userIsDragging) {
     const baseView = FOCUS_VIEWS.folder;
     const scrollOffsetZ = revealEase * 2.42;
+    camera.position.y = THREE.MathUtils.lerp(camera.position.y, baseView.pos.y + revealEase * 1.55, 1 - Math.exp(-7 * dt));
     camera.position.z = THREE.MathUtils.lerp(camera.position.z, baseView.pos.z + scrollOffsetZ, 1 - Math.exp(-7 * dt));
     controls.target.z = THREE.MathUtils.lerp(controls.target.z, baseView.target.z + scrollOffsetZ, 1 - Math.exp(-7 * dt));
   }
 
   // All 3 back note sheets slide UNDERNEATH the main bio sheet and glide downward (+Z) onto the open lower folder flap!
-  const fanXs = [-1.46, 0.0, 1.46];
-  const fanRots = [0.026, 0.0, -0.026];
+  const fanXs = [-1.66, 0.0, 1.66];
+  const fanRots = [0.022, 0.0, -0.022];
   rig.folderSheets.forEach((s, idx) => {
     const isSelected = activeTarget === 'folder' && activeSheet === s.id;
     const isHov = activeTarget === 'folder' && !activeSheet && hoveredSheet === s.id;
@@ -715,7 +716,7 @@ function animate() {
       (isHov && clearOfBio > 0.5 ? 0.05 : 0);
     const spreadZ = THREE.MathUtils.lerp(s.restPos.z, 2.74, sEase) - (isHov ? (sEase > 0.2 ? 0.14 : 0.18) : 0);
     const spreadRot = THREE.MathUtils.lerp(s.restRotZ, fanRots[idx] ?? 0, sEase);
-    const spreadScale = THREE.MathUtils.lerp(1.0, 1.08, clearOfBio);
+    const spreadScale = THREE.MathUtils.lerp(1.0, 1.02, clearOfBio);
 
     const tx = isSelected ? 0 : spreadX;
     const ty = isSelected ? 0.88 : spreadY;

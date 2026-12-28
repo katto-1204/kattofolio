@@ -1311,43 +1311,43 @@ export function createNoteSheetTexture(_bgColor: string, title: string, _lines: 
       ctx.fillText('Experience', 46, 118);
       ctx.restore();
 
-      // 3 Stacked Vibrant Gradient Fade-Out Experience Banner Strips (exact reference energy!)
+      // 3 Stacked Vibrant Gradient Fade-Out Experience Banner Strips (clean & minimal — just role + dates!)
       const banners = [
         {
-          title: 'Freelancer · Full-Stack & AI',
+          title: 'Freelancer',
           sub: '2024 – ',
           subBold: 'Ongoing',
-          extra: ' · TunaEye · CROSSCERT · Kiesis',
+          extra: '',
           cStart: '#4ade80',
           cMid: '#86efac',
           cEnd: 'rgba(134, 239, 172, 0.14)',
           titleCol: '#ec4899',
           subCol: '#db2777',
-          w: 644,
+          w: 610,
         },
         {
           title: 'Creatives Manager · CETSO',
           sub: '2023 – ',
           subBold: 'Ongoing',
-          extra: ' · Visual & 3D Web Design',
+          extra: '',
           cStart: '#7c6ef6',
           cMid: '#6082f6',
           cEnd: '#3b82f6',
           titleCol: '#ffffff',
           subCol: 'rgba(255, 255, 255, 0.92)',
-          w: 668,
+          w: 660,
         },
         {
           title: 'Builder · FGWB PH & GDG',
           sub: '2024 – ',
           subBold: '2026',
-          extra: ' · Community & Shipped Apps',
+          extra: '',
           cStart: '#dfa01c',
           cMid: '#e8c468',
           cEnd: 'rgba(232, 196, 104, 0.08)',
           titleCol: '#3d2b06',
           subCol: '#4d370a',
-          w: 626,
+          w: 610,
         },
       ];
 
@@ -1579,47 +1579,30 @@ export function createNoteSheetTexture(_bgColor: string, title: string, _lines: 
       ctx.fillText('MBTI · ENFJ', 629, 102);
       ctx.restore();
 
-      // Outlined institution pills + cobalt-blue date lines (4 distinct orgs — FGWB & GDG separated!)
-      drawOutlinePill(92, 174, 616, 42, 'HCDC INFORMATION TECH SOCIETY (ITS)');
-      ctx.fillStyle = '#1d4ed8';
-      ctx.font = '700 18px "JetBrains Mono", monospace';
-      ctx.textAlign = 'left';
-      ctx.fillText('2023–PRESENT', 102, 240);
-      ctx.fillStyle = '#1e293b';
-      ctx.font = '500 18px "JetBrains Mono", monospace';
-      ctx.fillText('TECH BUILDER & MEDIA CREATIVE', 274, 240);
-
-      drawOutlinePill(92, 266, 616, 42, 'CETSO · ENG & TECH STUDENTS ORG');
-      ctx.fillStyle = '#1d4ed8';
-      ctx.font = '700 18px "JetBrains Mono", monospace';
-      ctx.fillText('2024–PRESENT', 102, 332);
-      ctx.fillStyle = '#1e293b';
-      ctx.font = '500 18px "JetBrains Mono", monospace';
-      ctx.fillText('ELECTIONS 2026 & PUBMATS / ROSTERS', 274, 332);
-
-      drawOutlinePill(92, 358, 616, 42, 'FOR GIRLS WHO BUILD PH');
-      ctx.fillStyle = '#1d4ed8';
-      ctx.font = '700 18px "JetBrains Mono", monospace';
-      ctx.fillText('2024–PRESENT', 102, 424);
-      ctx.fillStyle = '#1e293b';
-      ctx.font = '500 18px "JetBrains Mono", monospace';
-      ctx.fillText('VERIFIED BUILDER CARD #FGWB-34799', 274, 424);
-
-      drawOutlinePill(92, 450, 616, 42, 'GDG DAVAO · GOOGLE DEV GROUPS');
-      ctx.fillStyle = '#1d4ed8';
-      ctx.font = '700 18px "JetBrains Mono", monospace';
-      ctx.fillText('2024–PRESENT', 102, 516);
-      ctx.fillStyle = '#1e293b';
-      ctx.font = '500 18px "JetBrains Mono", monospace';
-      ctx.fillText('COMMUNITY BUILDER · DAVAO CITY PH', 274, 516);
+      // Clean, airy 4-org list (less text clutter, generous whitespace!)
+      const orgList = [
+        { name: 'HCDC ITS', tag: '2023–Now · Builder' },
+        { name: 'CETSO', tag: '2024–Now · Creatives' },
+        { name: 'FOR GIRLS WHO BUILD PH', tag: 'Builder #FGWB-34799' },
+        { name: 'GDG DAVAO', tag: 'Google Dev Groups' },
+      ];
+      orgList.forEach((o, idx) => {
+        const oy = 188 + idx * 82;
+        drawOutlinePill(92, oy, 616, 46, o.name);
+        ctx.fillStyle = '#1d4ed8';
+        ctx.font = '600 17px "JetBrains Mono", monospace';
+        ctx.textAlign = 'right';
+        ctx.fillText(o.tag, 686, oy + 29);
+        ctx.textAlign = 'left';
+      });
 
       // Bottom taped featured design prints
       ctx.fillStyle = '#0f172a';
       ctx.font = '800 22px "JetBrains Mono", monospace';
-      ctx.fillText('FEATURED ORG VISUALS', 96, 588);
+      ctx.fillText('FEATURED VISUALS', 96, 566);
 
-      drawTapedPhoto(244, 774, 244, 244, -0.05, '/designs/pubmat_media.webp');
-      drawTapedPhoto(538, 772, 244, 244, 0.04, '/designs/roster_redzone.webp');
+      drawTapedPhoto(244, 766, 250, 250, -0.05, '/designs/pubmat_media.webp');
+      drawTapedPhoto(538, 764, 250, 250, 0.04, '/designs/roster_redzone.webp');
     } else {
       // =========================================================================
       // PAPER TYPE 3: WARM VINTAGE KRAFT / CREAM TEXTURED PAPER + WASHI TAPE
@@ -1705,15 +1688,11 @@ export function createNoteSheetTexture(_bgColor: string, title: string, _lines: 
       ctx.font = '800 25px "JetBrains Mono", monospace';
       ctx.fillText('VERIFIED CERTIFICATES', 54, 410);
 
-      // 2×2 Masking-Taped Real Certificates
-      drawTapedPhoto(212, 542, 266, 186, -0.035, '/certs/cert_1.webp');
-      drawTapedPhoto(546, 550, 266, 186, 0.035, '/certs/cert_2.webp');
-      drawTapedPhoto(216, 782, 266, 186, 0.03, '/certs/cert_3.webp');
-      drawTapedPhoto(544, 788, 266, 186, -0.035, '/certs/cert_4.webp');
-
-      ctx.fillStyle = '#574736';
-      ctx.font = '700 18px "JetBrains Mono", monospace';
-      ctx.fillText('BITDEGREE · CETSO · CODECHUM · GDG DAVAO', 58, 956);
+      // 2×2 Masking-Taped Real Certificates (clean & airy — removed extra bottom footer text!)
+      drawTapedPhoto(212, 558, 266, 188, -0.035, '/certs/cert_1.webp');
+      drawTapedPhoto(546, 566, 266, 188, 0.035, '/certs/cert_2.webp');
+      drawTapedPhoto(216, 804, 266, 188, 0.03, '/certs/cert_3.webp');
+      drawTapedPhoto(544, 810, 266, 188, -0.035, '/certs/cert_4.webp');
     }
 
     // Tactile physical paper creases, fold highlights & subtle aged edge wear across all 3 note sheets!
