@@ -1283,109 +1283,230 @@ export function createNoteSheetTexture(_bgColor: string, title: string, _lines: 
 
     if (key.includes('experience')) {
       // =========================================================================
-      // PAPER TYPE 1: COOL ENGINEERING GRAPH-GRID PAPER + MASKING TAPE
+      // PAPER TYPE 1: PLAYFUL Y2K PIXEL-ZINE MATTE PAPER + GRADIENT BANNERS + LEAF-SQUIRCLE APP STICKERS
       // =========================================================================
-      ctx.fillStyle = '#edf1f6';
+      ctx.fillStyle = '#f3f2ee';
       ctx.fillRect(0, 0, W, H);
 
-      // Subtle paper grain
-      for (let i = 0; i < 4000; i++) {
-        ctx.fillStyle = `rgba(15,23,42,${(i % 6) * 0.004})`;
-        ctx.fillRect((i * 197) % W, (i * 313) % H, 2, 2);
+      // Subtle tactile matte paper grain
+      for (let i = 0; i < 5500; i++) {
+        ctx.fillStyle = i % 3 === 0 ? 'rgba(24,24,27,0.025)' : 'rgba(255,255,255,0.12)';
+        ctx.fillRect((i * 197) % W, (i * 313) % H, (i % 2) + 1, 1.5);
       }
 
-      // Crisp 28px engineering graph grid
-      const step = 28;
-      for (let gx = 0; gx <= W; gx += step) {
-        ctx.strokeStyle = gx % (step * 5) === 0 ? 'rgba(100,116,139,0.28)' : 'rgba(148,163,184,0.22)';
-        ctx.lineWidth = gx % (step * 5) === 0 ? 1.4 : 1;
-        ctx.beginPath();
-        ctx.moveTo(gx, 0);
-        ctx.lineTo(gx, H);
-        ctx.stroke();
-      }
-      for (let gy = 0; gy <= H; gy += step) {
-        ctx.strokeStyle = gy % (step * 5) === 0 ? 'rgba(100,116,139,0.28)' : 'rgba(148,163,184,0.22)';
-        ctx.lineWidth = gy % (step * 5) === 0 ? 1.4 : 1;
-        ctx.beginPath();
-        ctx.moveTo(0, gy);
-        ctx.lineTo(W, gy);
-        ctx.stroke();
-      }
-
-      // Subtle dark-edge border on right/bottom like stacked graph pad
-      ctx.fillStyle = 'rgba(30,41,59,0.16)';
-      ctx.fillRect(W - 8, 0, 8, H);
-
-      // Top-left masking tape
-      drawMaskingTape(96, 26, 148, 36, -0.18, 'rgba(248, 247, 240, 0.82)');
-
-      // Section 1: WORK EXPERIENCES
-      ctx.fillStyle = '#0f172a';
-      ctx.font = '800 34px "JetBrains Mono", monospace';
+      // Retro Cobalt-Blue Pixel Header with Crisp White Sticker Outline ("Experience")
+      ctx.save();
       ctx.textAlign = 'left';
       ctx.textBaseline = 'alphabetic';
-      ctx.fillText('WORK EXPERIENCES', 54, 108);
+      ctx.font = '700 66px "Silkscreen", "JetBrains Mono", monospace';
+      ctx.lineJoin = 'round';
+      ctx.shadowColor = 'rgba(0, 48, 180, 0.22)';
+      ctx.shadowBlur = 12;
+      ctx.shadowOffsetY = 4;
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 14;
+      ctx.strokeText('Experience', 46, 118);
+      ctx.shadowColor = 'transparent';
+      ctx.fillStyle = '#0055ff';
+      ctx.fillText('Experience', 46, 118);
+      ctx.restore();
 
-      const roles = [
+      // 3 Stacked Vibrant Gradient Fade-Out Experience Banner Strips (exact reference energy!)
+      const banners = [
         {
-          org: 'KATTO.JSX STUDIO · FREELANCE',
-          title: 'FULL-STACK & AI ENGINEER',
-          meta: '2024 – ONGOING · TUNAEYE · CROSSCERT · KIESIS',
+          title: 'Freelancer · Full-Stack & AI',
+          sub: '2024 – ',
+          subBold: 'Ongoing',
+          extra: ' · TunaEye · CROSSCERT · Kiesis',
+          cStart: '#4ade80',
+          cMid: '#86efac',
+          cEnd: 'rgba(134, 239, 172, 0.14)',
+          titleCol: '#ec4899',
+          subCol: '#db2777',
+          w: 644,
         },
         {
-          org: 'CETSO & HCDC CAMPUS MEDIA',
-          title: 'VISUAL & 3D WEB DESIGNER',
-          meta: '2023 – ONGOING · PUBMATS · BRANDING · 3D WEB',
+          title: 'Creatives Manager · CETSO',
+          sub: '2023 – ',
+          subBold: 'Ongoing',
+          extra: ' · Visual & 3D Web Design',
+          cStart: '#7c6ef6',
+          cMid: '#6082f6',
+          cEnd: '#3b82f6',
+          titleCol: '#ffffff',
+          subCol: 'rgba(255, 255, 255, 0.92)',
+          w: 668,
         },
         {
-          org: 'FOR GIRLS WHO BUILD PH',
-          title: 'BUILDER & PRODUCT CREATOR',
-          meta: '2024 – 2026 · COMMUNITY & SHIPPED APPS',
+          title: 'Builder · FGWB PH & GDG',
+          sub: '2024 – ',
+          subBold: '2026',
+          extra: ' · Community & Shipped Apps',
+          cStart: '#dfa01c',
+          cMid: '#e8c468',
+          cEnd: 'rgba(232, 196, 104, 0.08)',
+          titleCol: '#3d2b06',
+          subCol: '#4d370a',
+          w: 626,
         },
       ];
 
-      roles.forEach((r, idx) => {
-        const ry = 158 + idx * 102;
-        ctx.fillStyle = '#475569';
-        ctx.font = 'italic 600 18px "JetBrains Mono", monospace';
-        ctx.fillText(r.org, 60, ry);
-        ctx.fillStyle = '#0f172a';
-        ctx.font = '800 24px "JetBrains Mono", monospace';
-        ctx.fillText(r.title, 76, ry + 32);
-        ctx.fillStyle = '#1d4ed8';
-        ctx.font = '600 17px "JetBrains Mono", monospace';
-        ctx.fillText(r.meta, 76, ry + 60);
+      banners.forEach((b, idx) => {
+        const bx = 52;
+        const by = 166 + idx * 124;
+        const bh = 108;
+
+        const g = ctx.createLinearGradient(bx, by, bx + b.w, by);
+        g.addColorStop(0, b.cStart);
+        g.addColorStop(0.55, b.cMid);
+        g.addColorStop(1, b.cEnd);
+        ctx.fillStyle = g;
+        ctx.fillRect(bx, by, b.w, bh);
+
+        ctx.textAlign = 'left';
+        ctx.fillStyle = b.titleCol;
+        ctx.font = '800 32px "Manrope", sans-serif';
+        ctx.fillText(b.title, bx + 24, by + 50);
+
+        ctx.fillStyle = b.subCol;
+        ctx.font = 'italic 500 22px "Manrope", sans-serif';
+        ctx.fillText(b.sub, bx + 24, by + 84);
+        const w1 = ctx.measureText(b.sub).width;
+        ctx.font = 'italic 800 22px "Manrope", sans-serif';
+        ctx.fillText(b.subBold, bx + 24 + w1, by + 84);
+        const w2 = ctx.measureText(b.subBold).width;
+        ctx.font = '500 18px "Manrope", sans-serif';
+        ctx.fillText(b.extra, bx + 24 + w1 + w2, by + 84);
       });
 
-      // Section 2: SOFTWARE EXPERTISE (folder-tab icon grid!)
-      ctx.fillStyle = '#0f172a';
-      ctx.font = '800 30px "JetBrains Mono", monospace';
-      ctx.fillText('SOFTWARE EXPERTISE', 54, 492);
+      // Helper: Asymmetric Leaf-Squircle App Sticker Tile (3 rounded corners, sharp top-right — exact reference shape!)
+      const drawAppSticker = (
+        x: number,
+        y: number,
+        size: number,
+        frameColor: string,
+        label: string,
+        drawInner: (cx: number, cy: number, r: number) => void
+      ) => {
+        const r = 38;
+        ctx.save();
+        // Outer asymmetric leaf-squircle frame (sharp top-right corner!)
+        ctx.fillStyle = frameColor;
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.lineTo(x + size, y); // sharp top-right
+        ctx.lineTo(x + size, y + size - r);
+        ctx.quadraticCurveTo(x + size, y + size, x + size - r, y + size);
+        ctx.lineTo(x + r, y + size);
+        ctx.quadraticCurveTo(x, y + size, x, y + size - r);
+        ctx.lineTo(x, y + r);
+        ctx.quadraticCurveTo(x, y, x + r, y);
+        ctx.closePath();
+        ctx.fill();
 
-      drawFolderIcon(62, 534, 136, 106, '#001e36', '#0c4a6e', '#31a8ff', 'Ps', 'ADVANCED');
-      drawFolderIcon(232, 534, 136, 106, '#1e3a8a', '#3b82f6', '#ffffff', 'TS', 'ADVANCED');
-      drawFolderIcon(402, 534, 136, 106, '#18181b', '#52525b', '#f43f5e', 'Fg', 'ADVANCED');
-      drawFolderIcon(572, 534, 136, 106, '#0f172a', '#38bdf8', '#38bdf8', '⚛', 'ADVANCED');
+        drawInner(x + size / 2, y + size / 2, size * 0.37);
 
-      drawFolderIcon(140, 696, 136, 106, '#14532d', '#22c55e', '#fde047', 'Py', 'INTERMEDIATE');
-      drawFolderIcon(316, 696, 136, 106, '#0e7490', '#22d3ee', '#ffffff', 'Cv', 'ADVANCED');
-      drawFolderIcon(492, 696, 136, 106, '#450a0a', '#dc2626', '#fca5a5', '3D', 'INTERMEDIATE');
+        // Crisp pixel label underneath
+        ctx.fillStyle = '#18181b';
+        ctx.font = '700 22px "Silkscreen", "JetBrains Mono", monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText(label, x + size / 2, y + size + 36);
+        ctx.restore();
+      };
 
-      // Section 3: AREA OF EXPERTISE
-      ctx.fillStyle = '#0f172a';
-      ctx.font = '800 28px "JetBrains Mono", monospace';
-      ctx.fillText('AREA OF EXPERTISE', 54, 874);
+      // Row 1 of Leaf-Squircle App Stickers (y = 568)
+      const sSize = 166;
+      const colXs = [64, 300, 536];
 
-      const areasL = ['FULL-STACK WEB', 'COMPUTER VISION', '3D INTERACTIVE UI'];
-      const areasR = ['BRAND IDENTITY', 'UI / UX DESIGN', 'PUBMATS & MERCH'];
-      ctx.fillStyle = '#1e293b';
-      ctx.font = '600 19px "JetBrains Mono", monospace';
-      areasL.forEach((a, i) => ctx.fillText(a, 74, 912 + i * 30));
-      areasR.forEach((a, i) => ctx.fillText(a, 396, 912 + i * 30));
+      // 1. CapCut / Video Editing (Cobalt blue frame + white inner rounded square + crisp black CapCut ribbon!)
+      drawAppSticker(colXs[0], 566, sSize, '#4f86f7', 'CapCut', (cx, cy, r) => {
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.roundRect(cx - r, cy - r, r * 2, r * 2, 24);
+        ctx.fill();
+        ctx.strokeStyle = '#111113';
+        ctx.lineWidth = 9;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.beginPath();
+        ctx.moveTo(cx - 34, cy - 22);
+        ctx.lineTo(cx + 34, cy + 20);
+        ctx.lineTo(cx - 28, cy + 26);
+        ctx.lineTo(cx - 28, cy - 26);
+        ctx.lineTo(cx + 34, cy - 20);
+        ctx.lineTo(cx - 34, cy + 22);
+        ctx.stroke();
+      });
 
-      // Translucent masking tape across bottom-right corner (signature reference touch!)
-      drawMaskingTape(W - 96, H - 52, 190, 52, -0.24, 'rgba(248, 246, 238, 0.86)');
+      // 2. Canva (Mint pastel frame + signature teal-to-violet gradient circle + script Canva!)
+      drawAppSticker(colXs[1], 566, sSize, '#b7f4d8', 'Canva', (cx, cy, r) => {
+        const cg = ctx.createLinearGradient(cx - r, cy - r, cx + r, cy + r);
+        cg.addColorStop(0, '#00c4cc');
+        cg.addColorStop(0.55, '#3b82f6');
+        cg.addColorStop(1, '#7d2ae8');
+        ctx.fillStyle = cg;
+        ctx.beginPath();
+        ctx.arc(cx, cy, r + 4, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '700 42px "Caveat", cursive';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('Canva', cx, cy + 2);
+      });
+
+      // 3. Figma (Periwinkle purple frame + lime-mint inner squircle + bold Figma mark)
+      drawAppSticker(colXs[2], 566, sSize, '#818cf8', 'Figma', (cx, cy, r) => {
+        ctx.fillStyle = '#a3e635';
+        ctx.beginPath();
+        ctx.roundRect(cx - r, cy - r, r * 2, r * 2, 24);
+        ctx.fill();
+        ctx.fillStyle = '#111113';
+        ctx.font = '900 66px "Manrope", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('Fg', cx, cy + 4);
+      });
+
+      // Row 2 of Leaf-Squircle App Stickers (y = 788)
+      // 4. Photoshop (Deep sky blue frame + dark navy inner tile + cyan Ps)
+      drawAppSticker(colXs[0], 788, sSize, '#38bdf8', 'Photoshop', (cx, cy, r) => {
+        ctx.fillStyle = '#001e36';
+        ctx.beginPath();
+        ctx.roundRect(cx - r, cy - r, r * 2, r * 2, 24);
+        ctx.fill();
+        ctx.fillStyle = '#31a8ff';
+        ctx.font = '900 64px "Manrope", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('Ps', cx, cy + 4);
+      });
+
+      // 5. TypeScript / React (Periwinkle frame + royal blue inner tile + crisp TS)
+      drawAppSticker(colXs[1], 788, sSize, '#93c5fd', 'TypeScript', (cx, cy, r) => {
+        ctx.fillStyle = '#2563eb';
+        ctx.beginPath();
+        ctx.roundRect(cx - r, cy - r, r * 2, r * 2, 24);
+        ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '900 62px "Manrope", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('TS', cx, cy + 4);
+      });
+
+      // 6. Python / AI (Warm amber frame + charcoal inner tile + gold Py)
+      drawAppSticker(colXs[2], 788, sSize, '#fde047', 'Python AI', (cx, cy, r) => {
+        ctx.fillStyle = '#18181b';
+        ctx.beginPath();
+        ctx.roundRect(cx - r, cy - r, r * 2, r * 2, 24);
+        ctx.fill();
+        ctx.fillStyle = '#facc15';
+        ctx.font = '900 62px "Manrope", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('Py', cx, cy + 4);
+      });
     } else if (key.includes('org')) {
       // =========================================================================
       // PAPER TYPE 2: TORN SPIRAL-BOUND NOTEBOOK PAPER + WIRE PAPERCLIP
@@ -1636,6 +1757,9 @@ export function createNoteSheetTexture(_bgColor: string, title: string, _lines: 
       : [];
 
   renderAll();
+  if (typeof document !== 'undefined' && document.fonts) {
+    document.fonts.ready.then(() => renderAll());
+  }
   urlsToLoad.forEach((src) => {
     const img = new Image();
     img.crossOrigin = 'anonymous';
