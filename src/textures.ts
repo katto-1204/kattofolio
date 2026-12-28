@@ -1327,7 +1327,7 @@ export function createNoteSheetTexture(_bgColor: string, title: string, _lines: 
           w: 676,
         },
         {
-          title: 'Creatives Manager · CETSO',
+          title: 'Creatives Manager & Dev · CETSO',
           sub: '2024 – ',
           subBold: 'Ongoing',
           detail: 'Official Voting System (500+ ballots) · Pubmats & Rosters',
@@ -1366,10 +1366,10 @@ export function createNoteSheetTexture(_bgColor: string, title: string, _lines: 
           w: 676,
         },
         {
-          title: 'Tech Builder · HCDC ITS',
+          title: 'Creatives Head & Dev · HCDC ITS',
           sub: '2023 – ',
           subBold: 'Ongoing',
-          detail: 'DICE DS4 Hackathon Champion (1st-Timer) · Media Creative',
+          detail: 'DICE DS4 Hackathon Champion (1st-Timer) · Tech & Media',
           cStart: '#38bdf8',
           cMid: '#7dd3fc',
           cEnd: 'rgba(125, 211, 252, 0.12)',
@@ -1379,10 +1379,10 @@ export function createNoteSheetTexture(_bgColor: string, title: string, _lines: 
           w: 676,
         },
         {
-          title: 'GDG Davao · Google Dev Groups',
+          title: 'Design Committee · GDG Davao',
           sub: '2024 – ',
           subBold: 'Ongoing',
-          detail: 'Community Builder · Google I/O Extended Davao',
+          detail: "Google Dev Groups · Latest: DevFest '26",
           cStart: '#a78bfa',
           cMid: '#c4b5fd',
           cEnd: 'rgba(196, 181, 253, 0.14)',
@@ -1495,10 +1495,10 @@ export function createNoteSheetTexture(_bgColor: string, title: string, _lines: 
 
       // Clean, airy 4-org list (less text clutter, generous whitespace!)
       const orgList = [
-        { name: 'HCDC ITS', tag: '2023–Now · Builder' },
-        { name: 'CETSO', tag: '2024–Now · Creatives' },
+        { name: 'HCDC ITS', tag: 'Creatives Head & Dev' },
+        { name: 'CETSO', tag: 'Creatives Mgr & Dev' },
         { name: 'FOR GIRLS WHO BUILD PH', tag: 'Builder #FGWB-34799' },
-        { name: 'GDG DAVAO', tag: 'Google Dev Groups' },
+        { name: 'GDG DAVAO', tag: "Design Comm · DevFest '26" },
       ];
       orgList.forEach((o, idx) => {
         const oy = 188 + idx * 82;
