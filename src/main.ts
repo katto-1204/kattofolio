@@ -610,17 +610,19 @@ function animate() {
   const isId = activeTarget === 'idcard';
 
   const idCleared = rig.idCardGroup.position.x < -3.65;
-  const folderClosed = rig.folderCoverPivot.rotation.x < 0.22;
+  const folderClosed = rig.folderCoverPivot.rotation.x < 0.03;
   const laptopClosed = rig.laptopLidPivot.rotation.x > -0.1;
 
   // 1. Studio Credential ID Card:
   //    - Stays right at its physical desk location when inspected (camera zooms TO the ID!)
   //    - Realistic physical flip: lifts off the desk in a parabolic arc with subtle wrist-tilt, turns 180°, and settles back down!
-  //    - Opening folder/laptop -> move ID away FIRST immediately; closing -> wait until folder is closed before ID returns!
+  //    - Hovering OR opening folder/laptop -> ALWAYS move ID away FIRST; closing -> wait until folder cover is closed before ID returns!
   const idHover = activeTarget === null && hoveredTarget === 'idcard' ? 0.065 : 0;
+  const isFolderHovered = activeTarget === null && hoveredTarget === 'folder';
   const folderRoot = rig.interactiveRoots.get('folder');
   const folderAtRest = !folderRoot || folderRoot.position.x > -0.45;
-  const idShouldStayAside = isFolder || isLaptop || !folderClosed || !folderAtRest || !laptopClosed;
+  const idShouldStayAside =
+    isFolder || isLaptop || isFolderHovered || !folderClosed || !folderAtRest || !laptopClosed;
   const idRestX = isLaptop ? -3.75 : idShouldStayAside ? -4.25 : -2.42;
   const idRestZ = isLaptop ? 2.48 : idShouldStayAside ? -0.05 : 0.62;
 
@@ -629,21 +631,21 @@ function animate() {
   idFlipProgress = THREE.MathUtils.lerp(idFlipProgress, flipTarget, flipSpeed);
   const flipArc = Math.sin(idFlipProgress * Math.PI); // 0 on desk -> 1.0 at mid-flip -> 0 back on desk!
 
-  rig.idCardGroup.position.x = THREE.MathUtils.lerp(rig.idCardGroup.position.x, idRestX, damp * 1.15);
-  const idBaseY = idShouldStayAside ? 0.36 : 0.65;
+  rig.idCardGroup.position.x = THREE.MathUtils.lerp(rig.idCardGroup.position.x, idRestX, damp * 1.35);
+  const idBaseY = idShouldStayAside ? 0.36 : 0.74;
   rig.idCardGroup.position.y = THREE.MathUtils.lerp(
     rig.idCardGroup.position.y,
     idBaseY + idHover + flipArc * 0.72,
     damp * 1.4
   );
-  rig.idCardGroup.position.z = THREE.MathUtils.lerp(rig.idCardGroup.position.z, idRestZ, damp * 1.15);
+  rig.idCardGroup.position.z = THREE.MathUtils.lerp(rig.idCardGroup.position.z, idRestZ, damp * 1.35);
   rig.idCardGroup.rotation.x = THREE.MathUtils.lerp(rig.idCardGroup.rotation.x, flipArc * 0.22, damp * 1.4);
   rig.idCardGroup.rotation.y = THREE.MathUtils.lerp(rig.idCardGroup.rotation.y, 0.54, damp);
   rig.idCardPivot.rotation.y = idFlipProgress * Math.PI;
   rig.idCardPivot.rotation.x = -Math.PI / 2 + flipArc * 0.16;
 
-  // 2. Folder position & cover flip (subtle hover peek stays strictly below folderClosed threshold 0.22 — zero oscillation!):
-  const folderHoverPeek = activeTarget === null && hoveredTarget === 'folder' ? 0.065 : 0;
+  // 2. Folder position & cover flip (cover ONLY peeks/opens AFTER ID has moved completely clear!)
+  const folderHoverPeek = isFolderHovered && idCleared ? 0.08 : 0;
   const targetFolderCoverRot = isFolder && idCleared ? 2.75 : folderHoverPeek;
   rig.folderCoverPivot.rotation.x = THREE.MathUtils.lerp(
     rig.folderCoverPivot.rotation.x,
