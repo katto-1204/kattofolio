@@ -644,9 +644,9 @@ function animate() {
   rig.idCardPivot.rotation.y = idFlipProgress * Math.PI;
   rig.idCardPivot.rotation.x = -Math.PI / 2 + flipArc * 0.16;
 
-  // 2. Folder position & cover flip (cover ONLY peeks/opens AFTER ID has moved completely clear!)
+  // 2. Folder position & cover flip (cover ONLY peeks/opens AFTER ID has moved completely clear; opens flat at 3.04 rad!)
   const folderHoverPeek = isFolderHovered && idCleared ? 0.08 : 0;
-  const targetFolderCoverRot = isFolder && idCleared ? 2.75 : folderHoverPeek;
+  const targetFolderCoverRot = isFolder && idCleared ? 3.04 : folderHoverPeek;
   rig.folderCoverPivot.rotation.x = THREE.MathUtils.lerp(
     rig.folderCoverPivot.rotation.x,
     targetFolderCoverRot,
@@ -679,44 +679,46 @@ function animate() {
   rig.laptopLight.intensity = THREE.MathUtils.lerp(rig.laptopLight.intensity, openLidNow ? 2.4 : 0.0, damp);
   rig.powerLedMat.emissiveIntensity = 1.1 + Math.sin(elapsed * 2.6) * 0.7;
 
-  // Smooth scroll-down folder choreography: main paper glides down onto open flap while ALL 3 notes slide onto the folder back and reveal themselves!
+  // Smooth scroll-down folder choreography:
+  // Main Bio paper STAYS in place on top; scrolling down slides ALL 3 notes UNDERNEATH the main paper
+  // and glides them smoothly DOWNWARD (+Z) along the open lower folder flap to reveal themselves!
   const targetFolderScroll = activeTarget === 'folder' ? folderScrollTarget : 0;
   folderScroll = THREE.MathUtils.lerp(folderScroll, targetFolderScroll, 1 - Math.exp(-6.5 * dt));
   const revealEase = folderScroll * folderScroll * (3 - 2 * folderScroll);
 
-  // Main Bio sheet + its top chrome bulldog clip slide smoothly downward (+Z) onto the open lower flap when scrolled down
-  const bioTargetZ = 0.22 + revealEase * 2.52;
-  const bioTargetY = 0.332 - revealEase * 0.012;
-  rig.bioSheetMesh.position.z = THREE.MathUtils.lerp(rig.bioSheetMesh.position.z, bioTargetZ, hoverDamp);
-  rig.bioSheetMesh.position.y = THREE.MathUtils.lerp(rig.bioSheetMesh.position.y, bioTargetY, hoverDamp);
-  if (folderRoot) {
-    const innerClip = folderRoot.getObjectByName('bioBulldogClip');
-    if (innerClip) {
-      innerClip.position.z = THREE.MathUtils.lerp(innerClip.position.z, -0.94 + revealEase * 2.52, hoverDamp);
-      innerClip.position.y = THREE.MathUtils.lerp(innerClip.position.y, 0.336 - revealEase * 0.012, hoverDamp);
-    }
+  // Smoothly scroll the camera downward along the open folder as the notes glide out onto the lower flap
+  if (activeTarget === 'folder' && !isCameraTransitioning && !userIsDragging) {
+    const baseView = FOCUS_VIEWS.folder;
+    const scrollOffsetZ = revealEase * 2.42;
+    camera.position.z = THREE.MathUtils.lerp(camera.position.z, baseView.pos.z + scrollOffsetZ, 1 - Math.exp(-7 * dt));
+    controls.target.z = THREE.MathUtils.lerp(controls.target.z, baseView.target.z + scrollOffsetZ, 1 - Math.exp(-7 * dt));
   }
 
-  // All 3 back note sheets slide down smoothly onto the back of the portfolio folder and fan open side-by-side!
+  // All 3 back note sheets slide UNDERNEATH the main bio sheet and glide downward (+Z) onto the open lower folder flap!
   const fanXs = [-1.46, 0.0, 1.46];
   const fanRots = [0.026, 0.0, -0.026];
   rig.folderSheets.forEach((s, idx) => {
     const isSelected = activeTarget === 'folder' && activeSheet === s.id;
     const isHov = activeTarget === 'folder' && !activeSheet && hoveredSheet === s.id;
 
-    // Gentle staggered slide-out cascade across the 3 sheets
+    // Gentle staggered downward cascade across the 3 sheets
     const rawP = THREE.MathUtils.clamp((folderScroll - idx * 0.055) / 0.89, 0, 1);
     const sEase = rawP * rawP * (3 - 2 * rawP);
 
+    // Stay strictly BELOW bioSheetMesh (y=0.332) while sliding underneath it, then settle cleanly atop the open lower flap!
+    const clearOfBio = THREE.MathUtils.smoothstep(sEase, 0.58, 0.92);
     const spreadX = THREE.MathUtils.lerp(s.restPos.x, fanXs[idx] ?? s.restPos.x, sEase);
-    const spreadY = THREE.MathUtils.lerp(s.restPos.y, 0.342 + idx * 0.014, sEase) + (isHov && sEase > 0.2 ? 0.045 : 0);
-    const spreadZ = THREE.MathUtils.lerp(s.restPos.z, 0.14, sEase) - (isHov ? (sEase > 0.2 ? 0.14 : 0.18) : 0);
+    const spreadY =
+      THREE.MathUtils.lerp(s.restPos.y, 0.30, sEase * (1 - clearOfBio)) +
+      clearOfBio * (0.42 + idx * 0.012 - s.restPos.y) +
+      (isHov && clearOfBio > 0.5 ? 0.05 : 0);
+    const spreadZ = THREE.MathUtils.lerp(s.restPos.z, 2.72, sEase) - (isHov ? (sEase > 0.2 ? 0.14 : 0.18) : 0);
     const spreadRot = THREE.MathUtils.lerp(s.restRotZ, fanRots[idx] ?? 0, sEase);
-    const spreadScale = THREE.MathUtils.lerp(1.0, 1.08, sEase);
+    const spreadScale = THREE.MathUtils.lerp(1.0, 1.08, clearOfBio);
 
     const tx = isSelected ? 0 : spreadX;
-    const ty = isSelected ? 0.65 : spreadY;
-    const tz = isSelected ? 0.05 : spreadZ;
+    const ty = isSelected ? 0.88 : spreadY;
+    const tz = isSelected ? 0.05 + revealEase * 2.42 : spreadZ;
     const tr = isSelected ? 0 : spreadRot;
     const ts = isSelected ? 1.48 : spreadScale;
 
