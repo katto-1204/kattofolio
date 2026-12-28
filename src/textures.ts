@@ -1734,17 +1734,9 @@ export function createBioSheetTexture(): THREE.CanvasTexture {
     const rx = 414;
     const maxBioW = 544;
 
-    // Tiny uppercase mono eyebrow (like "WHO WE VIBE WITH")
-    ctx.save();
-    ctx.fillStyle = '#52525b';
-    ctx.font = '700 13px "JetBrains Mono", monospace';
-    ctx.textAlign = 'left';
-    ctx.fillText('ABOUT  //  DAVAO CITY, PH', rx + 2, 76);
-    ctx.restore();
-
     // Bold expressive cobalt-blue brush-marker handwriting ("hi, i'm Catherine!")
     ctx.save();
-    ctx.translate(rx, 134);
+    ctx.translate(rx, 118);
     ctx.rotate(-0.024);
     ctx.fillStyle = '#1e32e8';
     ctx.font = '400 62px "Sedgwick Ave", "Caveat", cursive';
@@ -1758,8 +1750,8 @@ export function createBioSheetTexture(): THREE.CanvasTexture {
     ctx.lineWidth = 3.2;
     ctx.lineCap = 'round';
     ctx.beginPath();
-    ctx.moveTo(rx + 2, 146);
-    ctx.quadraticCurveTo(rx + 225, 139, rx + 468, 142);
+    ctx.moveTo(rx + 2, 130);
+    ctx.quadraticCurveTo(rx + 225, 123, rx + 468, 126);
     ctx.stroke();
     ctx.restore();
 
