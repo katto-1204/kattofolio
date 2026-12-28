@@ -1555,30 +1555,44 @@ export function createNoteSheetTexture(_bgColor: string, title: string, _lines: 
       ctx.fillText("★ CONSISTENT DEAN'S LISTER", 264, 287);
       ctx.restore();
 
+      // Highlighted Gold Trophy Badge: Champion of the DICE DS4 Hackathon (First-Timer)!
+      ctx.save();
+      ctx.fillStyle = 'rgba(217, 119, 6, 0.16)';
+      ctx.strokeStyle = 'rgba(180, 83, 9, 0.68)';
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.roundRect(52, 308, 650, 38, 9);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#92400e';
+      ctx.font = '800 17.5px "JetBrains Mono", monospace';
+      ctx.fillText('🏆 CHAMPION · DICE DS4 HACKATHON (FIRST-TIMER)', 70, 333);
+      ctx.restore();
+
       // Divider dashed line
       ctx.save();
       ctx.setLineDash([8, 8]);
       ctx.strokeStyle = 'rgba(87, 71, 54, 0.35)';
       ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.moveTo(52, 318);
-      ctx.lineTo(W - 52, 318);
+      ctx.moveTo(52, 362);
+      ctx.lineTo(W - 52, 362);
       ctx.stroke();
       ctx.restore();
 
       ctx.fillStyle = '#292018';
-      ctx.font = '800 26px "JetBrains Mono", monospace';
-      ctx.fillText('VERIFIED CERTIFICATES', 54, 366);
+      ctx.font = '800 25px "JetBrains Mono", monospace';
+      ctx.fillText('VERIFIED CERTIFICATES', 54, 404);
 
       // 2×2 Masking-Taped Real Certificates
-      drawTapedPhoto(212, 514, 274, 198, -0.035, '/certs/cert_1.webp');
-      drawTapedPhoto(546, 522, 274, 198, 0.035, '/certs/cert_2.webp');
-      drawTapedPhoto(216, 774, 274, 198, 0.03, '/certs/cert_3.webp');
-      drawTapedPhoto(544, 780, 274, 198, -0.035, '/certs/cert_4.webp');
+      drawTapedPhoto(212, 544, 270, 192, -0.035, '/certs/cert_1.webp');
+      drawTapedPhoto(546, 552, 270, 192, 0.035, '/certs/cert_2.webp');
+      drawTapedPhoto(216, 796, 270, 192, 0.03, '/certs/cert_3.webp');
+      drawTapedPhoto(544, 802, 270, 192, -0.035, '/certs/cert_4.webp');
 
       ctx.fillStyle = '#574736';
       ctx.font = '700 18px "JetBrains Mono", monospace';
-      ctx.fillText('BITDEGREE · CETSO · CODECHUM · GDG DAVAO', 58, 954);
+      ctx.fillText('BITDEGREE · CETSO · CODECHUM · GDG DAVAO', 58, 974);
     }
 
     // Tactile physical paper creases, fold highlights & subtle aged edge wear across all 3 note sheets!
