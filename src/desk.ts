@@ -20,6 +20,7 @@ import {
   createPageStackEdgeTexture,
   createPaperNormalMap,
   createPhoneScreenTexture,
+  createStickyFlagTexture,
   createToolsSlipTexture,
 } from './textures';
 
@@ -656,6 +657,31 @@ export function buildDeskScene(scene: THREE.Scene, megadeskCallbacks: MegadeskCa
   bioSlab.position.z = -0.010;
   bioSlab.raycast = () => {};
   bioSheetMesh.add(bioSlab);
+
+  // 3 Cute 3D Colorful Sticky-Note Page Flags peeking out along the right edge of the main Bio paper!
+  const stickyFlags = [
+    { label: 'Creative', c1: '#3b82f6', c2: '#60a5fa', txt: '#1e3a8a', y: 0.34, rot: 0.018 },
+    { label: 'Curious', c1: '#f97316', c2: '#fb923c', txt: '#7c2d12', y: 0.06, rot: -0.012 },
+    { label: 'Meticulous', c1: '#facc15', c2: '#fde047', txt: '#713f12', y: -0.22, rot: 0.014 },
+  ];
+  stickyFlags.forEach((flag) => {
+    const flagTex = createStickyFlagTexture(flag.c1, flag.c2, flag.txt, flag.label);
+    const flagMesh = new THREE.Mesh(
+      new THREE.PlaneGeometry(0.66, 0.2),
+      new THREE.MeshStandardMaterial({
+        map: flagTex,
+        roughness: 0.9,
+        side: THREE.DoubleSide,
+      })
+    );
+    // PlaneGeometry local X is right (+1.725 is right edge of 3.45-wide bioSheetMesh), Y is up, Z is out-of-page!
+    flagMesh.position.set(1.82, flag.y, 0.008);
+    flagMesh.rotation.z = flag.rot;
+    flagMesh.rotation.y = -0.035; // Subtle realistic paper-flag lift at the outer tip!
+    flagMesh.raycast = () => {};
+    bioSheetMesh.add(flagMesh);
+  });
+
   folderGroup.add(bioSheetMesh);
 
   // Hero 3D Mirror-Chrome Bulldog Binder Clip clamping the top edge of the Bio ID-Dossier card!

@@ -3019,3 +3019,38 @@ export function createPageStackEdgeTexture(): THREE.CanvasTexture {
   }
   return toTexture(c, 2, 1, true);
 }
+
+
+/** Small Post-it page-flag sticky note texture (Creative / Curious / Meticulous) */
+export function createStickyFlagTexture(
+  bgStart: string,
+  bgEnd: string,
+  textColor: string,
+  label: string
+): THREE.CanvasTexture {
+  const [c, ctx] = makeCanvas(256, 76);
+  const grad = ctx.createLinearGradient(0, 0, 256, 0);
+  grad.addColorStop(0, bgStart);
+  grad.addColorStop(0.65, bgEnd);
+  grad.addColorStop(1, bgStart);
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, 256, 76);
+
+  // Subtle paper fiber grain
+  for (let i = 0; i < 420; i++) {
+    ctx.fillStyle = i % 2 === 0 ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.04)';
+    ctx.fillRect((i * 53) % 256, (i * 29) % 76, 2, 1.5);
+  }
+
+  // Subtle translucent adhesive left edge sheen
+  ctx.fillStyle = 'rgba(255,255,255,0.16)';
+  ctx.fillRect(0, 0, 44, 76);
+
+  ctx.fillStyle = textColor;
+  ctx.font = '700 36px "Caveat", cursive';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(label, 134, 40);
+
+  return toTexture(c);
+}
