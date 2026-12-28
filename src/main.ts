@@ -13,6 +13,7 @@ import { DeskCursorGuide } from './deskTour';
 import { foley } from './sound';
 import {
   BIO_LINK_REGIONS,
+  dismissPhoneFaceTimeNotif,
   LAPTOP_PROJECT_REGIONS,
   PHONE_NOTIF_REGIONS,
   type ClickableRegion,
@@ -443,9 +444,9 @@ canvas.addEventListener('pointerup', (e) => {
     } else if (linkHit.action === 'gmail') {
       iphoneGmail.open();
     } else if (linkHit.action === 'facetime') {
-      foley.playTap(1180);
-      window.setTimeout(() => foley.playTap(1480), 140);
-      showDeskToast('FaceTime — Calling lilienne back... 📞');
+      dismissPhoneFaceTimeNotif();
+      foley.playTap(980);
+      showDeskToast('FaceTime — Missed call cleared');
     } else if (linkHit.action === 'resume') {
       setActiveTarget('laptop');
       laptopChrome.selectTab('resume');

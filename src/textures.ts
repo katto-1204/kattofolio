@@ -2193,6 +2193,21 @@ export const LAPTOP_PROJECT_REGIONS: ClickableRegion[] = [
   { uMin: 0.05, uMax: 0.95, vMin: 0.05, vMax: 0.21, label: 'CETSO Voting', href: 'https://cetso-voting.vercel.app/' },
 ];
 
+let faceTimeDismissed = false;
+let redrawPhoneLockscreen: (() => void) | null = null;
+
+export function dismissPhoneFaceTimeNotif() {
+  if (faceTimeDismissed) return;
+  faceTimeDismissed = true;
+  // Disable FaceTime hit region once dismissed
+  const ft = PHONE_NOTIF_REGIONS.find((r) => r.action === 'facetime');
+  if (ft) {
+    ft.vMin = -1;
+    ft.vMax = -1;
+  }
+  redrawPhoneLockscreen?.();
+}
+
 export const PHONE_NOTIF_REGIONS: ClickableRegion[] = [
   // Card 0: Messenger (lilienne — time-aware message) y=668..762 (v: 0.373..0.451)
   { uMin: 0.03, uMax: 0.97, vMin: 0.370, vMax: 0.455, label: 'Messenger (lilienne)', href: 'https://www.facebook.com/katto.jsx/' },
@@ -2460,15 +2475,15 @@ export function createPhoneScreenTexture(): THREE.CanvasTexture {
     const lilMsg = getLilienneText();
 
     // Helper: authentic iOS 26 Liquid Glass rounded card (frosted dark-refractive glass + top specular caustic sheen + luminous white rim)
-    const drawLiquidGlassCard = (x: number, y: number, w: number, h: number, r = 28) => {
+    const drawLiquidGlassCard = (x: number, y: number, w: number, h: number, r = 28, glow = false) => {
       ctx.save();
-      ctx.shadowColor = 'rgba(0, 0, 0, 0.32)';
-      ctx.shadowBlur = 18;
-      ctx.shadowOffsetY = 6;
+      ctx.shadowColor = glow ? 'rgba(66, 133, 244, 0.45)' : 'rgba(0, 0, 0, 0.32)';
+      ctx.shadowBlur = glow ? 22 : 18;
+      ctx.shadowOffsetY = glow ? 2 : 6;
       const glassGrad = ctx.createLinearGradient(x, y, x, y + h);
-      glassGrad.addColorStop(0, 'rgba(28, 36, 52, 0.52)');
-      glassGrad.addColorStop(0.5, 'rgba(18, 24, 36, 0.44)');
-      glassGrad.addColorStop(1, 'rgba(24, 32, 46, 0.50)');
+      glassGrad.addColorStop(0, glow ? 'rgba(34, 42, 62, 0.60)' : 'rgba(28, 36, 52, 0.52)');
+      glassGrad.addColorStop(0.5, glow ? 'rgba(22, 28, 44, 0.54)' : 'rgba(18, 24, 36, 0.44)');
+      glassGrad.addColorStop(1, glow ? 'rgba(30, 36, 56, 0.58)' : 'rgba(24, 32, 46, 0.50)');
       ctx.fillStyle = glassGrad;
       ctx.beginPath();
       ctx.roundRect(x, y, w, h, r);
@@ -2481,22 +2496,50 @@ export function createPhoneScreenTexture(): THREE.CanvasTexture {
       ctx.roundRect(x, y, w, h, r);
       ctx.clip();
       const topSheen = ctx.createLinearGradient(x, y, x, y + 24);
-      topSheen.addColorStop(0, 'rgba(255, 255, 255, 0.28)');
+      topSheen.addColorStop(0, glow ? 'rgba(255, 255, 255, 0.34)' : 'rgba(255, 255, 255, 0.28)');
       topSheen.addColorStop(1, 'rgba(255, 255, 255, 0)');
       ctx.fillStyle = topSheen;
       ctx.fillRect(x, y, w, 24);
       ctx.restore();
 
-      // Crisp specular Liquid Glass rim border
-      const rimGrad = ctx.createLinearGradient(x, y, x + w, y + h);
-      rimGrad.addColorStop(0, 'rgba(255, 255, 255, 0.72)');
-      rimGrad.addColorStop(0.5, 'rgba(255, 255, 255, 0.32)');
-      rimGrad.addColorStop(1, 'rgba(255, 255, 255, 0.58)');
-      ctx.strokeStyle = rimGrad;
-      ctx.lineWidth = 1.6;
-      ctx.beginPath();
-      ctx.roundRect(x, y, w, h, r);
-      ctx.stroke();
+      if (glow) {
+        // Luminous glowing line border around Gmail card to signify "tap to open!"
+        const glowGrad = ctx.createLinearGradient(x, y, x + w, y + h);
+        glowGrad.addColorStop(0, '#60a5fa');
+        glowGrad.addColorStop(0.32, '#f87171');
+        glowGrad.addColorStop(0.66, '#fbbf24');
+        glowGrad.addColorStop(1, '#34d399');
+
+        ctx.save();
+        ctx.shadowColor = 'rgba(248, 113, 113, 0.78)';
+        ctx.shadowBlur = 16;
+        ctx.strokeStyle = glowGrad;
+        ctx.lineWidth = 3.2;
+        ctx.beginPath();
+        ctx.roundRect(x, y, w, h, r);
+        ctx.stroke();
+
+        // Crisp inner bright specular rim line
+        ctx.shadowColor = 'rgba(96, 165, 250, 0.75)';
+        ctx.shadowBlur = 8;
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.86)';
+        ctx.lineWidth = 1.25;
+        ctx.beginPath();
+        ctx.roundRect(x + 1.5, y + 1.5, w - 3, h - 3, r - 1.5);
+        ctx.stroke();
+        ctx.restore();
+      } else {
+        // Crisp specular Liquid Glass rim border
+        const rimGrad = ctx.createLinearGradient(x, y, x + w, y + h);
+        rimGrad.addColorStop(0, 'rgba(255, 255, 255, 0.72)');
+        rimGrad.addColorStop(0.5, 'rgba(255, 255, 255, 0.32)');
+        rimGrad.addColorStop(1, 'rgba(255, 255, 255, 0.58)');
+        ctx.strokeStyle = rimGrad;
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.roundRect(x, y, w, h, r);
+        ctx.stroke();
+      }
       ctx.restore();
     };
 
@@ -2673,7 +2716,8 @@ export function createPhoneScreenTexture(): THREE.CanvasTexture {
     ];
 
     glassNotifs.forEach((n) => {
-      drawLiquidGlassCard(24, n.y, W - 48, n.h, 28);
+      if (n.kind === 'facetime' && faceTimeDismissed) return;
+      drawLiquidGlassCard(24, n.y, W - 48, n.h, 28, n.kind === 'gmail');
       drawNotifIcon(n.kind, 42, n.y + (n.h - 48) / 2, 48);
 
       ctx.save();
@@ -2757,6 +2801,11 @@ export function createPhoneScreenTexture(): THREE.CanvasTexture {
   let loadedCrown: HTMLImageElement | null = null;
   drawLockscreen(null, null);
   const tex = toTexture(c);
+
+  redrawPhoneLockscreen = () => {
+    drawLockscreen(loadedWall, loadedCrown);
+    tex.needsUpdate = true;
+  };
 
   const wall = new Image();
   wall.crossOrigin = 'anonymous';
