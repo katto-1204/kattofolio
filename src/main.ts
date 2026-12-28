@@ -581,7 +581,7 @@ function animate() {
   const isId = activeTarget === 'idcard';
 
   const idCleared = rig.idCardGroup.position.x < -3.65;
-  const folderClosed = rig.folderCoverPivot.rotation.x < 0.1;
+  const folderClosed = rig.folderCoverPivot.rotation.x < 0.22;
   const laptopClosed = rig.laptopLidPivot.rotation.x > -0.1;
 
   // 1. Studio Credential ID Card:
@@ -612,8 +612,8 @@ function animate() {
   rig.idCardPivot.rotation.y = idFlipProgress * Math.PI;
   rig.idCardPivot.rotation.x = -Math.PI / 2 + flipArc * 0.16;
 
-  // 2. Folder position & cover flip (with subtle peek-open reaction on hover!):
-  const folderHoverPeek = activeTarget === null && hoveredTarget === 'folder' && idCleared === false ? 0.14 : 0;
+  // 2. Folder position & cover flip (subtle hover peek stays strictly below folderClosed threshold 0.22 — zero oscillation!):
+  const folderHoverPeek = activeTarget === null && hoveredTarget === 'folder' ? 0.065 : 0;
   const targetFolderCoverRot = isFolder && idCleared ? 2.75 : folderHoverPeek;
   rig.folderCoverPivot.rotation.x = THREE.MathUtils.lerp(
     rig.folderCoverPivot.rotation.x,
