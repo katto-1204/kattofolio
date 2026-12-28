@@ -186,12 +186,14 @@ function drawFrontCanvas(
   ctx.restore();
   ctx.restore();
 
-  // Bottom Editorial Identity Plate
-  ctx.textAlign = 'left';
+  // Bottom Editorial Identity Plate — right-aligned stacked crimson role lines!
+  ctx.textAlign = 'right';
   ctx.textBaseline = 'alphabetic';
-  ctx.font = '700 27px "Space Mono", monospace';
+  ctx.font = '700 26px "Space Mono", monospace';
   ctx.fillStyle = PALETTE.bright;
-  ctx.fillText('FULL-STACK ENGINEER  ×  VISUAL DESIGNER', 82, H - 506, W - 164);
+  ctx.fillText('FULL-STACK ENGINEER', W - 82, H - 534);
+  ctx.fillText('VISUAL DESIGNER', W - 82, H - 500);
+  ctx.textAlign = 'left';
 
   // Custom Metal/Y2K CATHERINE ARNADO Wordmark PNG (large, bold, cleanly above barcode with zero overlap!)
   if (wordmark && wordmark.naturalWidth > 0) {
