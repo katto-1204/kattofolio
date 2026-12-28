@@ -124,6 +124,7 @@ let hoveredTarget: InteractiveTarget = null;
 let hoveredSheet: FolderSheetId | null = null;
 let activeSheet: FolderSheetId | null = null;
 let idCardFlipped = false;
+let laptopOpenElapsed = 0;
 
 // Studio lighting presets toggled via the Macro Pad LIGHT key
 const LIGHT_MODES = [
@@ -186,6 +187,7 @@ function setActiveTarget(target: InspectableTarget) {
   const prev = activeTarget;
   if (target !== 'idcard') idCardFlipped = false;
   if (target !== 'folder') activeSheet = null;
+  if (target === 'laptop' && prev !== 'laptop') laptopOpenElapsed = 0;
   activeTarget = target;
   isCameraTransitioning = true;
 
@@ -460,12 +462,39 @@ function animate() {
   const damp = 1 - Math.exp(-7.0 * dt);
   const hoverDamp = 1 - Math.exp(-11.0 * dt);
 
+  // Cinematic 3-Stage MacBook Opening Showcase (just like reference video:
+  //   0.00-0.85s: Hold overhead to showcase the sticker-bombed lid as folder slides away
+  //   0.85-1.75s: Sweep dramatically around the left/side angle as the lid swings open!
+  //   1.75s+:     Glide cleanly straight-on in front of the live Chrome screen!)
+  const isLaptopActive = activeTarget === 'laptop';
+  if (isLaptopActive) {
+    laptopOpenElapsed += dt;
+    if (laptopOpenElapsed < 0.85) {
+      // Stage 1: Overhead sticker-lid showcase
+      desiredCamPos.set(-0.22, 7.6, 0.85);
+      desiredTarget.set(-0.22, 0.1, 0.0);
+      isCameraTransitioning = true;
+    } else if (laptopOpenElapsed < 1.72) {
+      // Stage 2: Dramatic diagonal side-angle sweep showing off opening lid & glowing keyboard!
+      desiredCamPos.set(-4.35, 5.25, 2.55);
+      desiredTarget.set(-0.1, 0.72, -0.15);
+      isCameraTransitioning = true;
+    } else if (laptopOpenElapsed < 2.65) {
+      // Stage 3: Settle straight-on into the live Chrome browser view
+      desiredCamPos.copy(FOCUS_VIEWS.laptop.pos);
+      desiredTarget.copy(FOCUS_VIEWS.laptop.target);
+      isCameraTransitioning = true;
+    }
+  }
+
   // Camera transition or gentle living studio parallax when idle
   if (isCameraTransitioning) {
     controls.enabled = false;
-    camera.position.lerp(desiredCamPos, damp);
-    controls.target.lerp(desiredTarget, damp);
+    const camDamp = isLaptopActive ? 1 - Math.exp(-4.6 * dt) : damp;
+    camera.position.lerp(desiredCamPos, camDamp);
+    controls.target.lerp(desiredTarget, camDamp);
     if (
+      (!isLaptopActive || laptopOpenElapsed >= 2.65) &&
       camera.position.distanceTo(desiredCamPos) < 0.04 &&
       controls.target.distanceTo(desiredTarget) < 0.04
     ) {
@@ -534,10 +563,10 @@ function animate() {
   }
 
   // 3. Laptop lid, backlit keyboard, pulsing power LED, and dynamic screen PointLight spill:
-  //    - Opening laptop -> wait until folder has slid clear of the lid!
+  //    - Opening laptop -> wait until folder has slid clear AND brief sticker-lid showcase beat finishes!
   const folderClearedLaptop = !folderRoot || folderRoot.position.x < -3.8;
-  const openLidNow = isLaptop && folderClearedLaptop;
-  rig.laptopLidPivot.rotation.x = THREE.MathUtils.lerp(rig.laptopLidPivot.rotation.x, openLidNow ? -1.82 : 0, damp);
+  const openLidNow = isLaptop && folderClearedLaptop && laptopOpenElapsed >= 0.82;
+  rig.laptopLidPivot.rotation.x = THREE.MathUtils.lerp(rig.laptopLidPivot.rotation.x, openLidNow ? -1.82 : 0, damp * 0.82);
   rig.laptopScreenMat.emissiveIntensity = THREE.MathUtils.lerp(
     rig.laptopScreenMat.emissiveIntensity,
     openLidNow ? 0.94 : 0.0,
@@ -653,8 +682,8 @@ function animate() {
   controls.update();
   renderer.render(scene, camera);
 
-  // Sync live interactive Chrome Browser overlay AFTER camera/controls update (zero 1-frame lag!)
-  const showChrome = isLaptop && rig.laptopLidPivot.rotation.x < -1.55;
+  // Sync live interactive Chrome Browser overlay AFTER camera/controls update & showcase sweep settles!
+  const showChrome = isLaptop && laptopOpenElapsed >= 2.05 && rig.laptopLidPivot.rotation.x < -1.55;
   laptopChrome.setOpen(showChrome);
   if (showChrome) {
     camera.updateMatrixWorld();

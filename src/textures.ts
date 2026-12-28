@@ -1858,6 +1858,84 @@ export function createCanTopTexture(opened = false): THREE.CanvasTexture {
   return toTexture(c);
 }
 
+/** Glossy Vinyl GitHub Contributions Heatmap Sticker for MacBook Lid (@katto-1204) */
+export function createGitHubContribStickerTexture(): THREE.CanvasTexture {
+  const W = 768;
+  const H = 256;
+  const [c, ctx] = makeCanvas(W, H);
+
+  // Crisp white vinyl die-cut border
+  ctx.fillStyle = '#f4f4f5';
+  ctx.beginPath();
+  ctx.roundRect(4, 4, W - 8, H - 8, 22);
+  ctx.fill();
+
+  // Authentic GitHub Dark Dimmed card interior
+  ctx.fillStyle = '#0d1117';
+  ctx.beginPath();
+  ctx.roundRect(14, 14, W - 28, H - 28, 16);
+  ctx.fill();
+
+  ctx.strokeStyle = 'rgba(240, 246, 252, 0.14)';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  // Header row: @katto-1204 + active streak badge
+  ctx.fillStyle = '#e6edf3';
+  ctx.font = '800 22px "JetBrains Mono", monospace';
+  ctx.textAlign = 'left';
+  ctx.fillText('github.com/katto-1204', 36, 52);
+
+  ctx.fillStyle = '#39d353';
+  ctx.font = '700 18px "JetBrains Mono", monospace';
+  ctx.textAlign = 'right';
+  ctx.fillText('● 2026 CONTRIBUTIONS', W - 36, 52);
+
+  // 7 rows × 32 cols authentic GitHub green contribution heatmap
+  const palette = ['#161b22', '#0e4429', '#006d32', '#26a641', '#39d353'];
+  const cols = 32;
+  const rows = 7;
+  const cell = 16;
+  const gap = 5.5;
+  const gridW = cols * (cell + gap) - gap;
+  const startX = (W - gridW) / 2;
+  const startY = 72;
+
+  for (let col = 0; col < cols; col++) {
+    for (let row = 0; row < rows; row++) {
+      const hash = Math.sin(col * 12.9898 + row * 78.233) * 43758.5453;
+      const r = hash - Math.floor(hash);
+      const boost = col > 20 ? 0.24 : col > 10 ? 0.12 : 0;
+      const v = r + boost;
+      const lvl = v > 0.88 ? 4 : v > 0.68 ? 3 : v > 0.48 ? 2 : v > 0.28 ? 1 : 0;
+
+      ctx.fillStyle = palette[lvl];
+      ctx.beginPath();
+      ctx.roundRect(startX + col * (cell + gap), startY + row * (cell + gap), cell, cell, 3.5);
+      ctx.fill();
+    }
+  }
+
+  // Footer legend: Less [][][][][] More
+  ctx.textAlign = 'left';
+  ctx.fillStyle = '#8b949e';
+  ctx.font = '600 14px "JetBrains Mono", monospace';
+  ctx.fillText('SHIPPED DAILY · DAVAO, PH', 36, H - 26);
+
+  ctx.textAlign = 'right';
+  ctx.fillText('More', W - 36, H - 26);
+  palette.forEach((col, i) => {
+    ctx.fillStyle = col;
+    ctx.beginPath();
+    ctx.roundRect(W - 166 + i * 16, H - 38, 12, 12, 2.5);
+    ctx.fill();
+  });
+  ctx.fillStyle = '#8b949e';
+  ctx.fillText('Less', W - 176, H - 26);
+
+  return toTexture(c);
+}
+
 /** Layered espresso & milk gradient for iced coffee cup side */
 export function createCoffeeSideTexture(): THREE.CanvasTexture {
   const [c, ctx] = makeCanvas(512, 512);
