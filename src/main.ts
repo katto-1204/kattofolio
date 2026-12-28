@@ -644,9 +644,9 @@ function animate() {
   rig.idCardPivot.rotation.y = idFlipProgress * Math.PI;
   rig.idCardPivot.rotation.x = -Math.PI / 2 + flipArc * 0.16;
 
-  // 2. Folder position & cover flip (cover ONLY peeks/opens AFTER ID has moved completely clear; opens flat at 3.04 rad!)
+  // 2. Folder position & cover flip (cover ONLY peeks/opens AFTER ID has moved completely clear; opens flat onto desk at 3.16 rad!)
   const folderHoverPeek = isFolderHovered && idCleared ? 0.08 : 0;
-  const targetFolderCoverRot = isFolder && idCleared ? 3.04 : folderHoverPeek;
+  const targetFolderCoverRot = isFolder && idCleared ? 3.16 : folderHoverPeek;
   rig.folderCoverPivot.rotation.x = THREE.MathUtils.lerp(
     rig.folderCoverPivot.rotation.x,
     targetFolderCoverRot,
@@ -705,14 +705,14 @@ function animate() {
     const rawP = THREE.MathUtils.clamp((folderScroll - idx * 0.055) / 0.89, 0, 1);
     const sEase = rawP * rawP * (3 - 2 * rawP);
 
-    // Stay strictly BELOW bioSheetMesh (y=0.332) while sliding underneath it, then settle cleanly atop the open lower flap!
-    const clearOfBio = THREE.MathUtils.smoothstep(sEase, 0.58, 0.92);
+    // Stay strictly BELOW bioSheetMesh (y=0.332) while sliding underneath it, then settle cleanly ON TOP of the flat open lower flap!
+    const clearOfBio = THREE.MathUtils.smoothstep(sEase, 0.54, 0.88);
     const spreadX = THREE.MathUtils.lerp(s.restPos.x, fanXs[idx] ?? s.restPos.x, sEase);
     const spreadY =
       THREE.MathUtils.lerp(s.restPos.y, 0.30, sEase * (1 - clearOfBio)) +
-      clearOfBio * (0.42 + idx * 0.012 - s.restPos.y) +
+      clearOfBio * (0.45 + idx * 0.014 - s.restPos.y) +
       (isHov && clearOfBio > 0.5 ? 0.05 : 0);
-    const spreadZ = THREE.MathUtils.lerp(s.restPos.z, 2.72, sEase) - (isHov ? (sEase > 0.2 ? 0.14 : 0.18) : 0);
+    const spreadZ = THREE.MathUtils.lerp(s.restPos.z, 2.74, sEase) - (isHov ? (sEase > 0.2 ? 0.14 : 0.18) : 0);
     const spreadRot = THREE.MathUtils.lerp(s.restRotZ, fanRots[idx] ?? 0, sEase);
     const spreadScale = THREE.MathUtils.lerp(1.0, 1.08, clearOfBio);
 
