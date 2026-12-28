@@ -1311,7 +1311,7 @@ export function createNoteSheetTexture(_bgColor: string, title: string, _lines: 
       ctx.fillText('Experience', 46, 118);
       ctx.restore();
 
-      // 5 Full-Height Vibrant Gradient Fade-Out Experience Banners (100% dedicated to Catherine's real experiences!)
+      // 6 Full-Height Vibrant Gradient Fade-Out Experience Banners (HCDC ITS & GDG Davao cleanly separated!)
       const banners = [
         {
           title: 'Freelance Full-Stack & AI Dev',
@@ -1324,7 +1324,7 @@ export function createNoteSheetTexture(_bgColor: string, title: string, _lines: 
           titleCol: '#db2777',
           subCol: '#be185d',
           detailCol: '#14532d',
-          w: 668,
+          w: 676,
         },
         {
           title: 'Creatives Manager · CETSO',
@@ -1350,40 +1350,53 @@ export function createNoteSheetTexture(_bgColor: string, title: string, _lines: 
           titleCol: '#3d2b06',
           subCol: '#5c4009',
           detailCol: '#453008',
-          w: 656,
+          w: 676,
         },
         {
           title: 'Builder · For Girls Who Build PH',
           sub: '2024 – ',
           subBold: '2026',
-          detail: 'Verified Builder #FGWB-34799 · Shipped Web & AI Products',
+          detail: 'Verified Builder #FGWB-34799 · Shipped Web & AI Apps',
           cStart: '#fb7185',
           cMid: '#fda4af',
           cEnd: 'rgba(253, 164, 175, 0.12)',
           titleCol: '#881337',
           subCol: '#9f1239',
           detailCol: '#4c0519',
-          w: 664,
+          w: 676,
         },
         {
-          title: 'Tech Builder · HCDC ITS & GDG',
+          title: 'Tech Builder · HCDC ITS',
           sub: '2023 – ',
           subBold: 'Ongoing',
-          detail: 'DICE DS4 Hackathon Champion (1st-Timer) · Community Builds',
+          detail: 'DICE DS4 Hackathon Champion (1st-Timer) · Media Creative',
           cStart: '#38bdf8',
           cMid: '#7dd3fc',
           cEnd: 'rgba(125, 211, 252, 0.12)',
           titleCol: '#0c4a6e',
           subCol: '#0369a1',
           detailCol: '#082f49',
-          w: 660,
+          w: 676,
+        },
+        {
+          title: 'GDG Davao · Google Dev Groups',
+          sub: '2024 – ',
+          subBold: 'Ongoing',
+          detail: 'Community Builder · Google I/O Extended Davao',
+          cStart: '#a78bfa',
+          cMid: '#c4b5fd',
+          cEnd: 'rgba(196, 181, 253, 0.14)',
+          titleCol: '#3b0764',
+          subCol: '#581c87',
+          detailCol: '#2e1065',
+          w: 676,
         },
       ];
 
       banners.forEach((b, idx) => {
         const bx = 46;
-        const by = 166 + idx * 162;
-        const bh = 142;
+        const by = 152 + idx * 138;
+        const bh = 122;
 
         const g = ctx.createLinearGradient(bx, by, bx + b.w, by);
         g.addColorStop(0, b.cStart);
@@ -1394,19 +1407,19 @@ export function createNoteSheetTexture(_bgColor: string, title: string, _lines: 
 
         ctx.textAlign = 'left';
         ctx.fillStyle = b.titleCol;
-        ctx.font = '800 31px "Manrope", sans-serif';
-        ctx.fillText(b.title, bx + 24, by + 48);
+        ctx.font = '800 28px "Manrope", sans-serif';
+        ctx.fillText(b.title, bx + 22, by + 42, b.w - 36);
 
         ctx.fillStyle = b.subCol;
-        ctx.font = 'italic 500 22px "Manrope", sans-serif';
-        ctx.fillText(b.sub, bx + 24, by + 82);
+        ctx.font = 'italic 500 20px "Manrope", sans-serif';
+        ctx.fillText(b.sub, bx + 22, by + 72);
         const w1 = ctx.measureText(b.sub).width;
-        ctx.font = 'italic 800 22px "Manrope", sans-serif';
-        ctx.fillText(b.subBold, bx + 24 + w1, by + 82);
+        ctx.font = 'italic 800 20px "Manrope", sans-serif';
+        ctx.fillText(b.subBold, bx + 22 + w1, by + 72);
 
         ctx.fillStyle = b.detailCol;
-        ctx.font = '600 18.5px "Manrope", sans-serif';
-        ctx.fillText(b.detail, bx + 24, by + 116);
+        ctx.font = '600 17.5px "Manrope", sans-serif';
+        ctx.fillText(b.detail, bx + 22, by + 102, b.w - 36);
       });
     } else if (key.includes('org')) {
       // =========================================================================
