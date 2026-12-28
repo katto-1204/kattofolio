@@ -269,14 +269,14 @@ export function createFolderCoverTexture(): THREE.CanvasTexture {
     ctx.font = '700 17px "Space Mono", monospace';
     ctx.fillText('FULL-STACK DEVELOPER  ×  AI ENGINEER  ×  VISUAL DESIGNER', W / 2, H - 56);
 
-    // 4. Center Custom Chrome CATHERINE ARNADO Wordmark PNG/WebP (crisp, zero glow)
+    // 4. Center Custom Arched PORTFOLIO Wordmark PNG (crisp, centered inside obsidian hourglass!)
     if (wordmark) {
-      const maxW = 790;
-      const maxH = 540;
+      const maxW = 680;
+      const maxH = 380;
       const sc = Math.min(maxW / wordmark.width, maxH / wordmark.height);
       const dw = wordmark.width * sc;
       const dh = wordmark.height * sc;
-      ctx.drawImage(wordmark, (W - dw) / 2, (H - dh) / 2 + 12, dw, dh);
+      ctx.drawImage(wordmark, (W - dw) / 2, (H - dh) / 2 + 8, dw, dh);
     }
   };
 
@@ -289,7 +289,7 @@ export function createFolderCoverTexture(): THREE.CanvasTexture {
     drawFolderBase(wm);
     tex.needsUpdate = true;
   };
-  wm.src = '/catherinehero.webp';
+  wm.src = '/portfolio-wordmark.png';
 
   return tex;
 }
