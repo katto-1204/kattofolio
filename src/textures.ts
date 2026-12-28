@@ -1725,29 +1725,37 @@ export function createBioSheetTexture(): THREE.CanvasTexture {
     ctx.fillText(line, rx, 224 + i * 48);
   });
 
-  // Clickable buttons on the bio sheet — EXACT UV coordinates preserved for main.ts!
+  // Clickable buttons on the bio sheet — matched by BIO_LINK_REGIONS!
   ctx.save();
+  // Red button: See my full portfolio -> (x: 84..384, y: 550..598)
   ctx.fillStyle = 'rgba(220, 38, 38, 0.12)';
   ctx.beginPath();
-  ctx.roundRect(108, 550, 200, 48, 10);
+  ctx.roundRect(84, 550, 300, 48, 10);
   ctx.fill();
   ctx.strokeStyle = 'rgba(220, 38, 38, 0.65)';
   ctx.lineWidth = 2.2;
   ctx.stroke();
 
+  // Blue button: Résumé -> (x: 408..598, y: 550..598)
   ctx.fillStyle = 'rgba(37, 99, 235, 0.10)';
   ctx.beginPath();
-  ctx.roundRect(334, 550, 236, 48, 10);
+  ctx.roundRect(408, 550, 190, 48, 10);
   ctx.fill();
   ctx.strokeStyle = 'rgba(37, 99, 235, 0.65)';
   ctx.lineWidth = 2.2;
   ctx.stroke();
 
   ctx.fillStyle = '#141316';
-  ctx.font = '700 34px "Caveat", cursive';
+  ctx.font = '700 32px "Caveat", cursive';
   ctx.textAlign = 'center';
-  ctx.fillText('résumé →', 108 + 100, 585);
-  ctx.fillText('contact me →', 334 + 118, 585);
+  ctx.fillText('see my full portfolio →', 84 + 150, 584);
+  ctx.fillText('résumé →', 408 + 95, 584);
+
+  // Cute handwritten side note beside the blue résumé button!
+  ctx.fillStyle = 'rgba(37, 99, 235, 0.82)';
+  ctx.font = '600 25px "Caveat", cursive';
+  ctx.textAlign = 'left';
+  ctx.fillText('← (or pick up the flashdrive!)', 612, 582);
   ctx.restore();
 
   const tex = toTexture(c);
@@ -2073,7 +2081,7 @@ export interface ClickableRegion {
   vMax: number;
   label: string;
   href?: string;
-  action?: 'phone' | 'camera';
+  action?: 'phone' | 'camera' | 'resume';
 }
 
 export const LAPTOP_PROJECT_REGIONS: ClickableRegion[] = [
@@ -2094,8 +2102,8 @@ export const PHONE_NOTIF_REGIONS: ClickableRegion[] = [
 ];
 
 export const BIO_LINK_REGIONS: ClickableRegion[] = [
-  { uMin: 0.1, uMax: 0.31, vMin: 0.15, vMax: 0.25, label: 'Résumé', href: 'https://kattojsx.vercel.app/resume' },
-  { uMin: 0.32, uMax: 0.56, vMin: 0.15, vMax: 0.25, label: 'Contact Me', action: 'phone' },
+  { uMin: 0.08, uMax: 0.38, vMin: 0.15, vMax: 0.25, label: 'Full Portfolio', href: 'https://kattojsx.vercel.app' },
+  { uMin: 0.39, uMax: 0.59, vMin: 0.15, vMax: 0.25, label: 'Résumé', action: 'resume' },
 ];
 
 /** Laptop screen UI — 4 clickable projects directly on the 3D screen */

@@ -363,6 +363,9 @@ canvas.addEventListener('pointerup', (e) => {
       setActiveTarget('phone');
     } else if (linkHit.action === 'camera') {
       iphoneCamera.open();
+    } else if (linkHit.action === 'resume') {
+      setActiveTarget('laptop');
+      laptopChrome.selectTab('resume');
     }
     return;
   }
