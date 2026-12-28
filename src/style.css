@@ -1739,3 +1739,32 @@ body {
   opacity: 0;
   transform: translateY(10px);
 }
+
+/* ================= Subtle Top-Right Intro / Tour Replay Pill ================= */
+.replay-welcome-btn {
+  position: fixed;
+  top: 20px;
+  right: 112px;
+  z-index: 40;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 13px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(14, 14, 18, 0.72);
+  backdrop-filter: blur(10px);
+  color: rgba(244, 244, 245, 0.84);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease, transform 0.16s ease;
+}
+.replay-welcome-btn:hover {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.28);
+  color: #ffffff;
+  transform: translateY(-1px);
+}

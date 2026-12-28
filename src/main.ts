@@ -785,7 +785,12 @@ function animate() {
   }
 }
 
-function initDevWelcome() {
+const WELCOME_STORAGE_KEY = 'katto_welcome_seen_at';
+const WELCOME_COOLDOWN_MS = 10 * 60 * 1000; // 10 minutes
+let welcomeTimers: number[] = [];
+let welcomeBound = false;
+
+function initDevWelcome(forceShow = false) {
   const overlay = document.getElementById('dev-welcome') as HTMLDivElement | null;
   const skipBtn = document.getElementById('dev-skip') as HTMLButtonElement | null;
   const form = document.getElementById('dev-name-form') as HTMLFormElement | null;
@@ -795,16 +800,41 @@ function initDevWelcome() {
   const guestSpan = document.getElementById('dev-guest-name') as HTMLSpanElement | null;
   const noTourBtn = document.getElementById('dev-no-tour') as HTMLButtonElement | null;
   const yesTourBtn = document.getElementById('dev-yes-tour') as HTMLButtonElement | null;
+  const replayBtn = document.getElementById('replay-welcome-btn') as HTMLButtonElement | null;
   if (!overlay || !form || !input || !messagesWrap || !guestSpan || !noTourBtn || !yesTourBtn) return;
 
   let guestName = 'friend';
-  overlay.hidden = false;
-  requestAnimationFrame(() => {
-    overlay.classList.add('visible');
-    input.focus();
-  });
+
+  const clearWelcomeTimers = () => {
+    welcomeTimers.forEach((id) => window.clearTimeout(id));
+    welcomeTimers = [];
+  };
+
+  const openWelcome = () => {
+    clearWelcomeTimers();
+    cursorGuide.endTour(false);
+    setActiveTarget(null);
+    form.hidden = false;
+    input.value = '';
+    messagesWrap.hidden = true;
+    if (typingEl) typingEl.hidden = true;
+    messagesWrap.querySelectorAll<HTMLElement>('[data-delay]').forEach((el) => el.classList.remove('show'));
+
+    overlay.classList.remove('leaving', 'visible');
+    overlay.hidden = false;
+    requestAnimationFrame(() => {
+      overlay.classList.add('visible');
+      input.focus();
+    });
+  };
 
   const closeWelcome = (startTour = false) => {
+    clearWelcomeTimers();
+    try {
+      localStorage.setItem(WELCOME_STORAGE_KEY, String(Date.now()));
+    } catch {
+      // ignore storage quota/privacy errors
+    }
     overlay.classList.add('leaving');
     window.setTimeout(() => {
       overlay.hidden = true;
@@ -813,41 +843,71 @@ function initDevWelcome() {
     }, 420);
   };
 
-  skipBtn?.addEventListener('click', () => closeWelcome(false));
-  noTourBtn.addEventListener('click', () => {
-    foley.playTap(880);
-    closeWelcome(false);
-  });
-  yesTourBtn.addEventListener('click', () => {
-    foley.playTap(1080);
-    closeWelcome(true);
-  });
-
-  form.addEventListener('submit', (e) => {
-    e.preventDefault();
-    guestName = input.value.trim() || 'friend';
-    guestSpan.textContent = guestName;
-    foley.playTap(980);
-
-    form.hidden = true;
-    messagesWrap.hidden = false;
-    if (typingEl) typingEl.hidden = false;
-
-    const items = messagesWrap.querySelectorAll<HTMLElement>('[data-delay]');
-    let maxDelay = 0;
-    items.forEach((el) => {
-      const delay = Number(el.dataset.delay || 0);
-      if (delay > maxDelay) maxDelay = delay;
-      window.setTimeout(() => {
-        el.classList.add('show');
-        if (el.classList.contains('dev-bubble')) foley.playTap(820);
-      }, delay);
+  if (!welcomeBound) {
+    welcomeBound = true;
+    replayBtn?.addEventListener('click', () => {
+      foley.playTap(980);
+      openWelcome();
+    });
+    skipBtn?.addEventListener('click', () => closeWelcome(false));
+    noTourBtn.addEventListener('click', () => {
+      foley.playTap(880);
+      closeWelcome(false);
+    });
+    yesTourBtn.addEventListener('click', () => {
+      foley.playTap(1080);
+      closeWelcome(true);
     });
 
-    window.setTimeout(() => {
-      if (typingEl) typingEl.hidden = true;
-    }, Math.max(0, maxDelay - 260));
-  });
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      clearWelcomeTimers();
+      guestName = input.value.trim() || 'friend';
+      guestSpan.textContent = guestName;
+      foley.playTap(980);
+
+      form.hidden = true;
+      messagesWrap.hidden = false;
+      if (typingEl) typingEl.hidden = false;
+
+      const items = messagesWrap.querySelectorAll<HTMLElement>('[data-delay]');
+      let maxDelay = 0;
+      items.forEach((el) => {
+        const delay = Number(el.dataset.delay || 0);
+        if (delay > maxDelay) maxDelay = delay;
+        welcomeTimers.push(
+          window.setTimeout(() => {
+            el.classList.add('show');
+            if (el.classList.contains('dev-bubble')) foley.playTap(820);
+          }, delay)
+        );
+      });
+
+      welcomeTimers.push(
+        window.setTimeout(() => {
+          if (typingEl) typingEl.hidden = true;
+        }, Math.max(0, maxDelay - 260))
+      );
+    });
+  }
+
+  // Skip auto-opening if the same visitor saw it within the last 10 minutes
+  let recentlySeen = false;
+  if (!forceShow) {
+    try {
+      const lastSeen = Number(localStorage.getItem(WELCOME_STORAGE_KEY) || '0');
+      recentlySeen = lastSeen > 0 && Date.now() - lastSeen < WELCOME_COOLDOWN_MS;
+    } catch {
+      recentlySeen = false;
+    }
+  }
+
+  if (recentlySeen) {
+    cursorGuide.enableCursorFollow();
+    return;
+  }
+
+  openWelcome();
 }
 
 async function init() {

@@ -1862,17 +1862,8 @@ export function createBioSheetTexture(): THREE.CanvasTexture {
     ctx.fillText(line, rx, 134 + i * 29);
   });
 
-  // 5. BOTTOM-LEFT (under Polaroid): "goals:" with mint highlighter wash
-  drawWash(50, 398, 120, 30, 'rgba(134, 212, 174, 0.45)');
-  ctx.fillStyle = '#141316';
-  ctx.font = '700 32px "Caveat", cursive';
-  ctx.fillText('goals:', 64, 423);
-  drawCheckItem(60, 460, 'be a great software engineer', 25);
-  drawCheckItem(60, 492, 'grow my design brand', 25);
-  drawCheckItem(60, 524, 'travel, and enjoy life ♡', 25);
-
-  // 6. BOTTOM-RIGHT: "when i'm not coding..." (pink highlighter wash, "i dance" — NO overthink!)
-  const wx = 362;
+  // 5. BOTTOM: "when i'm not coding..." (pink highlighter wash, "i dance" — clean airy layout!)
+  const wx = 86;
   drawWash(wx - 8, 412, 286, 32, 'rgba(244, 164, 172, 0.52)');
   ctx.fillStyle = '#141316';
   ctx.font = '700 32px "Caveat", cursive';
@@ -1882,9 +1873,9 @@ export function createBioSheetTexture(): THREE.CanvasTexture {
   drawCheckItem(wx + 8, 540, 'i listen to music', 26);
   drawCheckItem(wx + 8, 572, 'i dance', 26);
 
-  // Cute hand-drawn headphones + music note doodle on right!
+  // Cute hand-drawn headphones + music note doodle beside the checklist!
   ctx.save();
-  ctx.translate(788, 476);
+  ctx.translate(546, 476);
   ctx.strokeStyle = '#18181b';
   ctx.lineWidth = 3;
   // Headband arc
