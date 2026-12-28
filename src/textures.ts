@@ -1315,7 +1315,7 @@ export function createNoteSheetTexture(_bgColor: string, title: string, _lines: 
       const banners = [
         {
           title: 'Freelance Full-Stack & AI Dev',
-          sub: '2024 – ',
+          sub: '2023 – ',
           subBold: 'Ongoing',
           detail: 'TunaEye Kiosk (CNN/YOLO) · CROSSCERT · Secret Santa 3D',
           cStart: '#4ade80',
