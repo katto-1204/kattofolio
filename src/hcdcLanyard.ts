@@ -409,9 +409,16 @@ export class HcdcVerletLanyard {
         this.tmpAnchor.z + restOff.z
       );
 
-      // Keep lanyard cleanly resting ON TOP of the Silver iPad Pro if the ID slides near it!
-      if (this.tmpTarget.x < -3.8 && this.tmpTarget.x > -6.35 && this.tmpTarget.z > -2.15 && this.tmpTarget.z < 0.05) {
-        this.tmpTarget.y = Math.max(this.tmpTarget.y, 0.22);
+      // Smoothly drape lanyard over the Silver iPad Pro footprint with soft feathered edges (zero hard step!)
+      const ipadHalfX = 1.04;
+      const ipadHalfZ = 0.76;
+      const dxIpad = Math.abs(this.tmpTarget.x - -5.06) - ipadHalfX;
+      const dzIpad = Math.abs(this.tmpTarget.z - -1.05) - ipadHalfZ;
+      const distOutside = Math.max(dxIpad, dzIpad);
+      if (distOutside < 0.35) {
+        const ramp = 1 - smoothstep(0.0, 0.35, Math.max(0, distOutside));
+        const ipadSurfaceY = 0.105 + this.minYs[i] * 0.5;
+        this.tmpTarget.y = Math.max(this.tmpTarget.y, THREE.MathUtils.lerp(this.minYs[i], ipadSurfaceY, ramp));
       }
 
       // Distance-based fabric drag: pinned ends track instantly, far arch trails lazily like real satin!
