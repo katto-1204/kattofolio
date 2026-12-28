@@ -637,10 +637,10 @@ export function buildDeskScene(scene: THREE.Scene, megadeskCallbacks: MegadeskCa
     new THREE.MeshStandardMaterial({
       map: createBioSheetTexture(),
       bumpMap: paperPhotoBump,
-      bumpScale: 0.024,
+      bumpScale: 0.042,
       normalMap: paperNormal,
-      normalScale: new THREE.Vector2(0.75, 0.75),
-      roughness: 0.93,
+      normalScale: new THREE.Vector2(1.05, 1.05),
+      roughness: 0.95,
     })
   );
   bioSheetMesh.rotation.x = -Math.PI / 2;

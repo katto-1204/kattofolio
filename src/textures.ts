@@ -1646,23 +1646,52 @@ export function createBioSheetTexture(): THREE.CanvasTexture {
   const renderBioCard = () => {
     ctx.clearRect(0, 0, W, H);
 
-    // 1. Crisp archival white cardstock with fine subtle grain
-    ctx.fillStyle = '#fcfcfd';
+    // 1. Rich tactile heavy cotton/archival paper stock (no line borders!)
+    const paperBase = ctx.createLinearGradient(0, 0, W, H);
+    paperBase.addColorStop(0, '#faf7f1');
+    paperBase.addColorStop(0.5, '#f7f3eb');
+    paperBase.addColorStop(1, '#f3eee4');
+    ctx.fillStyle = paperBase;
     ctx.fillRect(0, 0, W, H);
 
-    for (let i = 0; i < 4200; i++) {
-      ctx.fillStyle = i % 2 === 0 ? 'rgba(24,24,27,0.022)' : 'rgba(255,255,255,0.06)';
-      ctx.fillRect((i * 193) % W, (i * 311) % H, (i % 2) + 1, 1.5);
+    // Subtle organic cotton-rag tooth & fine pulp fibers
+    for (let i = 0; i < 11000; i++) {
+      const fx = (i * 197 + (i >> 3) * 29) % W;
+      const fy = (i * 313 + (i >> 2) * 17) % H;
+      ctx.fillStyle =
+        i % 4 === 0
+          ? 'rgba(92, 74, 52, 0.048)'
+          : i % 2 === 0
+            ? 'rgba(40, 32, 24, 0.028)'
+            : 'rgba(255, 255, 255, 0.14)';
+      ctx.fillRect(fx, fy, (i % 3) + 1, i % 5 === 0 ? 2.5 : 1.4);
     }
 
-    // Clean classic double border (outer slate + inner crisp black)
-    ctx.strokeStyle = '#94a3b8';
-    ctx.lineWidth = 2;
-    ctx.strokeRect(22, 22, W - 44, H - 44);
+    // Soft woven horizontal & vertical linen-cotton paper tooth micro-lines
+    ctx.strokeStyle = 'rgba(110, 92, 70, 0.024)';
+    ctx.lineWidth = 1;
+    for (let y = 0; y < H; y += 6) {
+      ctx.beginPath();
+      ctx.moveTo(0, y);
+      ctx.lineTo(W, y);
+      ctx.stroke();
+    }
 
-    ctx.strokeStyle = '#18181b';
-    ctx.lineWidth = 2.4;
-    ctx.strokeRect(36, 36, W - 72, H - 72);
+    // Tactile diagonal paper crease & soft center fold highlight
+    const crease = ctx.createLinearGradient(0, 0, W, H);
+    crease.addColorStop(0, 'rgba(0,0,0,0)');
+    crease.addColorStop(0.48, 'rgba(42, 32, 22, 0.042)');
+    crease.addColorStop(0.51, 'rgba(255, 255, 255, 0.16)');
+    crease.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = crease;
+    ctx.fillRect(0, 0, W, H);
+
+    // Subtle natural deckle-edge warmth vignette (no crisp line borders!)
+    const edgeVig = ctx.createRadialGradient(W / 2, H / 2, W * 0.34, W / 2, H / 2, W * 0.66);
+    edgeVig.addColorStop(0, 'rgba(0,0,0,0)');
+    edgeVig.addColorStop(1, 'rgba(96, 78, 56, 0.085)');
+    ctx.fillStyle = edgeVig;
+    ctx.fillRect(0, 0, W, H);
 
     // 2. LEFT COLUMN: Yellow starburst accent + Rounded-Square Portrait + "@katto.jsx · ENFJ"
     const photoX = 76;
