@@ -144,6 +144,9 @@ export class LaptopChromeController {
     new THREE.Vector3(2.21, -1.41, 0),
   ];
   private tmp = new THREE.Vector3();
+  private tmpCenter = new THREE.Vector3();
+  private tmpNormal = new THREE.Vector3();
+  private tmpToCam = new THREE.Vector3();
 
   constructor() {
     this.container = document.getElementById('laptop-browser') as HTMLDivElement;
@@ -304,6 +307,19 @@ export class LaptopChromeController {
     if (!this.isVisible) return;
 
     screenMesh.updateWorldMatrix(true, false);
+
+    // 3D Backface culling: hide HTML Chrome overlay when user orbits behind the laptop lid!
+    this.tmpCenter.set(0, 0, 0).applyMatrix4(screenMesh.matrixWorld);
+    this.tmpNormal.set(0, 0, 1).transformDirection(screenMesh.matrixWorld).normalize();
+    this.tmpToCam.subVectors(camera.position, this.tmpCenter).normalize();
+    if (this.tmpNormal.dot(this.tmpToCam) <= 0.06) {
+      this.container.style.visibility = 'hidden';
+      this.container.style.pointerEvents = 'none';
+      return;
+    }
+    this.container.style.visibility = '';
+    this.container.style.pointerEvents = '';
+
     const vw = window.innerWidth;
     const vh = window.innerHeight;
 
