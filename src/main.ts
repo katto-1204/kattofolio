@@ -644,7 +644,7 @@ function animate() {
       const fx = folderRoot.position.x;
       const fz = folderRoot.position.z;
       if (Math.abs(px - fx) < 2.12 && Math.abs(pz - fz) < 1.44) {
-        h = Math.max(h, folderClosed ? 0.69 : 0.38);
+        h = Math.max(h, folderClosed ? 0.49 : 0.24);
       }
     }
     // 2. MacBook Pro chassis
@@ -774,12 +774,12 @@ function animate() {
     const rawP = THREE.MathUtils.clamp((folderScroll - idx * 0.055) / 0.89, 0, 1);
     const sEase = rawP * rawP * (3 - 2 * rawP);
 
-    // Stay strictly BELOW bioSheetMesh (y=0.332) while sliding underneath it, then settle cleanly ON TOP of the flat open lower flap!
+    // Stay strictly BELOW bioSheetMesh (y=0.132) while sliding underneath it, then settle cleanly ON TOP of the flat open lower flap!
     const clearOfBio = THREE.MathUtils.smoothstep(sEase, 0.54, 0.88);
     const spreadX = THREE.MathUtils.lerp(s.restPos.x, fanXs[idx] ?? s.restPos.x, sEase);
     const spreadY =
-      THREE.MathUtils.lerp(s.restPos.y, 0.30, sEase * (1 - clearOfBio)) +
-      clearOfBio * (0.45 + idx * 0.014 - s.restPos.y) +
+      THREE.MathUtils.lerp(s.restPos.y, 0.105, sEase * (1 - clearOfBio)) +
+      clearOfBio * (0.24 + idx * 0.014 - s.restPos.y) +
       (isHov && clearOfBio > 0.5 ? 0.05 : 0);
     const spreadZ = THREE.MathUtils.lerp(s.restPos.z, 2.74, sEase) - (isHov ? (sEase > 0.2 ? 0.14 : 0.18) : 0);
     const spreadRot = THREE.MathUtils.lerp(s.restRotZ, fanRots[idx] ?? 0, sEase);

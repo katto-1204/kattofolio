@@ -432,7 +432,7 @@ export function buildDeskScene(scene: THREE.Scene, megadeskCallbacks: MegadeskCa
       x: -1.16,
       z: -0.62,
       rot: 0.02,
-      y: 0.268,
+      y: 0.068,
       bg: '#e4e4e7',
       title: 'experience',
       lines: [
@@ -452,7 +452,7 @@ export function buildDeskScene(scene: THREE.Scene, megadeskCallbacks: MegadeskCa
       x: 0.02,
       z: -0.66,
       rot: -0.03,
-      y: 0.288,
+      y: 0.088,
       bg: '#f4f4f5',
       title: 'organizations',
       lines: [
@@ -471,7 +471,7 @@ export function buildDeskScene(scene: THREE.Scene, megadeskCallbacks: MegadeskCa
       x: 1.18,
       z: -0.58,
       rot: -0.04,
-      y: 0.308,
+      y: 0.108,
       bg: '#fee2e2',
       title: 'school & certs',
       lines: [
@@ -567,23 +567,11 @@ export function buildDeskScene(scene: THREE.Scene, megadeskCallbacks: MegadeskCa
     roughness: 0.9,
   });
 
-  const folderBackFlap = new THREE.Mesh(makeRoundedSlab(4.14, 2.76, 0.068, 0.09), cardstockMat);
-  folderBackFlap.position.set(0, 0.044, 0.11);
+  const folderBackFlap = new THREE.Mesh(makeRoundedSlab(4.14, 2.76, 0.044, 0.09), cardstockMat);
+  folderBackFlap.position.set(0, 0.026, 0.11);
   folderBackFlap.castShadow = true;
   folderBackFlap.receiveShadow = true;
   folderGroup.add(folderBackFlap);
-
-  // Single ultra-lightweight 1-draw-call chunky page block with striped 50-sheet edge texture (60 FPS!)
-  const pageEdgeTex = createPageStackEdgeTexture();
-  const pageEdgeMat = new THREE.MeshStandardMaterial({ map: pageEdgeTex, roughness: 0.94 });
-  const pageTopMat = new THREE.MeshStandardMaterial({ color: '#f2efe8', roughness: 0.95 });
-  const pageBlock = new THREE.Mesh(
-    new THREE.BoxGeometry(3.86, 0.168, 2.48),
-    [pageEdgeMat, pageEdgeMat, pageTopMat, pageTopMat, pageEdgeMat, pageEdgeMat]
-  );
-  pageBlock.position.set(0, 0.172, 0.13);
-  pageBlock.receiveShadow = true;
-  folderGroup.add(pageBlock);
 
   sheets.forEach((s) => {
     const tex = createNoteSheetTexture(s.bg, s.title, s.lines);
@@ -647,7 +635,7 @@ export function buildDeskScene(scene: THREE.Scene, megadeskCallbacks: MegadeskCa
   );
   bioSheetMesh.rotation.x = -Math.PI / 2;
   bioSheetMesh.rotation.z = -0.015;
-  bioSheetMesh.position.set(-0.04, 0.332, 0.22);
+  bioSheetMesh.position.set(-0.04, 0.132, 0.22);
   bioSheetMesh.receiveShadow = true;
 
   // Thick archival white cardstock slab under Bio Card
@@ -704,13 +692,13 @@ export function buildDeskScene(scene: THREE.Scene, megadeskCallbacks: MegadeskCa
   // Hero 3D Mirror-Chrome Bulldog Binder Clip clamping the top edge of the Bio ID-Dossier card!
   const bioBulldogClip = makeBulldogClip(0.84, '#f4f4f7', 0.98, 0.08);
   bioBulldogClip.name = 'bioBulldogClip';
-  bioBulldogClip.position.set(0.74, 0.336, -0.94);
+  bioBulldogClip.position.set(0.74, 0.136, -0.94);
   bioBulldogClip.rotation.y = 0.09;
   folderGroup.add(bioBulldogClip);
 
-  // Bottom-hinged thick beveled hardcover folder lid resting over the chunky stuffed stack!
+  // Bottom-hinged thick beveled hardcover folder lid resting cleanly over the real paper sheets!
   const folderCoverPivot = new THREE.Group();
-  folderCoverPivot.position.set(0, 0.352, 1.48);
+  folderCoverPivot.position.set(0, 0.154, 1.48);
   folderGroup.add(folderCoverPivot);
 
   const coverMat = new THREE.MeshStandardMaterial({
@@ -833,7 +821,7 @@ export function buildDeskScene(scene: THREE.Scene, megadeskCallbacks: MegadeskCa
 
   // 7. Left Side: Clean Catherine Arnado LanyardIdCard + Tactical Carabiner + Static Sculpted HCDC ID Lace
   const { root: idCardGroup, cardPivot: idCardPivot, collarAnchor } = buildKattoIdCardAssembly();
-  idCardGroup.position.set(-2.42, 0.74, 0.62);
+  idCardGroup.position.set(-2.42, 0.54, 0.62);
   idCardGroup.rotation.y = 0.54;
   scene.add(idCardGroup);
   addContactShadow(idCardGroup, 1.9, 2.55, -0.05, rectShadowTex, 0.42);
