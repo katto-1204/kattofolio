@@ -186,25 +186,31 @@ function drawFrontCanvas(
   ctx.restore();
   ctx.restore();
 
-  // Bottom Editorial Identity Plate — right-aligned stacked crimson role lines!
-  ctx.textAlign = 'right';
+  // Bottom Editorial Identity Plate — Barcode + Serial on LEFT, stacked crimson roles on RIGHT (same row!)
+  drawBarcode(ctx, 82, H - 556, 224, 38, 'rgba(255, 255, 255, 0.9)');
+  ctx.textAlign = 'left';
   ctx.textBaseline = 'alphabetic';
+  ctx.font = '700 20px "Space Mono", monospace';
+  ctx.fillStyle = 'rgba(203, 213, 225, 0.92)';
+  ctx.fillText('ID // KATTO-026', 82, H - 496);
+
+  ctx.textAlign = 'right';
   ctx.font = '700 26px "Space Mono", monospace';
   ctx.fillStyle = PALETTE.bright;
   ctx.fillText('FULL-STACK ENGINEER', W - 82, H - 534);
   ctx.fillText('VISUAL DESIGNER', W - 82, H - 500);
   ctx.textAlign = 'left';
 
-  // Custom Metal/Y2K CATHERINE ARNADO Wordmark PNG (centered horizontally, cleanly above barcode!)
+  // Custom Metal/Y2K CATHERINE ARNADO Wordmark PNG (big, bold, centered across the clean lower plate!)
   if (wordmark && wordmark.naturalWidth > 0) {
     ctx.save();
     ctx.globalCompositeOperation = 'screen';
-    const maxW = W - 156;
-    const maxH = 368;
+    const maxW = W - 148;
+    const maxH = 405;
     const sc = Math.min(maxW / wordmark.width, maxH / wordmark.height);
     const dw = wordmark.width * sc;
     const dh = wordmark.height * sc;
-    ctx.drawImage(wordmark, (W - dw) / 2, H - 494, dw, dh);
+    ctx.drawImage(wordmark, (W - dw) / 2, H - 472 + (maxH - dh) * 0.45, dw, dh);
     ctx.restore();
   } else {
     const maxNameWidth = W - 164;
@@ -219,13 +225,6 @@ function drawFrontCanvas(
     ctx.fillStyle = nameGrad;
     ctx.fillText('ARNADO', 78, H - 144, maxNameWidth);
   }
-
-  // Crisp scannable barcode + ID serial tucked cleanly below ARNADO
-  drawBarcode(ctx, W - 412, H - 112, 224, 38, 'rgba(255, 255, 255, 0.9)');
-  ctx.textAlign = 'right';
-  ctx.font = '700 21px "Space Mono", monospace';
-  ctx.fillStyle = 'rgba(203, 213, 225, 0.92)';
-  ctx.fillText('ID // KATTO-026', W - 188, H - 54);
 
   ctx.restore();
 }
