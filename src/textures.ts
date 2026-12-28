@@ -1541,32 +1541,32 @@ export function createNoteSheetTexture(_bgColor: string, title: string, _lines: 
       ctx.font = '800 21px "JetBrains Mono", monospace';
       ctx.fillText('BSIT · 4TH YEAR STUDENT', 248, 248);
 
-      // Highlighted Consistent Dean's Lister honor badge!
+      // Highlighted Consistent Dean's Lister honor badge (aligned cleanly to full column x=52..702!)
       ctx.save();
-      ctx.fillStyle = 'rgba(220, 38, 38, 0.13)';
+      ctx.fillStyle = 'rgba(220, 38, 38, 0.12)';
       ctx.strokeStyle = 'rgba(185, 28, 28, 0.55)';
       ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.roundRect(246, 264, 412, 34, 8);
+      ctx.roundRect(52, 266, 650, 36, 9);
       ctx.fill();
       ctx.stroke();
       ctx.fillStyle = '#991b1b';
       ctx.font = '800 18px "JetBrains Mono", monospace';
-      ctx.fillText("★ CONSISTENT DEAN'S LISTER", 264, 287);
+      ctx.fillText("★  CONSISTENT DEAN'S LISTER", 74, 290);
       ctx.restore();
 
-      // Highlighted Gold Trophy Badge: Champion of the DICE DS4 Hackathon (First-Timer)!
+      // Highlighted Gold Championship Badge: Champion of the DICE DS4 Hackathon (First-Timer)!
       ctx.save();
-      ctx.fillStyle = 'rgba(217, 119, 6, 0.16)';
-      ctx.strokeStyle = 'rgba(180, 83, 9, 0.68)';
-      ctx.lineWidth = 2.2;
+      ctx.fillStyle = 'rgba(217, 119, 6, 0.14)';
+      ctx.strokeStyle = 'rgba(180, 83, 9, 0.65)';
+      ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.roundRect(52, 308, 650, 38, 9);
+      ctx.roundRect(52, 312, 650, 36, 9);
       ctx.fill();
       ctx.stroke();
       ctx.fillStyle = '#92400e';
-      ctx.font = '800 17.5px "JetBrains Mono", monospace';
-      ctx.fillText('🏆 CHAMPION · DICE DS4 HACKATHON (FIRST-TIMER)', 70, 333);
+      ctx.font = '800 18px "JetBrains Mono", monospace';
+      ctx.fillText('★  CHAMPION · DICE DS4 HACKATHON (FIRST-TIMER)', 74, 336);
       ctx.restore();
 
       // Divider dashed line
@@ -1575,24 +1575,24 @@ export function createNoteSheetTexture(_bgColor: string, title: string, _lines: 
       ctx.strokeStyle = 'rgba(87, 71, 54, 0.35)';
       ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.moveTo(52, 362);
-      ctx.lineTo(W - 52, 362);
+      ctx.moveTo(52, 368);
+      ctx.lineTo(W - 52, 368);
       ctx.stroke();
       ctx.restore();
 
       ctx.fillStyle = '#292018';
       ctx.font = '800 25px "JetBrains Mono", monospace';
-      ctx.fillText('VERIFIED CERTIFICATES', 54, 404);
+      ctx.fillText('VERIFIED CERTIFICATES', 54, 410);
 
       // 2×2 Masking-Taped Real Certificates
-      drawTapedPhoto(212, 544, 270, 192, -0.035, '/certs/cert_1.webp');
-      drawTapedPhoto(546, 552, 270, 192, 0.035, '/certs/cert_2.webp');
-      drawTapedPhoto(216, 796, 270, 192, 0.03, '/certs/cert_3.webp');
-      drawTapedPhoto(544, 802, 270, 192, -0.035, '/certs/cert_4.webp');
+      drawTapedPhoto(212, 542, 266, 186, -0.035, '/certs/cert_1.webp');
+      drawTapedPhoto(546, 550, 266, 186, 0.035, '/certs/cert_2.webp');
+      drawTapedPhoto(216, 782, 266, 186, 0.03, '/certs/cert_3.webp');
+      drawTapedPhoto(544, 788, 266, 186, -0.035, '/certs/cert_4.webp');
 
       ctx.fillStyle = '#574736';
       ctx.font = '700 18px "JetBrains Mono", monospace';
-      ctx.fillText('BITDEGREE · CETSO · CODECHUM · GDG DAVAO', 58, 974);
+      ctx.fillText('BITDEGREE · CETSO · CODECHUM · GDG DAVAO', 58, 956);
     }
 
     // Tactile physical paper creases, fold highlights & subtle aged edge wear across all 3 note sheets!
