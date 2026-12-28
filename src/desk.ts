@@ -571,22 +571,6 @@ export function buildDeskScene(scene: THREE.Scene, megadeskCallbacks: MegadeskCa
   folderBackFlap.receiveShadow = true;
   folderGroup.add(folderBackFlap);
 
-  // Chunky rounded cloth/cardboard spine wrapping around the full height of the stuffed portfolio!
-  const spineMat = new THREE.MeshStandardMaterial({
-    color: '#1e1619',
-    bumpMap: paperPhotoBump,
-    bumpScale: 0.056,
-    normalMap: paperNormal,
-    normalScale: new THREE.Vector2(1.0, 1.0),
-    roughness: 0.92,
-  });
-  const spineGeo = new THREE.CylinderGeometry(0.188, 0.188, 4.14, 18, 1, false, 0, Math.PI);
-  spineGeo.rotateZ(Math.PI / 2);
-  const spineMesh = new THREE.Mesh(spineGeo, spineMat);
-  spineMesh.position.set(0, 0.198, 1.46);
-  spineMesh.receiveShadow = true;
-  folderGroup.add(spineMesh);
-
   // Single ultra-lightweight 1-draw-call chunky page block with striped 50-sheet edge texture (60 FPS!)
   const pageEdgeTex = createPageStackEdgeTexture();
   const pageEdgeMat = new THREE.MeshStandardMaterial({ map: pageEdgeTex, roughness: 0.94 });
