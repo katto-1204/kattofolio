@@ -1311,201 +1311,102 @@ export function createNoteSheetTexture(_bgColor: string, title: string, _lines: 
       ctx.fillText('Experience', 46, 118);
       ctx.restore();
 
-      // 3 Stacked Vibrant Gradient Fade-Out Experience Banner Strips (clean & minimal — just role + dates!)
+      // 5 Full-Height Vibrant Gradient Fade-Out Experience Banners (100% dedicated to Catherine's real experiences!)
       const banners = [
         {
-          title: 'Freelancer',
+          title: 'Freelance Full-Stack & AI Dev',
           sub: '2024 – ',
           subBold: 'Ongoing',
-          extra: '',
+          detail: 'TunaEye Kiosk (CNN/YOLO) · CROSSCERT · Secret Santa 3D',
           cStart: '#4ade80',
           cMid: '#86efac',
           cEnd: 'rgba(134, 239, 172, 0.14)',
-          titleCol: '#ec4899',
-          subCol: '#db2777',
-          w: 610,
+          titleCol: '#db2777',
+          subCol: '#be185d',
+          detailCol: '#14532d',
+          w: 668,
         },
         {
           title: 'Creatives Manager · CETSO',
-          sub: '2023 – ',
+          sub: '2024 – ',
           subBold: 'Ongoing',
-          extra: '',
+          detail: 'Official Voting System (500+ ballots) · Pubmats & Rosters',
           cStart: '#7c6ef6',
           cMid: '#6082f6',
           cEnd: '#3b82f6',
           titleCol: '#ffffff',
-          subCol: 'rgba(255, 255, 255, 0.92)',
-          w: 660,
+          subCol: 'rgba(255, 255, 255, 0.94)',
+          detailCol: 'rgba(255, 255, 255, 0.88)',
+          w: 676,
         },
         {
-          title: 'Builder · FGWB PH & GDG',
+          title: 'Visual & 3D Web Designer',
+          sub: '2023 – ',
+          subBold: 'Ongoing',
+          detail: 'Brand Identities · UI/UX Systems · Interactive 3D & Jerseys',
+          cStart: '#dfa01c',
+          cMid: '#ecc96e',
+          cEnd: 'rgba(236, 201, 110, 0.10)',
+          titleCol: '#3d2b06',
+          subCol: '#5c4009',
+          detailCol: '#453008',
+          w: 656,
+        },
+        {
+          title: 'Builder · For Girls Who Build PH',
           sub: '2024 – ',
           subBold: '2026',
-          extra: '',
-          cStart: '#dfa01c',
-          cMid: '#e8c468',
-          cEnd: 'rgba(232, 196, 104, 0.08)',
-          titleCol: '#3d2b06',
-          subCol: '#4d370a',
-          w: 610,
+          detail: 'Verified Builder #FGWB-34799 · Shipped Web & AI Products',
+          cStart: '#fb7185',
+          cMid: '#fda4af',
+          cEnd: 'rgba(253, 164, 175, 0.12)',
+          titleCol: '#881337',
+          subCol: '#9f1239',
+          detailCol: '#4c0519',
+          w: 664,
+        },
+        {
+          title: 'Tech Builder · HCDC ITS & GDG',
+          sub: '2023 – ',
+          subBold: 'Ongoing',
+          detail: 'DICE DS4 Hackathon Champion (1st-Timer) · Community Builds',
+          cStart: '#38bdf8',
+          cMid: '#7dd3fc',
+          cEnd: 'rgba(125, 211, 252, 0.12)',
+          titleCol: '#0c4a6e',
+          subCol: '#0369a1',
+          detailCol: '#082f49',
+          w: 660,
         },
       ];
 
       banners.forEach((b, idx) => {
-        const bx = 52;
-        const by = 166 + idx * 124;
-        const bh = 108;
+        const bx = 46;
+        const by = 166 + idx * 162;
+        const bh = 142;
 
         const g = ctx.createLinearGradient(bx, by, bx + b.w, by);
         g.addColorStop(0, b.cStart);
-        g.addColorStop(0.55, b.cMid);
+        g.addColorStop(0.58, b.cMid);
         g.addColorStop(1, b.cEnd);
         ctx.fillStyle = g;
         ctx.fillRect(bx, by, b.w, bh);
 
         ctx.textAlign = 'left';
         ctx.fillStyle = b.titleCol;
-        ctx.font = '800 32px "Manrope", sans-serif';
-        ctx.fillText(b.title, bx + 24, by + 50);
+        ctx.font = '800 31px "Manrope", sans-serif';
+        ctx.fillText(b.title, bx + 24, by + 48);
 
         ctx.fillStyle = b.subCol;
         ctx.font = 'italic 500 22px "Manrope", sans-serif';
-        ctx.fillText(b.sub, bx + 24, by + 84);
+        ctx.fillText(b.sub, bx + 24, by + 82);
         const w1 = ctx.measureText(b.sub).width;
         ctx.font = 'italic 800 22px "Manrope", sans-serif';
-        ctx.fillText(b.subBold, bx + 24 + w1, by + 84);
-        const w2 = ctx.measureText(b.subBold).width;
-        ctx.font = '500 18px "Manrope", sans-serif';
-        ctx.fillText(b.extra, bx + 24 + w1 + w2, by + 84);
-      });
+        ctx.fillText(b.subBold, bx + 24 + w1, by + 82);
 
-      // Helper: Asymmetric Leaf-Squircle App Sticker Tile (3 rounded corners, sharp top-right — exact reference shape!)
-      const drawAppSticker = (
-        x: number,
-        y: number,
-        size: number,
-        frameColor: string,
-        label: string,
-        drawInner: (cx: number, cy: number, r: number) => void
-      ) => {
-        const r = 38;
-        ctx.save();
-        // Outer asymmetric leaf-squircle frame (sharp top-right corner!)
-        ctx.fillStyle = frameColor;
-        ctx.beginPath();
-        ctx.moveTo(x + r, y);
-        ctx.lineTo(x + size, y); // sharp top-right
-        ctx.lineTo(x + size, y + size - r);
-        ctx.quadraticCurveTo(x + size, y + size, x + size - r, y + size);
-        ctx.lineTo(x + r, y + size);
-        ctx.quadraticCurveTo(x, y + size, x, y + size - r);
-        ctx.lineTo(x, y + r);
-        ctx.quadraticCurveTo(x, y, x + r, y);
-        ctx.closePath();
-        ctx.fill();
-
-        drawInner(x + size / 2, y + size / 2, size * 0.37);
-
-        // Crisp pixel label underneath
-        ctx.fillStyle = '#18181b';
-        ctx.font = '700 22px "Silkscreen", "JetBrains Mono", monospace';
-        ctx.textAlign = 'center';
-        ctx.fillText(label, x + size / 2, y + size + 36);
-        ctx.restore();
-      };
-
-      // Row 1 of Leaf-Squircle App Stickers (y = 568)
-      const sSize = 166;
-      const colXs = [64, 300, 536];
-
-      // 1. CapCut / Video Editing (Cobalt blue frame + white inner rounded square + crisp black CapCut ribbon!)
-      drawAppSticker(colXs[0], 566, sSize, '#4f86f7', 'CapCut', (cx, cy, r) => {
-        ctx.fillStyle = '#ffffff';
-        ctx.beginPath();
-        ctx.roundRect(cx - r, cy - r, r * 2, r * 2, 24);
-        ctx.fill();
-        ctx.strokeStyle = '#111113';
-        ctx.lineWidth = 9;
-        ctx.lineCap = 'round';
-        ctx.lineJoin = 'round';
-        ctx.beginPath();
-        ctx.moveTo(cx - 34, cy - 22);
-        ctx.lineTo(cx + 34, cy + 20);
-        ctx.lineTo(cx - 28, cy + 26);
-        ctx.lineTo(cx - 28, cy - 26);
-        ctx.lineTo(cx + 34, cy - 20);
-        ctx.lineTo(cx - 34, cy + 22);
-        ctx.stroke();
-      });
-
-      // 2. Canva (Mint pastel frame + signature teal-to-violet gradient circle + script Canva!)
-      drawAppSticker(colXs[1], 566, sSize, '#b7f4d8', 'Canva', (cx, cy, r) => {
-        const cg = ctx.createLinearGradient(cx - r, cy - r, cx + r, cy + r);
-        cg.addColorStop(0, '#00c4cc');
-        cg.addColorStop(0.55, '#3b82f6');
-        cg.addColorStop(1, '#7d2ae8');
-        ctx.fillStyle = cg;
-        ctx.beginPath();
-        ctx.arc(cx, cy, r + 4, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = '#ffffff';
-        ctx.font = '700 42px "Caveat", cursive';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText('Canva', cx, cy + 2);
-      });
-
-      // 3. Figma (Periwinkle purple frame + lime-mint inner squircle + bold Figma mark)
-      drawAppSticker(colXs[2], 566, sSize, '#818cf8', 'Figma', (cx, cy, r) => {
-        ctx.fillStyle = '#a3e635';
-        ctx.beginPath();
-        ctx.roundRect(cx - r, cy - r, r * 2, r * 2, 24);
-        ctx.fill();
-        ctx.fillStyle = '#111113';
-        ctx.font = '900 66px "Manrope", sans-serif';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText('Fg', cx, cy + 4);
-      });
-
-      // Row 2 of Leaf-Squircle App Stickers (y = 788)
-      // 4. Photoshop (Deep sky blue frame + dark navy inner tile + cyan Ps)
-      drawAppSticker(colXs[0], 788, sSize, '#38bdf8', 'Photoshop', (cx, cy, r) => {
-        ctx.fillStyle = '#001e36';
-        ctx.beginPath();
-        ctx.roundRect(cx - r, cy - r, r * 2, r * 2, 24);
-        ctx.fill();
-        ctx.fillStyle = '#31a8ff';
-        ctx.font = '900 64px "Manrope", sans-serif';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText('Ps', cx, cy + 4);
-      });
-
-      // 5. TypeScript / React (Periwinkle frame + royal blue inner tile + crisp TS)
-      drawAppSticker(colXs[1], 788, sSize, '#93c5fd', 'TypeScript', (cx, cy, r) => {
-        ctx.fillStyle = '#2563eb';
-        ctx.beginPath();
-        ctx.roundRect(cx - r, cy - r, r * 2, r * 2, 24);
-        ctx.fill();
-        ctx.fillStyle = '#ffffff';
-        ctx.font = '900 62px "Manrope", sans-serif';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText('TS', cx, cy + 4);
-      });
-
-      // 6. Python / AI (Warm amber frame + charcoal inner tile + gold Py)
-      drawAppSticker(colXs[2], 788, sSize, '#fde047', 'Python AI', (cx, cy, r) => {
-        ctx.fillStyle = '#18181b';
-        ctx.beginPath();
-        ctx.roundRect(cx - r, cy - r, r * 2, r * 2, 24);
-        ctx.fill();
-        ctx.fillStyle = '#facc15';
-        ctx.font = '900 62px "Manrope", sans-serif';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText('Py', cx, cy + 4);
+        ctx.fillStyle = b.detailCol;
+        ctx.font = '600 18.5px "Manrope", sans-serif';
+        ctx.fillText(b.detail, bx + 24, by + 116);
       });
     } else if (key.includes('org')) {
       // =========================================================================
