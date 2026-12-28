@@ -195,7 +195,7 @@ function drawFrontCanvas(
   ctx.fillText('VISUAL DESIGNER', W - 82, H - 500);
   ctx.textAlign = 'left';
 
-  // Custom Metal/Y2K CATHERINE ARNADO Wordmark PNG (large, bold, cleanly above barcode with zero overlap!)
+  // Custom Metal/Y2K CATHERINE ARNADO Wordmark PNG (centered horizontally, cleanly above barcode!)
   if (wordmark && wordmark.naturalWidth > 0) {
     ctx.save();
     ctx.globalCompositeOperation = 'screen';
@@ -204,7 +204,7 @@ function drawFrontCanvas(
     const sc = Math.min(maxW / wordmark.width, maxH / wordmark.height);
     const dw = wordmark.width * sc;
     const dh = wordmark.height * sc;
-    ctx.drawImage(wordmark, 76, H - 494, dw, dh);
+    ctx.drawImage(wordmark, (W - dw) / 2, H - 494, dw, dh);
     ctx.restore();
   } else {
     const maxNameWidth = W - 164;
