@@ -3054,3 +3054,48 @@ export function createStickyFlagTexture(
 
   return toTexture(c);
 }
+
+
+/** Royal-blue translucent taped ribbon strip across the bottom of the main Bio paper */
+export function createBottomRibbonTexture(): THREE.CanvasTexture {
+  const W = 1024;
+  const H = 84;
+  const [c, ctx] = makeCanvas(W, H);
+
+  // Subtle ribbon shape with slightly angled torn/snipped left end
+  ctx.save();
+  ctx.beginPath();
+  ctx.moveTo(16, 10);
+  ctx.lineTo(W - 8, 8);
+  ctx.lineTo(W - 4, H - 8);
+  ctx.lineTo(4, H - 10);
+  ctx.quadraticCurveTo(14, H / 2, 16, 10);
+  ctx.closePath();
+
+  const grad = ctx.createLinearGradient(0, 0, W, 0);
+  grad.addColorStop(0, 'rgba(26, 54, 178, 0.94)');
+  grad.addColorStop(0.28, 'rgba(37, 74, 206, 0.92)');
+  grad.addColorStop(0.55, 'rgba(46, 88, 224, 0.90)');
+  grad.addColorStop(0.82, 'rgba(34, 68, 198, 0.93)');
+  grad.addColorStop(1, 'rgba(24, 52, 172, 0.95)');
+  ctx.fillStyle = grad;
+  ctx.fill();
+
+  // Subtle satin/washi tape longitudinal sheen
+  const sheen = ctx.createLinearGradient(0, 8, 0, H - 8);
+  sheen.addColorStop(0, 'rgba(255, 255, 255, 0.18)');
+  sheen.addColorStop(0.45, 'rgba(255, 255, 255, 0.03)');
+  sheen.addColorStop(1, 'rgba(0, 0, 0, 0.14)');
+  ctx.fillStyle = sheen;
+  ctx.fill();
+
+  // Crisp white text + outline stars matching reference ribbon
+  ctx.fillStyle = '#ffffff';
+  ctx.font = '700 31px "Manrope", sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('Full-Stack Dev     ☆     AI Engineer     ☆     Graphic Designer', W / 2 + 4, H / 2 + 1);
+  ctx.restore();
+
+  return toTexture(c);
+}

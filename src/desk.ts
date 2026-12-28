@@ -10,6 +10,7 @@ import { MegadeskPropCollection, type MegadeskCallbacks, type MegadeskPropId } f
 import {
   createBadgeStickerTexture,
   createBioSheetTexture,
+  createBottomRibbonTexture,
   createContactShadowTexture,
   createWalnutDeskTexture,
   createFolderCoverTexture,
@@ -681,6 +682,22 @@ export function buildDeskScene(scene: THREE.Scene, megadeskCallbacks: MegadeskCa
     flagMesh.raycast = () => {};
     bioSheetMesh.add(flagMesh);
   });
+
+  // Royal-blue satin/washi ribbon strip taped right along the bottom edge below the main Bio paper!
+  const bottomRibbon = new THREE.Mesh(
+    new THREE.PlaneGeometry(3.66, 0.25),
+    new THREE.MeshStandardMaterial({
+      map: createBottomRibbonTexture(),
+      transparent: true,
+      roughness: 0.72,
+      metalness: 0.06,
+      side: THREE.DoubleSide,
+    })
+  );
+  bottomRibbon.position.set(0.02, -1.17, 0.014);
+  bottomRibbon.rotation.z = 0.016;
+  bottomRibbon.raycast = () => {};
+  bioSheetMesh.add(bottomRibbon);
 
   folderGroup.add(bioSheetMesh);
 
