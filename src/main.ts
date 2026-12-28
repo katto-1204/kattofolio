@@ -624,8 +624,8 @@ function animate() {
   const folderAtRest = !folderRoot || folderRoot.position.x > -0.45;
   const idShouldStayAside =
     isFolder || isLaptop || isFolderHovered || !folderClosed || !folderAtRest || !laptopClosed;
-  const idRestX = isLaptop ? -3.75 : idShouldStayAside ? -3.82 : -2.42;
-  const idRestZ = isLaptop ? 2.48 : idShouldStayAside ? 1.18 : 0.62;
+  const idRestX = isLaptop ? -3.52 : idShouldStayAside ? -3.48 : -2.42;
+  const idRestZ = isLaptop ? 2.15 : idShouldStayAside ? 0.55 : 0.62;
 
   const flipTarget = isId && idCardFlipped ? 1 : 0;
   const flipSpeed = 1 - Math.exp(-5.4 * dt);
@@ -633,7 +633,7 @@ function animate() {
   const flipArc = Math.sin(idFlipProgress * Math.PI); // 0 on desk -> 1.0 at mid-flip -> 0 back on desk!
 
   rig.idCardGroup.position.x = THREE.MathUtils.lerp(rig.idCardGroup.position.x, idRestX, damp * 1.35);
-  const idBaseY = idShouldStayAside ? 0.36 : 0.74;
+  const idBaseY = idShouldStayAside ? 0.068 : 0.74;
   rig.idCardGroup.position.y = THREE.MathUtils.lerp(
     rig.idCardGroup.position.y,
     idBaseY + idHover + flipArc * 0.72,
