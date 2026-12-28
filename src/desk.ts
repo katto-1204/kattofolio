@@ -16,7 +16,6 @@ import {
   createGitHubContribStickerTexture,
   createKeyboardTexture,
   createLaptopScreenTexture,
-  createMatrixStickerTexture,
   createNoteSheetTexture,
   createPaperNormalMap,
   createPhoneScreenTexture,
@@ -291,7 +290,7 @@ export function buildDeskScene(scene: THREE.Scene, megadeskCallbacks: MegadeskCa
   lidMesh.receiveShadow = true;
   laptopLidPivot.add(lidMesh);
 
-  // Glossy die-cut vinyl sticker-bombed MacBook lid (showcased when folder slides away!)
+  // Lightweight crisp matte-satin vinyl stickers on MacBook lid (MeshStandardMaterial = zero clearcoat lag & zero white glare!)
   const addLidSticker = (
     tex: THREE.Texture,
     w: number,
@@ -304,12 +303,10 @@ export function buildDeskScene(scene: THREE.Scene, megadeskCallbacks: MegadeskCa
   ) => {
     const m = new THREE.Mesh(
       new THREE.PlaneGeometry(w, h),
-      new THREE.MeshPhysicalMaterial({
+      new THREE.MeshStandardMaterial({
         map: tex,
-        roughness: 0.2,
-        metalness: 0.04,
-        clearcoat: 0.9,
-        clearcoatRoughness: 0.16,
+        roughness: 0.58,
+        metalness: 0.02,
         transparent,
         alphaTest: transparent ? 0.08 : 0,
       })
@@ -356,25 +353,23 @@ export function buildDeskScene(scene: THREE.Scene, megadeskCallbacks: MegadeskCa
   };
 
   // 1. GitHub Contributions Heatmap Sticker (wide hero banner across top-center!)
-  addLidSticker(createGitHubContribStickerTexture(), 2.38, 0.78, 0.28, 0.62, -0.025, 0.075, true);
+  addLidSticker(createGitHubContribStickerTexture(), 2.42, 0.8, 0.34, 0.66, -0.02, 0.075, true);
 
-  // 2. Imported "if (🌍 🤔) → Developer" Sticker (bottom-left hero!)
-  addLidSticker(makeDieCutStickerTex('/stickers/if_developer.jpg', 1.85, false), 1.62, 0.88, -1.26, 2.38, 0.06, 0.075, true);
-
-  // 3. Imported Antigravity Rainbow "A" Sticker (transparent PNG die-cut!)
+  // 2. Imported Antigravity Rainbow "A" Sticker (top-left, transparent PNG!)
   const agyTex = loadPhotoTex('/stickers/antigravity.png', 1, 1, true);
-  addLidSticker(agyTex, 0.74, 0.74, -1.66, 0.72, -0.14, 0.076, true);
+  addLidSticker(agyTex, 0.78, 0.78, -1.62, 0.74, -0.14, 0.076, true);
 
-  // 4. Imported GDG <> Sticker (crisp white die-cut!)
-  addLidSticker(makeDieCutStickerTex('/stickers/gdg.png', 1.0, true), 0.76, 0.76, 1.62, 1.56, 0.12, 0.076, true);
+  // 3. Imported "if (🌍 🤔) → Developer" Sticker (bottom-left hero!)
+  addLidSticker(makeDieCutStickerTex('/stickers/if_developer.jpg', 1.85, false), 1.72, 0.92, -1.16, 2.34, 0.05, 0.075, true);
+
+  // 4. Imported GDG <> Sticker (mid-right!)
+  addLidSticker(makeDieCutStickerTex('/stickers/gdg.png', 1.0, true), 0.8, 0.8, 1.56, 1.54, 0.12, 0.076, true);
 
   // 5. Imported 3D "404" Sticker (bottom-right!)
-  addLidSticker(makeDieCutStickerTex('/stickers/404_sticker.jpg', 1.32, true), 1.08, 0.82, 0.88, 2.42, -0.08, 0.077, true);
+  addLidSticker(makeDieCutStickerTex('/stickers/404_sticker.jpg', 1.32, true), 1.16, 0.88, 1.12, 2.42, -0.07, 0.077, true);
 
-  // 6. Signature Katto.jsx Matrix, Davao & FGWB badges
-  addLidSticker(createMatrixStickerTexture(), 1.34, 0.4, -0.32, 1.54, 0.03, 0.074, false);
-  addLidSticker(createBadgeStickerTexture('DAVAO', '7.19° N', '#b91c1c'), 0.84, 0.42, -1.62, 1.56, -0.08, 0.075, false);
-  addLidSticker(createBadgeStickerTexture('FGWB', '#34799', '#141418'), 0.84, 0.42, 1.72, 2.52, -0.11, 0.075, false);
+  // 6. DAVAO 7.19° N Badge (mid-left)
+  addLidSticker(createBadgeStickerTexture('DAVAO', '7.19° N', '#b91c1c'), 0.84, 0.42, -1.58, 1.54, -0.08, 0.075, false);
 
   const laptopScreenTex = createLaptopScreenTexture();
   const laptopScreenMat = new THREE.MeshStandardMaterial({

@@ -37,14 +37,14 @@ soundBtn.addEventListener('click', () => {
   if (!foley.muted) foley.playTap(1040);
 });
 
-// Ultra-Light Direct WebGL Renderer (zero multi-pass EffectComposer overhead — silky 60 FPS!)
+// Crisp HiDPI Direct WebGL Renderer (zero post-processing overhead + native sharp 2x DPR!)
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
-renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 0.94;
+renderer.toneMappingExposure = 0.84;
 
 // Scene & Studio Environment
 const scene = new THREE.Scene();
@@ -76,19 +76,19 @@ controls.minAzimuthAngle = -0.55;
 controls.maxAzimuthAngle = 0.55;
 controls.target.copy(DEFAULT_TARGET);
 
-// Cozy Late-Night Walnut Studio Lighting Rig (warm golden desk-lamp pool fading into dark room edges!)
-const hemiLight = new THREE.HemisphereLight('#f5e1c8', '#140c08', 0.32);
+// Cozy Late-Night Walnut Studio Lighting Rig (balanced exposure — zero blown-out white stickers!)
+const hemiLight = new THREE.HemisphereLight('#f2dfc6', '#140c08', 0.28);
 scene.add(hemiLight);
 
-// Warm golden desk-lamp spotlight pooling across the center folder, laptop & walnut tabletop!
-const gallerySpot = new THREE.SpotLight('#ffd9a0', 54, 24, Math.PI * 0.36, 0.85, 1.32);
+// Subtle warm golden desk-lamp spotlight pooling gently over the walnut tabletop & felt mat
+const gallerySpot = new THREE.SpotLight('#ffd9a0', 18, 24, Math.PI * 0.38, 0.88, 1.4);
 gallerySpot.position.set(1.2, 9.8, 1.4);
 gallerySpot.target.position.set(-0.35, 0, 0.1);
 scene.add(gallerySpot);
 scene.add(gallerySpot.target);
 
-// Warm softbox key light (1024 shadow map = 4x lighter GPU shadow pass!)
-const keyLight = new THREE.DirectionalLight('#ffecd2', 1.12);
+// Balanced warm softbox key light
+const keyLight = new THREE.DirectionalLight('#ffecd2', 0.92);
 keyLight.position.set(3.4, 9.6, 3.1);
 keyLight.castShadow = true;
 keyLight.shadow.mapSize.set(1024, 1024);
@@ -128,9 +128,9 @@ let laptopOpenElapsed = 0;
 
 // Studio lighting presets toggled via the Macro Pad LIGHT key
 const LIGHT_MODES = [
-  { name: 'Late-Night Walnut', key: '#ffecd2', keyInt: 1.12, fill: '#b4c8e8', rim: '#ef4444', rimInt: 0.38, bg: '#0c0806' },
-  { name: 'Crimson Cyber', key: '#ffccd5', keyInt: 0.95, fill: '#ef4444', rim: '#dc2626', rimInt: 1.25, bg: '#0c0608' },
-  { name: 'Midnight Neon', key: '#dbeafe', keyInt: 0.92, fill: '#a855f7', rim: '#38bdf8', rimInt: 1.08, bg: '#070811' },
+  { name: 'Late-Night Walnut', key: '#ffecd2', keyInt: 0.92, fill: '#b4c8e8', rim: '#ef4444', rimInt: 0.32, bg: '#0c0806' },
+  { name: 'Crimson Cyber', key: '#ffccd5', keyInt: 0.86, fill: '#ef4444', rim: '#dc2626', rimInt: 1.15, bg: '#0c0608' },
+  { name: 'Midnight Neon', key: '#dbeafe', keyInt: 0.84, fill: '#a855f7', rim: '#38bdf8', rimInt: 1.0, bg: '#070811' },
 ];
 let lightModeIdx = 0;
 const tmpColor = new THREE.Color();
