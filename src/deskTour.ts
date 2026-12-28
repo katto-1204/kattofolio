@@ -29,7 +29,7 @@ const HOVER_TIPS: Record<string, string> = {
   coffee: 'Tap to crack open & fizz the Monster can',
   phone: 'Click for socials & live iPhone Camera',
   tools: 'Click to inspect my 40-tool sketchbook',
-  usb: 'Click to open my Résumé PDF',
+  usbDrive: 'Click to open my Résumé PDF',
 };
 
 export class DeskCursorGuide {
