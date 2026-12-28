@@ -124,6 +124,7 @@ let hoveredTarget: InteractiveTarget = null;
 let hoveredSheet: FolderSheetId | null = null;
 let activeSheet: FolderSheetId | null = null;
 let idCardFlipped = false;
+let idFlipProgress = 0;
 let laptopOpenElapsed = 0;
 
 // Studio lighting presets toggled via the Macro Pad LIGHT key
@@ -189,8 +190,8 @@ const FOCUS_VIEWS: Record<
     target: DEFAULT_TARGET.clone(),
   },
   idcard: {
-    pos: DEFAULT_CAM_POS.clone(),
-    target: DEFAULT_TARGET.clone(),
+    pos: new THREE.Vector3(-2.42, 3.65, 1.38),
+    target: new THREE.Vector3(-2.42, 0.34, 0.56),
   },
   ipad: {
     pos: DEFAULT_CAM_POS.clone(),
@@ -527,28 +528,31 @@ function animate() {
   const laptopClosed = rig.laptopLidPivot.rotation.x > -0.1;
 
   // 1. Studio Credential ID Card:
-  //    - Opening folder/laptop -> move ID away FIRST immediately
-  //    - Closing folder/laptop -> wait until folder is closed & back in place BEFORE ID returns!
+  //    - Stays right at its physical desk location when inspected (camera zooms TO the ID!)
+  //    - Realistic physical flip: lifts off the desk in a parabolic arc with subtle wrist-tilt, turns 180°, and settles back down!
+  //    - Opening folder/laptop -> move ID away FIRST immediately; closing -> wait until folder is closed before ID returns!
   const idHover = activeTarget === null && hoveredTarget === 'idcard' ? 0.065 : 0;
   const folderRoot = rig.interactiveRoots.get('folder');
   const folderAtRest = !folderRoot || folderRoot.position.x > -0.45;
   const idShouldStayAside = isFolder || isLaptop || !folderClosed || !folderAtRest || !laptopClosed;
   const idRestX = idShouldStayAside ? -4.6 : -2.42;
 
-  rig.idCardGroup.position.x = THREE.MathUtils.lerp(rig.idCardGroup.position.x, isId ? 0.06 : idRestX, damp * 1.15);
+  const flipTarget = isId && idCardFlipped ? 1 : 0;
+  const flipSpeed = 1 - Math.exp(-5.4 * dt);
+  idFlipProgress = THREE.MathUtils.lerp(idFlipProgress, flipTarget, flipSpeed);
+  const flipArc = Math.sin(idFlipProgress * Math.PI); // 0 on desk -> 1.0 at mid-flip -> 0 back on desk!
+
+  rig.idCardGroup.position.x = THREE.MathUtils.lerp(rig.idCardGroup.position.x, idRestX, damp * 1.15);
   rig.idCardGroup.position.y = THREE.MathUtils.lerp(
     rig.idCardGroup.position.y,
-    isId ? 4.2 + Math.sin(elapsed * 2.0) * 0.035 : 0.34 + idHover,
-    damp
+    0.34 + idHover + flipArc * 0.72,
+    damp * 1.4
   );
-  rig.idCardGroup.position.z = THREE.MathUtils.lerp(rig.idCardGroup.position.z, isId ? 0.56 : 0.62, damp);
-  rig.idCardGroup.rotation.x = THREE.MathUtils.lerp(rig.idCardGroup.rotation.x, isId ? 0.13 : 0, damp);
-  rig.idCardGroup.rotation.y = THREE.MathUtils.lerp(rig.idCardGroup.rotation.y, isId ? 0 : 0.54, damp);
-  rig.idCardPivot.rotation.y = THREE.MathUtils.lerp(
-    rig.idCardPivot.rotation.y,
-    isId && idCardFlipped ? Math.PI : 0,
-    damp
-  );
+  rig.idCardGroup.position.z = THREE.MathUtils.lerp(rig.idCardGroup.position.z, 0.62, damp);
+  rig.idCardGroup.rotation.x = THREE.MathUtils.lerp(rig.idCardGroup.rotation.x, flipArc * 0.22, damp * 1.4);
+  rig.idCardGroup.rotation.y = THREE.MathUtils.lerp(rig.idCardGroup.rotation.y, 0.54, damp);
+  rig.idCardPivot.rotation.y = idFlipProgress * Math.PI;
+  rig.idCardPivot.rotation.x = flipArc * 0.16;
 
   // 2. Folder position & cover flip:
   //    - Opening folder -> wait until ID is cleared first!

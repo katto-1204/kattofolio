@@ -181,20 +181,18 @@ export class HcdcVerletLanyard {
         c.z + f.z * fwdDist + r.z * rightDist
       );
 
-    // Authentic narrow teardrop V-loop with a soft organic standing arch at the far end (100% framed in overhead view!)
-    // Arm 1 goes straightish out along the left, curves smoothly into a compact 3D standing fold at the apex,
-    // and Arm 2 returns nearly straight back into the leather crimp collar!
+    // Authentic longer teardrop V-loop with a natural relaxed drape & standing 3D fabric arch!
     const ctrlPts = [
       pt(0.0, -0.012, c.y - 0.004),
-      pt(0.24, -0.02, 0.17),
-      pt(0.58, -0.04, 0.025),
-      pt(1.02, 0.04, 0.02),
-      pt(1.38, 0.22, 0.08),   // lifting gently into the 3D rolled bend
-      pt(1.52, 0.44, 0.145),  // apex of the standing 3D fabric arch (ribbon standing cleanly on edge!)
-      pt(1.36, 0.64, 0.085),  // rolling smoothly back down onto the felt
-      pt(0.98, 0.56, 0.02),
-      pt(0.56, 0.34, 0.025),
-      pt(0.24, 0.12, 0.18),
+      pt(0.32, -0.02, 0.17),
+      pt(0.78, -0.04, 0.025),
+      pt(1.38, 0.04, 0.02),
+      pt(1.98, 0.24, 0.06),   // extending gracefully further across the desk
+      pt(2.42, 0.56, 0.155),  // apex of the standing 3D fabric arch (ribbon standing cleanly on edge!)
+      pt(2.14, 0.86, 0.085),  // rolling smoothly back down onto the desk
+      pt(1.54, 0.76, 0.02),
+      pt(0.92, 0.48, 0.025),
+      pt(0.36, 0.16, 0.18),
       pt(0.0, 0.012, c.y + 0.012),
     ];
 
