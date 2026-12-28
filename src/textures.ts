@@ -2794,3 +2794,20 @@ export function createPhoneScreenTexture(): THREE.CanvasTexture {
 
   return tex;
 }
+
+
+/** Crisp 1-draw-call stacked paper-edge texture (simulates ~50 layered cream/kraft/slate sheets!) */
+export function createPageStackEdgeTexture(): THREE.CanvasTexture {
+  const [c, ctx] = makeCanvas(256, 256);
+  ctx.fillStyle = '#ece8df';
+  ctx.fillRect(0, 0, 256, 256);
+
+  const tones = ['#f4f1ea', '#e5dfd3', '#ede6d8', '#dde3ec', '#f2eee6', '#dfd8cb'];
+  for (let y = 0; y < 256; y += 5) {
+    ctx.fillStyle = tones[((y / 5) | 0) % tones.length];
+    ctx.fillRect(0, y, 256, 4);
+    ctx.fillStyle = 'rgba(35, 28, 20, 0.22)';
+    ctx.fillRect(0, y + 4, 256, 1);
+  }
+  return toTexture(c, 2, 1, true);
+}

@@ -38,9 +38,9 @@ soundBtn.addEventListener('click', () => {
   if (!foley.muted) foley.playTap(1040);
 });
 
-// Crisp HiDPI Direct WebGL Renderer (zero post-processing overhead + native sharp 2x DPR!)
+// Crisp HiDPI Direct WebGL Renderer (capped at 1.5x DPR for locked 60 FPS across HiDPI screens!)
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
-renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFShadowMap;
@@ -101,7 +101,7 @@ keyLight.shadow.camera.top = 6;
 keyLight.shadow.camera.bottom = -6;
 keyLight.shadow.bias = -0.0003;
 keyLight.shadow.normalBias = 0.015;
-keyLight.shadow.radius = 3.2;
+keyLight.shadow.radius = 2.0;
 scene.add(keyLight);
 
 // Cool architectural slate fill

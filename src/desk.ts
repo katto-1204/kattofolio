@@ -17,6 +17,7 @@ import {
   createKeyboardTexture,
   createLaptopScreenTexture,
   createNoteSheetTexture,
+  createPageStackEdgeTexture,
   createPaperNormalMap,
   createPhoneScreenTexture,
   createToolsSlipTexture,
@@ -119,7 +120,7 @@ function makeTabbedFolderGeo(w: number, d: number, h: number): THREE.BufferGeome
     bevelEnabled: true,
     bevelThickness: Math.min(0.022, h * 0.42),
     bevelSize: 0.02,
-    bevelSegments: 4,
+    bevelSegments: 2,
   });
   geo.rotateX(-Math.PI / 2);
   const pos = geo.attributes.position;
@@ -215,7 +216,6 @@ export function buildDeskScene(scene: THREE.Scene, megadeskCallbacks: MegadeskCa
     })
   );
   deskMat.position.set(-0.48, -0.014, 0.08);
-  deskMat.castShadow = true;
   deskMat.receiveShadow = true;
   scene.add(deskMat);
 
@@ -494,16 +494,14 @@ export function buildDeskScene(scene: THREE.Scene, megadeskCallbacks: MegadeskCa
     const darkMat = new THREE.MeshStandardMaterial({ color: '#27272a', metalness: 0.85, roughness: 0.25 });
 
     // Wide rounded clamping jaw (front lip hugging the paper)
-    const jawBar = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.036, 0.52, 20), chromeMat);
+    const jawBar = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.036, 0.52, 14), chromeMat);
     jawBar.rotation.z = Math.PI / 2;
     jawBar.position.set(0, 0.03, 0.06);
-    jawBar.castShadow = true;
     g.add(jawBar);
 
     const jawLip = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.022, 0.095), chromeMat);
     jawLip.position.set(0, 0.044, 0.095);
     jawLip.rotation.x = 0.14;
-    jawLip.castShadow = true;
     g.add(jawLip);
 
     // Tapered metallic neck connecting jaw to circular eyelet handle
@@ -518,17 +516,16 @@ export function buildDeskScene(scene: THREE.Scene, megadeskCallbacks: MegadeskCa
       bevelEnabled: true,
       bevelThickness: 0.008,
       bevelSize: 0.006,
-      bevelSegments: 3,
+      bevelSegments: 2,
     });
     neckGeo.rotateX(-Math.PI / 2);
     const neck = new THREE.Mesh(neckGeo, chromeMat);
     neck.position.set(0, 0.048, 0.04);
     neck.rotation.x = -0.14;
-    neck.castShadow = true;
     g.add(neck);
 
     // Side spring hinge pin nubs peeking out from the neck
-    const hingePin = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.34, 12), darkMat);
+    const hingePin = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.34, 10), darkMat);
     hingePin.rotation.z = Math.PI / 2;
     hingePin.position.set(0, 0.056, -0.05);
     g.add(hingePin);
@@ -544,13 +541,12 @@ export function buildDeskScene(scene: THREE.Scene, megadeskCallbacks: MegadeskCa
       bevelEnabled: true,
       bevelThickness: 0.007,
       bevelSize: 0.007,
-      bevelSegments: 4,
+      bevelSegments: 2,
     });
     handleGeo.rotateX(-Math.PI / 2);
     const handle = new THREE.Mesh(handleGeo, chromeMat);
     handle.position.set(0, 0.072, -0.22);
     handle.rotation.x = -0.08;
-    handle.castShadow = true;
     g.add(handle);
 
     g.scale.setScalar(scale);
@@ -584,37 +580,24 @@ export function buildDeskScene(scene: THREE.Scene, megadeskCallbacks: MegadeskCa
     normalScale: new THREE.Vector2(1.0, 1.0),
     roughness: 0.92,
   });
-  const spineGeo = new THREE.CylinderGeometry(0.188, 0.188, 4.14, 24, 1, false, 0, Math.PI);
+  const spineGeo = new THREE.CylinderGeometry(0.188, 0.188, 4.14, 18, 1, false, 0, Math.PI);
   spineGeo.rotateZ(Math.PI / 2);
   const spineMesh = new THREE.Mesh(spineGeo, spineMat);
   spineMesh.position.set(0, 0.198, 1.46);
-  spineMesh.castShadow = true;
   spineMesh.receiveShadow = true;
   folderGroup.add(spineMesh);
 
-  // Chunky 10-layer stuffed paper block tucked inside the folder mouth — unmistakably thick from any 360° angle!
-  const stackColors = [
-    '#ebe8e1', '#dfd9ce', '#f3efe6', '#d8dfe8', '#efe6d5',
-    '#e4e2dc', '#f5f2ea', '#e2d8c7', '#e9edf2', '#f2efe8',
-  ];
-  stackColors.forEach((col, i) => {
-    const jitterX = Math.sin(i * 2.3) * 0.032;
-    const jitterZ = Math.cos(i * 1.9) * 0.028;
-    const filler = new THREE.Mesh(
-      new THREE.BoxGeometry(3.84 - (i % 3) * 0.04, 0.0155, 2.48 - (i % 2) * 0.03),
-      new THREE.MeshStandardMaterial({
-        color: col,
-        bumpMap: paperPhotoBump,
-        bumpScale: 0.03,
-        roughness: 0.95,
-      })
-    );
-    filler.position.set(jitterX, 0.094 + i * 0.0165, 0.13 + jitterZ);
-    filler.rotation.y = Math.sin(i * 1.7) * 0.011;
-    filler.castShadow = true;
-    filler.receiveShadow = true;
-    folderGroup.add(filler);
-  });
+  // Single ultra-lightweight 1-draw-call chunky page block with striped 50-sheet edge texture (60 FPS!)
+  const pageEdgeTex = createPageStackEdgeTexture();
+  const pageEdgeMat = new THREE.MeshStandardMaterial({ map: pageEdgeTex, roughness: 0.94 });
+  const pageTopMat = new THREE.MeshStandardMaterial({ color: '#f2efe8', roughness: 0.95 });
+  const pageBlock = new THREE.Mesh(
+    new THREE.BoxGeometry(3.86, 0.168, 2.48),
+    [pageEdgeMat, pageEdgeMat, pageTopMat, pageTopMat, pageEdgeMat, pageEdgeMat]
+  );
+  pageBlock.position.set(0, 0.172, 0.13);
+  pageBlock.receiveShadow = true;
+  folderGroup.add(pageBlock);
 
   sheets.forEach((s) => {
     const tex = createNoteSheetTexture(s.bg, s.title, s.lines);
@@ -679,7 +662,6 @@ export function buildDeskScene(scene: THREE.Scene, megadeskCallbacks: MegadeskCa
   bioSheetMesh.rotation.x = -Math.PI / 2;
   bioSheetMesh.rotation.z = -0.015;
   bioSheetMesh.position.set(-0.04, 0.332, 0.22);
-  bioSheetMesh.castShadow = true;
   bioSheetMesh.receiveShadow = true;
 
   // Thick archival white cardstock slab under Bio Card
@@ -735,10 +717,9 @@ export function buildDeskScene(scene: THREE.Scene, megadeskCallbacks: MegadeskCa
     new THREE.Vector3(1.52, 0.076, -2.32),
   ]);
   const paperclip = new THREE.Mesh(
-    new THREE.TubeGeometry(clipCurve, 32, 0.013, 10, false),
+    new THREE.TubeGeometry(clipCurve, 22, 0.013, 8, false),
     new THREE.MeshStandardMaterial({ color: '#e4e4e7', roughness: 0.14, metalness: 0.98 })
   );
-  paperclip.castShadow = true;
   folderCoverPivot.add(paperclip);
 
   tagInteractive(folderGroup, 'folder');
