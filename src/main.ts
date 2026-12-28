@@ -552,7 +552,7 @@ function animate() {
   rig.idCardGroup.rotation.x = THREE.MathUtils.lerp(rig.idCardGroup.rotation.x, flipArc * 0.22, damp * 1.4);
   rig.idCardGroup.rotation.y = THREE.MathUtils.lerp(rig.idCardGroup.rotation.y, 0.54, damp);
   rig.idCardPivot.rotation.y = idFlipProgress * Math.PI;
-  rig.idCardPivot.rotation.x = flipArc * 0.16;
+  rig.idCardPivot.rotation.x = -Math.PI / 2 + flipArc * 0.16;
 
   // 2. Folder position & cover flip:
   //    - Opening folder -> wait until ID is cleared first!
