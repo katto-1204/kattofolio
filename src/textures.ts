@@ -1796,9 +1796,9 @@ export function createBioSheetTexture(): THREE.CanvasTexture {
     const maxBioW = 554;
 
     if (loadedNameTag && loadedNameTag.naturalWidth > 0) {
-      // Cobalt marker "hi, i'm" prefix beside her custom CATHERINE graffiti tag!
+      // Cobalt marker "hi, i'm" snug right beside her blue CATHERINE graffiti tag (no underline!)
       ctx.save();
-      ctx.translate(rx, 108);
+      ctx.translate(rx, 102);
       ctx.rotate(-0.04);
       ctx.fillStyle = '#1e32e8';
       ctx.font = '400 44px "Sedgwick Ave", "Caveat", cursive';
@@ -1806,33 +1806,22 @@ export function createBioSheetTexture(): THREE.CanvasTexture {
       ctx.fillText("hi, i'm", 0, 0);
       ctx.restore();
 
-      const tagMaxW = 398;
+      const tagMaxW = 412;
       const tagMaxH = 122;
       const tsc = Math.min(tagMaxW / loadedNameTag.width, tagMaxH / loadedNameTag.height);
       const tw = loadedNameTag.width * tsc;
       const th = loadedNameTag.height * tsc;
-      ctx.drawImage(loadedNameTag, rx + 128, 34 + (tagMaxH - th) / 2, tw, th);
+      ctx.drawImage(loadedNameTag, rx + 82, 30 + (tagMaxH - th) / 2, tw, th);
     } else {
       ctx.save();
       ctx.translate(rx, 118);
       ctx.rotate(-0.042);
-      ctx.fillStyle = '#141316';
+      ctx.fillStyle = '#1e32e8';
       ctx.font = '400 66px "Sedgwick Ave Display", "Sedgwick Ave", "Caveat", cursive';
       ctx.textAlign = 'left';
       ctx.fillText("hi, i'm Catherine!", 0, 0);
       ctx.restore();
     }
-
-    // Subtle hand-swept accent underline
-    ctx.save();
-    ctx.strokeStyle = 'rgba(30, 50, 232, 0.28)';
-    ctx.lineWidth = 2.8;
-    ctx.lineCap = 'round';
-    ctx.beginPath();
-    ctx.moveTo(rx + 2, 146);
-    ctx.quadraticCurveTo(rx + 255, 138, rx + 518, 142);
-    ctx.stroke();
-    ctx.restore();
 
     // Helper: word-wrap cleanly inside maxBioW so nothing ever clips the edge
     const wrapText = (text: string, maxW: number): string[] => {
