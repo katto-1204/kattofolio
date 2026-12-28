@@ -1843,74 +1843,68 @@ export function createBioSheetTexture(): THREE.CanvasTexture {
   ctx.restore();
   drawSparkle(980, 40, 10);
 
-  // 4. Catherine's EXACT bio paragraph in crisp Caveat handwriting
-  const bioLines = [
-    'i study information technology at HCDC, and i enjoy the whole',
-    'process of turning ideas into something real. alongside being a',
-    'student, i work as a freelance full-stack developer and applied',
-    'engineer, while also taking on graphic design and creative work.',
-    'i build web applications, develop AI-powered solutions, design',
-    'interfaces, and create visual identities, combining code and',
-    'creativity with the help of AI-assisted development. i like',
-    'figuring out how things work and finding new ways to bring',
-    'ideas to life.',
+  // 4. Catherine's updated bio split into 3 clean, scannable blocks with gentle separators (low cognitive load!)
+  const drawBioSeparator = (y: number) => {
+    ctx.save();
+    ctx.strokeStyle = 'rgba(24, 24, 27, 0.22)';
+    ctx.lineWidth = 1.6;
+    ctx.setLineDash([6, 8]);
+    ctx.beginPath();
+    ctx.moveTo(rx + 6, y);
+    ctx.lineTo(rx + 460, y);
+    ctx.stroke();
+    ctx.restore();
+  };
+
+  const bioBlocks: { yStart: number; lines: string[] }[] = [
+    {
+      yStart: 138,
+      lines: [
+        'i study information technology at HCDC, and i like the whole',
+        'process of turning ideas into something real — from planning',
+        'how things should work to writing code and designing how they look.',
+      ],
+    },
+    {
+      yStart: 274,
+      lines: [
+        'alongside being a student, i work as a freelance developer and',
+        'applied engineer, building web applications and AI-powered',
+        'systems with the help of AI-assisted coding, while also creating',
+        'visual identities, interfaces, and graphic designs.',
+      ],
+    },
+    {
+      yStart: 438,
+      lines: [
+        'i enjoy working across both the technical and creative sides',
+        'of a project, figuring out how things work, and making',
+        'products people can actually use.',
+      ],
+    },
   ];
+
   ctx.fillStyle = '#18181b';
-  ctx.font = '600 25.5px "Caveat", cursive';
+  ctx.font = '600 26.5px "Caveat", cursive';
   ctx.textAlign = 'left';
-  bioLines.forEach((line, i) => {
-    ctx.fillText(line, rx, 134 + i * 29);
+  bioBlocks.forEach((blk, idx) => {
+    blk.lines.forEach((line, i) => {
+      ctx.fillText(line, rx, blk.yStart + i * 31);
+    });
+    if (idx === 0) drawBioSeparator(234);
+    if (idx === 1) drawBioSeparator(398);
   });
 
-  // 5. BOTTOM: "when i'm not coding..." (pink highlighter wash, "i dance" — clean airy layout!)
-  const wx = 86;
-  drawWash(wx - 8, 412, 286, 32, 'rgba(244, 164, 172, 0.52)');
+  // 5. BOTTOM-LEFT (under Polaroid): "when i'm not coding..." (pink highlighter wash, "i dance")
+  const wx = 56;
+  drawWash(wx - 6, 404, 266, 32, 'rgba(244, 164, 172, 0.52)');
   ctx.fillStyle = '#141316';
-  ctx.font = '700 32px "Caveat", cursive';
-  ctx.fillText("when i'm not coding...", wx + 6, 438);
-  drawCheckItem(wx + 8, 476, 'i design jerseys', 26);
-  drawCheckItem(wx + 8, 508, 'i watch anime', 26);
-  drawCheckItem(wx + 8, 540, 'i listen to music', 26);
-  drawCheckItem(wx + 8, 572, 'i dance', 26);
-
-  // Cute hand-drawn headphones + music note doodle beside the checklist!
-  ctx.save();
-  ctx.translate(546, 476);
-  ctx.strokeStyle = '#18181b';
-  ctx.lineWidth = 3;
-  // Headband arc
-  ctx.beginPath();
-  ctx.arc(0, 6, 36, Math.PI * 1.05, Math.PI * 1.95);
-  ctx.stroke();
-  // Earcups
-  ctx.fillStyle = '#52525b';
-  ctx.beginPath();
-  ctx.roundRect(-44, 2, 18, 36, 8);
-  ctx.roundRect(26, 2, 18, 36, 8);
-  ctx.fill();
-  ctx.stroke();
-  // Tiny music note ♪
-  ctx.fillStyle = '#18181b';
-  ctx.font = '700 28px "Inter", sans-serif';
-  ctx.fillText('♫', -72, 16);
-  ctx.restore();
-
-  // Hand-drawn cloud callout: "let's build something cool together!"
-  ctx.save();
-  ctx.translate(768, 580);
-  ctx.fillStyle = 'rgba(255, 255, 255, 0.72)';
-  ctx.strokeStyle = '#18181b';
-  ctx.lineWidth = 2.4;
-  ctx.beginPath();
-  ctx.roundRect(-124, -34, 248, 66, 32);
-  ctx.fill();
-  ctx.stroke();
-  ctx.fillStyle = '#141316';
-  ctx.font = '700 26px "Caveat", cursive';
-  ctx.textAlign = 'center';
-  ctx.fillText("let's build something", 0, -4);
-  ctx.fillText('cool together!', 0, 22);
-  ctx.restore();
+  ctx.font = '700 31px "Caveat", cursive';
+  ctx.fillText("when i'm not coding...", wx + 6, 429);
+  drawCheckItem(wx + 8, 468, 'i design jerseys', 26);
+  drawCheckItem(wx + 8, 500, 'i watch anime', 26);
+  drawCheckItem(wx + 8, 532, 'i listen to music', 26);
+  drawCheckItem(wx + 8, 564, 'i dance', 26);
 
   // Cute tiny sleeping cat doodle bottom-right!
   ctx.save();
