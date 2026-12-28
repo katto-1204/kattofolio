@@ -1534,15 +1534,26 @@ export function createNoteSheetTexture(_bgColor: string, title: string, _lines: 
       drawOutlinePill(52, 166, 650, 48, 'HOLY CROSS OF DAVAO COLLEGE', '#faf5eb');
 
       ctx.fillStyle = '#1d4ed8';
-      ctx.font = '700 22px "JetBrains Mono", monospace';
-      ctx.fillText('2022–PRESENT', 58, 254);
+      ctx.font = '700 20px "JetBrains Mono", monospace';
+      ctx.fillText('2022–PRESENT', 58, 248);
 
       ctx.fillStyle = '#292018';
-      ctx.font = '700 22px "JetBrains Mono", monospace';
-      ctx.fillText('BS INFORMATION TECHNOLOGY', 260, 254);
-      ctx.fillStyle = '#574736';
-      ctx.font = '500 19px "JetBrains Mono", monospace';
-      ctx.fillText('DAVAO CITY, PH · ENFJ · AI & WEB TRACK', 260, 286);
+      ctx.font = '800 21px "JetBrains Mono", monospace';
+      ctx.fillText('BSIT · 4TH YEAR STUDENT', 248, 248);
+
+      // Highlighted Consistent Dean's Lister honor badge!
+      ctx.save();
+      ctx.fillStyle = 'rgba(220, 38, 38, 0.13)';
+      ctx.strokeStyle = 'rgba(185, 28, 28, 0.55)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(246, 264, 412, 34, 8);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#991b1b';
+      ctx.font = '800 18px "JetBrains Mono", monospace';
+      ctx.fillText("★ CONSISTENT DEAN'S LISTER", 264, 287);
+      ctx.restore();
 
       // Divider dashed line
       ctx.save();
@@ -1550,14 +1561,14 @@ export function createNoteSheetTexture(_bgColor: string, title: string, _lines: 
       ctx.strokeStyle = 'rgba(87, 71, 54, 0.35)';
       ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.moveTo(52, 320);
-      ctx.lineTo(W - 52, 320);
+      ctx.moveTo(52, 318);
+      ctx.lineTo(W - 52, 318);
       ctx.stroke();
       ctx.restore();
 
       ctx.fillStyle = '#292018';
       ctx.font = '800 26px "JetBrains Mono", monospace';
-      ctx.fillText('VERIFIED CERTIFICATES', 54, 368);
+      ctx.fillText('VERIFIED CERTIFICATES', 54, 366);
 
       // 2×2 Masking-Taped Real Certificates
       drawTapedPhoto(212, 514, 274, 198, -0.035, '/certs/cert_1.webp');
@@ -1569,6 +1580,35 @@ export function createNoteSheetTexture(_bgColor: string, title: string, _lines: 
       ctx.font = '700 18px "JetBrains Mono", monospace';
       ctx.fillText('BITDEGREE · CETSO · CODECHUM · GDG DAVAO', 58, 954);
     }
+
+    // Tactile physical paper creases, fold highlights & subtle aged edge wear across all 3 note sheets!
+    ctx.save();
+    // Subtle center fold shadow/highlight
+    const foldGrad = ctx.createLinearGradient(0, H * 0.46, 0, H * 0.54);
+    foldGrad.addColorStop(0, 'rgba(0,0,0,0)');
+    foldGrad.addColorStop(0.48, 'rgba(20,16,12,0.065)');
+    foldGrad.addColorStop(0.52, 'rgba(255,255,255,0.14)');
+    foldGrad.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = foldGrad;
+    ctx.fillRect(0, H * 0.46, W, H * 0.08);
+
+    // Diagonal light corner crease + soft paper edge vignette
+    const diagGrad = ctx.createLinearGradient(W * 0.55, 0, W, H * 0.45);
+    diagGrad.addColorStop(0, 'rgba(0,0,0,0)');
+    diagGrad.addColorStop(0.5, 'rgba(0,0,0,0.045)');
+    diagGrad.addColorStop(0.53, 'rgba(255,255,255,0.12)');
+    diagGrad.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = diagGrad;
+    ctx.fillRect(0, 0, W, H);
+
+    // Organic cotton/paper fiber speckles
+    for (let i = 0; i < 6500; i++) {
+      const fx = (i * 233 + (i >> 3) * 19) % W;
+      const fy = (i * 389 + (i >> 2) * 31) % H;
+      ctx.fillStyle = i % 3 === 0 ? 'rgba(30,22,14,0.055)' : 'rgba(255,255,255,0.09)';
+      ctx.fillRect(fx, fy, (i % 3) + 1, 1.5);
+    }
+    ctx.restore();
 
     ctx.restore();
     tex.needsUpdate = true;
@@ -1670,13 +1710,13 @@ export function createBioSheetTexture(): THREE.CanvasTexture {
   ctx.quadraticCurveTo(rx + 210, 148, rx + 435, 160);
   ctx.stroke();
 
-  // Handwritten bio lines (natural, warm, readable!)
+  // Handwritten bio lines (natural, warm, readable — includes BSIT 4th year & Consistent Dean's Lister!)
   const bioLines = [
-    'Full-stack developer, AI engineer & visual',
-    'designer based in Davao City, Philippines.',
-    'ENFJ builder who loves crafting fast web',
-    'apps, 3D interactive sites, and computer',
-    'vision systems like TunaEye & CROSSCERT.',
+    'BSIT 4th year student & consistent',
+    "Dean's Lister based in Davao City, PH.",
+    'ENFJ full-stack dev, AI engineer & visual',
+    'designer building fast web apps, 3D sites',
+    '& CV systems like TunaEye & CROSSCERT.',
     'Always shipping clean craft with speed.',
   ];
   ctx.fillStyle = 'rgba(24, 20, 24, 0.92)';

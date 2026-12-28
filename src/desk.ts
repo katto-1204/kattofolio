@@ -557,9 +557,11 @@ export function buildDeskScene(scene: THREE.Scene, megadeskCallbacks: MegadeskCa
     const tex = createNoteSheetTexture(s.bg, s.title, s.lines);
     const mat = new THREE.MeshStandardMaterial({
       map: tex,
+      bumpMap: paperPhotoBump,
+      bumpScale: 0.034,
       normalMap: paperNormal,
-      normalScale: new THREE.Vector2(0.35, 0.35),
-      roughness: 0.9,
+      normalScale: new THREE.Vector2(0.92, 0.92),
+      roughness: 0.93,
       transparent: true,
       alphaTest: 0.45,
     });
@@ -593,9 +595,11 @@ export function buildDeskScene(scene: THREE.Scene, megadeskCallbacks: MegadeskCa
     new THREE.PlaneGeometry(3.45, 2.35),
     new THREE.MeshStandardMaterial({
       map: createBioSheetTexture(),
+      bumpMap: paperPhotoBump,
+      bumpScale: 0.024,
       normalMap: paperNormal,
-      normalScale: new THREE.Vector2(0.3, 0.3),
-      roughness: 0.9,
+      normalScale: new THREE.Vector2(0.75, 0.75),
+      roughness: 0.93,
     })
   );
   bioSheetMesh.rotation.x = -Math.PI / 2;
