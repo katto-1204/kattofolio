@@ -2092,12 +2092,20 @@ export const LAPTOP_PROJECT_REGIONS: ClickableRegion[] = [
 ];
 
 export const PHONE_NOTIF_REGIONS: ClickableRegion[] = [
-  { uMin: 0.03, uMax: 0.97, vMin: 0.317, vMax: 0.376, label: 'Katto.jsx Portfolio', href: 'https://kattojsx.vercel.app' },
-  { uMin: 0.03, uMax: 0.97, vMin: 0.260, vMax: 0.317, label: 'GitHub', href: 'https://github.com/katto-1204' },
-  { uMin: 0.03, uMax: 0.97, vMin: 0.203, vMax: 0.260, label: 'LinkedIn', href: 'https://www.linkedin.com/in/catherinearnado/' },
-  { uMin: 0.03, uMax: 0.50, vMin: 0.146, vMax: 0.203, label: 'Instagram (@kattonova.xii)', href: 'https://www.instagram.com/kattonova.xii/' },
-  { uMin: 0.50, uMax: 0.97, vMin: 0.146, vMax: 0.203, label: 'Instagram (@twelve.the_casanova)', href: 'https://www.instagram.com/twelve.the_casanova/' },
-  { uMin: 0.03, uMax: 0.97, vMin: 0.088, vMax: 0.146, label: 'Facebook', href: 'https://www.facebook.com/katto.jsx/' },
+  // Row 0: Messenger (lilienne - "i miss u baby") — y=708..766 (v: 0.372..0.420)
+  { uMin: 0.03, uMax: 0.97, vMin: 0.372, vMax: 0.422, label: 'Messenger (lilienne)', href: 'https://www.facebook.com/katto.jsx/' },
+  // Row 1: Full Portfolio — y=774..832 (v: 0.318..0.366)
+  { uMin: 0.03, uMax: 0.97, vMin: 0.316, vMax: 0.372, label: 'Katto.jsx Portfolio', href: 'https://kattojsx.vercel.app' },
+  // Row 2: GitHub — y=840..898 (v: 0.264..0.311)
+  { uMin: 0.03, uMax: 0.97, vMin: 0.262, vMax: 0.316, label: 'GitHub', href: 'https://github.com/katto-1204' },
+  // Row 3: LinkedIn — y=906..964 (v: 0.210..0.257)
+  { uMin: 0.03, uMax: 0.97, vMin: 0.208, vMax: 0.262, label: 'LinkedIn', href: 'https://www.linkedin.com/in/catherinearnado/' },
+  // Row 4: Instagram x2 — y=972..1030 (v: 0.156..0.203)
+  { uMin: 0.03, uMax: 0.50, vMin: 0.154, vMax: 0.208, label: 'Instagram (@kattonova.xii)', href: 'https://www.instagram.com/kattonova.xii/' },
+  { uMin: 0.50, uMax: 0.97, vMin: 0.154, vMax: 0.208, label: 'Instagram (@twelve.the_casanova)', href: 'https://www.instagram.com/twelve.the_casanova/' },
+  // Row 5: Facebook — y=1038..1096 (v: 0.102..0.149)
+  { uMin: 0.03, uMax: 0.97, vMin: 0.098, vMax: 0.154, label: 'Facebook', href: 'https://www.facebook.com/katto.jsx/' },
+  // Bottom-right iOS Camera glass button
   { uMin: 0.72, uMax: 0.96, vMin: 0.015, vMax: 0.095, label: 'Camera', action: 'camera' },
 ];
 
@@ -2329,10 +2337,11 @@ export function createPhoneScreenTexture(): THREE.CanvasTexture {
     ctx.fillStyle = botScrim;
     ctx.fillRect(0, 740, W, H - 740);
 
-    // 4. 5 Sleek Bottom-Stacked iOS 18 Frosted-Glass Notifications (Full Portfolio, GitHub, LinkedIn, Instagram x2, Facebook!)
-    type IconKind = 'portfolio' | 'github' | 'linkedin' | 'ig' | 'facebook';
+    // 4. 6 Sleek Bottom-Stacked iOS 18 Frosted-Glass Notifications (Messenger "lilienne", Portfolio, GitHub, LinkedIn, IG x2, Facebook!)
+    type IconKind = 'messenger' | 'portfolio' | 'github' | 'linkedin' | 'ig' | 'facebook';
     const notifs: { kind: IconKind; app: string; sub: string; time: string }[] = [
-      { kind: 'portfolio', app: 'Full Portfolio', sub: 'kattojsx.vercel.app — Visit full site', time: 'now' },
+      { kind: 'messenger', app: 'lilienne', sub: 'i miss u baby', time: 'now' },
+      { kind: 'portfolio', app: 'Full Portfolio', sub: 'kattojsx.vercel.app — Visit full site', time: '2m ago' },
       { kind: 'github', app: 'GitHub', sub: '@katto-1204 — See my repositories', time: '4m ago' },
       { kind: 'linkedin', app: 'LinkedIn', sub: 'in/catherinearnado — Connect with me', time: '12m ago' },
       { kind: 'ig', app: 'Instagram', sub: '@kattonova.xii · @twelve.the_casanova', time: '28m ago' },
@@ -2345,7 +2354,35 @@ export function createPhoneScreenTexture(): THREE.CanvasTexture {
       ctx.roundRect(x, y, s, s, 10);
       ctx.clip();
 
-      if (kind === 'portfolio') {
+      if (kind === 'messenger') {
+        const mg = ctx.createLinearGradient(x, y + s, x + s, y);
+        mg.addColorStop(0, '#0084ff');
+        mg.addColorStop(0.55, '#a033ff');
+        mg.addColorStop(1, '#ff5280');
+        ctx.fillStyle = mg;
+        ctx.fillRect(x, y, s, s);
+        // Classic white Messenger speech bubble + lightning bolt
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.ellipse(x + s * 0.5, y + s * 0.48, s * 0.32, s * 0.29, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(x + s * 0.28, y + s * 0.68);
+        ctx.lineTo(x + s * 0.24, y + s * 0.82);
+        ctx.lineTo(x + s * 0.42, y + s * 0.74);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = '#8b5cf6';
+        ctx.beginPath();
+        ctx.moveTo(x + s * 0.34, y + s * 0.55);
+        ctx.lineTo(x + s * 0.47, y + s * 0.41);
+        ctx.lineTo(x + s * 0.53, y + s * 0.48);
+        ctx.lineTo(x + s * 0.66, y + s * 0.41);
+        ctx.lineTo(x + s * 0.53, y + s * 0.55);
+        ctx.lineTo(x + s * 0.47, y + s * 0.48);
+        ctx.closePath();
+        ctx.fill();
+      } else if (kind === 'portfolio') {
         const pg = ctx.createLinearGradient(x, y, x + s, y + s);
         pg.addColorStop(0, '#dc2626');
         pg.addColorStop(1, '#111114');
@@ -2413,31 +2450,31 @@ export function createPhoneScreenTexture(): THREE.CanvasTexture {
     };
 
     notifs.forEach((n, i) => {
-      const y = 768 + i * 69;
-      ctx.fillStyle = 'rgba(24, 24, 28, 0.78)';
+      const y = 708 + i * 66;
+      ctx.fillStyle = n.kind === 'messenger' ? 'rgba(32, 26, 44, 0.84)' : 'rgba(24, 24, 28, 0.78)';
       ctx.beginPath();
-      ctx.roundRect(26, y, W - 52, 62, 19);
+      ctx.roundRect(26, y, W - 52, 58, 18);
       ctx.fill();
 
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.22)';
+      ctx.strokeStyle = n.kind === 'messenger' ? 'rgba(192, 132, 252, 0.42)' : 'rgba(255, 255, 255, 0.22)';
       ctx.lineWidth = 1.1;
       ctx.stroke();
 
-      drawAppIcon(n.kind, 40, y + 11, 40);
+      drawAppIcon(n.kind, 38, y + 9, 40);
 
       ctx.textAlign = 'left';
       ctx.fillStyle = '#ffffff';
-      ctx.font = '700 17.5px -apple-system, BlinkMacSystemFont, "Manrope", sans-serif';
-      ctx.fillText(n.app, 92, y + 28);
+      ctx.font = '700 17px -apple-system, BlinkMacSystemFont, "Manrope", sans-serif';
+      ctx.fillText(n.app, 90, y + 26);
 
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.82)';
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.86)';
       ctx.font = '400 14.5px -apple-system, BlinkMacSystemFont, "Manrope", sans-serif';
-      ctx.fillText(n.sub, 92, y + 48, W - 134);
+      ctx.fillText(n.sub, 90, y + 46, W - 134);
 
       ctx.textAlign = 'right';
       ctx.fillStyle = 'rgba(255, 255, 255, 0.56)';
-      ctx.font = '500 13.5px -apple-system, BlinkMacSystemFont, "Manrope", sans-serif';
-      ctx.fillText(n.time, W - 42, y + 26);
+      ctx.font = '500 13px -apple-system, BlinkMacSystemFont, "Manrope", sans-serif';
+      ctx.fillText(n.time, W - 42, y + 25);
     });
 
     // 5. Real Bottom iOS Flashlight, Personal Focus Pill & Camera Glass Buttons + Home Indicator

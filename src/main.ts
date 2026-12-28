@@ -126,6 +126,9 @@ let activeSheet: FolderSheetId | null = null;
 let idCardFlipped = false;
 let idFlipProgress = 0;
 let laptopOpenElapsed = 0;
+let phoneWakeLevel = 1.0; // Slowly dims to 0 (sleep) when idle; wakes on hover, click, or incoming lilienne ping!
+let phoneIdleTime = 0;
+let lastScrollTriggerAt = 0;
 
 // Studio lighting presets toggled via the Macro Pad LIGHT key
 const LIGHT_MODES = [
@@ -248,6 +251,57 @@ hintPill.addEventListener('click', () => {
 window.addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && activeTarget) setActiveTarget(null);
 });
+
+// Scroll-Wheel Interactive Triggers (not everything requires clicking!)
+// - Open Folder: scroll cycles smoothly through Bio -> Experience -> Orgs -> Education
+// - Open ID Card: scroll physically flips the badge front <-> back
+// - Hovering iPad on desk: scroll flips the iPad 180° in mid-air
+// - Hovering Copy Paste Pad: scroll cycles studio lighting presets
+const FOLDER_SHEET_ORDER: (FolderSheetId | null)[] = [null, 'experience', 'organizations', 'school'];
+canvas.addEventListener(
+  'wheel',
+  (e) => {
+    const now = performance.now();
+    if (Math.abs(e.deltaY) < 12 || now - lastScrollTriggerAt < 340) return;
+
+    if (activeTarget === 'folder') {
+      e.preventDefault();
+      lastScrollTriggerAt = now;
+      const curIdx = FOLDER_SHEET_ORDER.indexOf(activeSheet);
+      const step = e.deltaY > 0 ? 1 : -1;
+      activeSheet = FOLDER_SHEET_ORDER[(curIdx + step + FOLDER_SHEET_ORDER.length) % FOLDER_SHEET_ORDER.length];
+      foley.playPaper(Boolean(activeSheet));
+      return;
+    }
+
+    if (activeTarget === 'idcard') {
+      e.preventDefault();
+      lastScrollTriggerAt = now;
+      idCardFlipped = !idCardFlipped;
+      foley.playCardFlip();
+      return;
+    }
+
+    if (activeTarget === null && hoveredTarget === 'ipad') {
+      e.preventDefault();
+      lastScrollTriggerAt = now;
+      const faceDown = rig.ipad.toggleFlip();
+      foley.playTap(faceDown ? 720 : 980);
+      showDeskToast(faceDown ? 'Scroll — iPad flipped face-down' : 'Scroll — iPad flipped face-up');
+      return;
+    }
+
+    if (activeTarget === null && hoveredTarget === 'macropad') {
+      e.preventDefault();
+      lastScrollTriggerAt = now;
+      const step = e.deltaY > 0 ? 1 : -1;
+      lightModeIdx = (lightModeIdx + step + LIGHT_MODES.length) % LIGHT_MODES.length;
+      foley.playTap(880);
+      showDeskToast(`Scroll — Lighting: ${LIGHT_MODES[lightModeIdx].name}`);
+    }
+  },
+  { passive: false }
+);
 
 // Raycasting + Direct 3D UV Clickable Regions
 const raycaster = new THREE.Raycaster();
@@ -557,11 +611,9 @@ function animate() {
   rig.idCardPivot.rotation.y = idFlipProgress * Math.PI;
   rig.idCardPivot.rotation.x = -Math.PI / 2 + flipArc * 0.16;
 
-  // 2. Folder position & cover flip:
-  //    - Opening folder -> wait until ID is cleared first!
-  //    - Closing folder -> close cover immediately BEFORE ID returns!
-  //    - Opening laptop -> slide folder aside once ID is cleared; closing laptop -> return folder once lid is shut!
-  const targetFolderCoverRot = isFolder && idCleared ? 2.75 : 0;
+  // 2. Folder position & cover flip (with subtle peek-open reaction on hover!):
+  const folderHoverPeek = activeTarget === null && hoveredTarget === 'folder' && idCleared === false ? 0.14 : 0;
+  const targetFolderCoverRot = isFolder && idCleared ? 2.75 : folderHoverPeek;
   rig.folderCoverPivot.rotation.x = THREE.MathUtils.lerp(
     rig.folderCoverPivot.rotation.x,
     targetFolderCoverRot,
@@ -607,20 +659,33 @@ function animate() {
     s.mesh.scale.setScalar(nextScale);
   });
 
-  // Phone fly-to-center + hover micro-lift + dynamic crimson light spill
+  // Phone auto-sleep (slowly turns OLED screen off when idle) + wakes smoothly on hover, click, or periodic lilienne ping!
   const isPhone = activeTarget === 'phone';
-  const phoneHoverLift = activeTarget === null && hoveredTarget === 'phone' ? 0.055 : 0;
+  const isPhoneHovered = activeTarget === null && hoveredTarget === 'phone';
+  const phoneHoverLift = isPhoneHovered ? 0.065 : 0;
+
+  if (isPhone || isPhoneHovered) {
+    phoneIdleTime = 0;
+  } else {
+    phoneIdleTime += dt;
+  }
+
+  // Periodic gentle wake pulse (~every 18s for 3s) as if lilienne's Messenger ping lit up the lockscreen!
+  const notifWakePulse = !isPhone && !isPhoneHovered && phoneIdleTime > 7 && (phoneIdleTime % 18) < 3.0;
+  const targetWake = isPhone ? 1.0 : isPhoneHovered ? 0.85 : notifWakePulse ? 0.65 : phoneIdleTime < 4.5 ? 0.72 : 0.0;
+  const wakeDamp = 1 - Math.exp(-(targetWake > phoneWakeLevel ? 6.5 : 1.15) * dt); // Quick crisp wake, slow sleepy fade-off!
+  phoneWakeLevel = THREE.MathUtils.lerp(phoneWakeLevel, targetWake, wakeDamp);
+
   rig.phoneGroup.position.x = THREE.MathUtils.lerp(rig.phoneGroup.position.x, isPhone ? -0.48 : 3.42, damp);
   rig.phoneGroup.position.y = THREE.MathUtils.lerp(rig.phoneGroup.position.y, isPhone ? 4.35 : 0.075 + phoneHoverLift, damp);
   rig.phoneGroup.position.z = THREE.MathUtils.lerp(rig.phoneGroup.position.z, isPhone ? 0.56 : 0.98, damp);
   rig.phoneGroup.rotation.x = THREE.MathUtils.lerp(rig.phoneGroup.rotation.x, isPhone ? 0.13 : 0, damp);
   rig.phoneGroup.rotation.y = THREE.MathUtils.lerp(rig.phoneGroup.rotation.y, isPhone ? 0 : -0.05, damp);
-  rig.phoneScreenMat.emissiveIntensity = THREE.MathUtils.lerp(
-    rig.phoneScreenMat.emissiveIntensity,
-    isPhone ? 0.96 : 0.42,
-    damp
-  );
-  rig.phoneLight.intensity = THREE.MathUtils.lerp(rig.phoneLight.intensity, isPhone ? 0.65 : 0.08, damp);
+
+  // Drive OLED screen from pitch-black sleeping glass (0) -> bright awake lockscreen (0.96)
+  rig.phoneScreenMat.emissiveIntensity = phoneWakeLevel * (isPhone ? 0.96 : 0.62);
+  rig.phoneScreenMat.color.setScalar(0.02 + phoneWakeLevel * 0.12);
+  rig.phoneLight.intensity = phoneWakeLevel * (isPhone ? 0.65 : 0.12);
 
   // Tools slip fly-to-center + hover micro-lift
   const toolsRoot = rig.interactiveRoots.get('tools');
