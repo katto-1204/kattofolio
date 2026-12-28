@@ -123,6 +123,9 @@ let activeTarget: InspectableTarget = null;
 let hoveredTarget: InteractiveTarget = null;
 let hoveredSheet: FolderSheetId | null = null;
 let activeSheet: FolderSheetId | null = null;
+let folderScrollTarget = 0;
+let folderScroll = 0;
+let lastFolderScrollFoley = 0;
 let idCardFlipped = false;
 let idFlipProgress = 0;
 let laptopOpenElapsed = 0;
@@ -205,7 +208,10 @@ const FOCUS_VIEWS: Record<
 function setActiveTarget(target: InspectableTarget) {
   const prev = activeTarget;
   if (target !== 'idcard') idCardFlipped = false;
-  if (target !== 'folder') activeSheet = null;
+  if (target !== 'folder') {
+    activeSheet = null;
+    folderScrollTarget = 0;
+  }
   if (target === 'laptop' && prev !== 'laptop') laptopOpenElapsed = 0;
   activeTarget = target;
   isCameraTransitioning = true;
@@ -253,29 +259,42 @@ window.addEventListener('keydown', (e) => {
 });
 
 // Scroll-Wheel Interactive Triggers (not everything requires clicking!)
-// - Open Folder: scroll cycles smoothly through Bio -> Experience -> Orgs -> Education
+// - Open Folder: scroll down smoothly slides main paper down & reveals all 3 back notes across the folder back; scroll up tucks them back!
 // - Open ID Card: scroll physically flips the badge front <-> back
 // - Hovering iPad on desk: scroll flips the iPad 180° in mid-air
 // - Hovering Copy Paste Pad: scroll cycles studio lighting presets
-const FOLDER_SHEET_ORDER: (FolderSheetId | null)[] = [null, 'experience', 'organizations', 'school'];
 canvas.addEventListener(
   'wheel',
   (e) => {
     const now = performance.now();
-    if (Math.abs(e.deltaY) < 12 || now - lastScrollTriggerAt < 340) return;
 
     if (activeTarget === 'folder') {
       e.preventDefault();
-      lastScrollTriggerAt = now;
-      const curIdx = FOLDER_SHEET_ORDER.indexOf(activeSheet);
-      const step = e.deltaY > 0 ? 1 : -1;
-      activeSheet = FOLDER_SHEET_ORDER[(curIdx + step + FOLDER_SHEET_ORDER.length) % FOLDER_SHEET_ORDER.length];
-      foley.playPaper(Boolean(activeSheet));
+      e.stopImmediatePropagation();
+      if (Math.abs(e.deltaY) < 4) return;
+      if (activeSheet) {
+        if (now - lastScrollTriggerAt < 280 || Math.abs(e.deltaY) < 18) return;
+        lastScrollTriggerAt = now;
+        activeSheet = null;
+        foley.playPaper(false);
+        return;
+      }
+      const prev = folderScrollTarget;
+      folderScrollTarget = THREE.MathUtils.clamp(folderScrollTarget + e.deltaY * 0.00145, 0, 1);
+      const crossedOut = prev < 0.22 && folderScrollTarget >= 0.22;
+      const crossedBack = prev > 0.78 && folderScrollTarget <= 0.78;
+      if ((crossedOut || crossedBack) && now - lastFolderScrollFoley > 420) {
+        lastFolderScrollFoley = now;
+        foley.playPaper(crossedOut);
+      }
       return;
     }
 
+    if (Math.abs(e.deltaY) < 12 || now - lastScrollTriggerAt < 340) return;
+
     if (activeTarget === 'idcard') {
       e.preventDefault();
+      e.stopImmediatePropagation();
       lastScrollTriggerAt = now;
       idCardFlipped = !idCardFlipped;
       foley.playCardFlip();
@@ -284,6 +303,7 @@ canvas.addEventListener(
 
     if (activeTarget === null && hoveredTarget === 'ipad') {
       e.preventDefault();
+      e.stopImmediatePropagation();
       lastScrollTriggerAt = now;
       const faceDown = rig.ipad.toggleFlip();
       foley.playTap(faceDown ? 720 : 980);
@@ -293,6 +313,7 @@ canvas.addEventListener(
 
     if (activeTarget === null && hoveredTarget === 'macropad') {
       e.preventDefault();
+      e.stopImmediatePropagation();
       lastScrollTriggerAt = now;
       const step = e.deltaY > 0 ? 1 : -1;
       lightModeIdx = (lightModeIdx + step + LIGHT_MODES.length) % LIGHT_MODES.length;
@@ -300,7 +321,7 @@ canvas.addEventListener(
       showDeskToast(`Scroll — Lighting: ${LIGHT_MODES[lightModeIdx].name}`);
     }
   },
-  { passive: false }
+  { passive: false, capture: true }
 );
 
 // Raycasting + Direct 3D UV Clickable Regions
@@ -328,7 +349,7 @@ function getHoveredActiveLink(): ClickableRegion | null {
   if (!rig || !activeTarget) return null;
   if (activeTarget === 'laptop') return matchRegion(rig.laptopScreenMesh, LAPTOP_PROJECT_REGIONS);
   if (activeTarget === 'phone') return matchRegion(rig.phoneScreenMesh, PHONE_NOTIF_REGIONS);
-  if (activeTarget === 'folder' && !activeSheet) return matchRegion(rig.bioSheetMesh, BIO_LINK_REGIONS);
+  if (activeTarget === 'folder' && !activeSheet && folderScroll < 0.45) return matchRegion(rig.bioSheetMesh, BIO_LINK_REGIONS);
   return null;
 }
 
@@ -647,18 +668,51 @@ function animate() {
   rig.laptopLight.intensity = THREE.MathUtils.lerp(rig.laptopLight.intensity, openLidNow ? 2.4 : 0.0, damp);
   rig.powerLedMat.emissiveIntensity = 1.1 + Math.sin(elapsed * 2.6) * 0.7;
 
-  // Pull selected back note sheet forward; on hover only slide it upward (-Z) BEHIND the main bio sheet!
-  rig.folderSheets.forEach((s) => {
+  // Smooth scroll-down folder choreography: main paper glides down onto open flap while ALL 3 notes slide onto the folder back and reveal themselves!
+  const targetFolderScroll = activeTarget === 'folder' ? folderScrollTarget : 0;
+  folderScroll = THREE.MathUtils.lerp(folderScroll, targetFolderScroll, 1 - Math.exp(-6.5 * dt));
+  const revealEase = folderScroll * folderScroll * (3 - 2 * folderScroll);
+
+  // Main Bio sheet + its top chrome bulldog clip slide smoothly downward (+Z) onto the open lower flap when scrolled down
+  const bioTargetZ = 0.22 + revealEase * 2.52;
+  const bioTargetY = 0.146 - revealEase * 0.012;
+  rig.bioSheetMesh.position.z = THREE.MathUtils.lerp(rig.bioSheetMesh.position.z, bioTargetZ, hoverDamp);
+  rig.bioSheetMesh.position.y = THREE.MathUtils.lerp(rig.bioSheetMesh.position.y, bioTargetY, hoverDamp);
+  if (folderRoot) {
+    const innerClip = folderRoot.getObjectByName('bioBulldogClip');
+    if (innerClip) {
+      innerClip.position.z = THREE.MathUtils.lerp(innerClip.position.z, -0.94 + revealEase * 2.52, hoverDamp);
+      innerClip.position.y = THREE.MathUtils.lerp(innerClip.position.y, 0.149 - revealEase * 0.012, hoverDamp);
+    }
+  }
+
+  // All 3 back note sheets slide down smoothly onto the back of the portfolio folder and fan open side-by-side!
+  const fanXs = [-1.46, 0.0, 1.46];
+  const fanRots = [0.026, 0.0, -0.026];
+  rig.folderSheets.forEach((s, idx) => {
     const isSelected = activeTarget === 'folder' && activeSheet === s.id;
     const isHov = activeTarget === 'folder' && !activeSheet && hoveredSheet === s.id;
-    const tx = isSelected ? 0 : s.restPos.x;
-    const ty = isSelected ? 0.65 : s.restPos.y;
-    const tz = isSelected ? 0.05 : s.restPos.z - (isHov ? 0.18 : 0);
-    const ts = isSelected ? 1.48 : 1.0;
+
+    // Gentle staggered slide-out cascade across the 3 sheets
+    const rawP = THREE.MathUtils.clamp((folderScroll - idx * 0.055) / 0.89, 0, 1);
+    const sEase = rawP * rawP * (3 - 2 * rawP);
+
+    const spreadX = THREE.MathUtils.lerp(s.restPos.x, fanXs[idx] ?? s.restPos.x, sEase);
+    const spreadY = THREE.MathUtils.lerp(s.restPos.y, 0.158 + idx * 0.012, sEase) + (isHov && sEase > 0.2 ? 0.045 : 0);
+    const spreadZ = THREE.MathUtils.lerp(s.restPos.z, 0.14, sEase) - (isHov ? (sEase > 0.2 ? 0.14 : 0.18) : 0);
+    const spreadRot = THREE.MathUtils.lerp(s.restRotZ, fanRots[idx] ?? 0, sEase);
+    const spreadScale = THREE.MathUtils.lerp(1.0, 1.08, sEase);
+
+    const tx = isSelected ? 0 : spreadX;
+    const ty = isSelected ? 0.65 : spreadY;
+    const tz = isSelected ? 0.05 : spreadZ;
+    const tr = isSelected ? 0 : spreadRot;
+    const ts = isSelected ? 1.48 : spreadScale;
+
     s.mesh.position.x = THREE.MathUtils.lerp(s.mesh.position.x, tx, damp);
     s.mesh.position.y = THREE.MathUtils.lerp(s.mesh.position.y, ty, hoverDamp);
     s.mesh.position.z = THREE.MathUtils.lerp(s.mesh.position.z, tz, hoverDamp);
-    s.mesh.rotation.z = THREE.MathUtils.lerp(s.mesh.rotation.z, isSelected ? 0 : s.restRotZ, damp);
+    s.mesh.rotation.z = THREE.MathUtils.lerp(s.mesh.rotation.z, tr, damp);
     const nextScale = THREE.MathUtils.lerp(s.mesh.scale.x, ts, damp);
     s.mesh.scale.setScalar(nextScale);
   });

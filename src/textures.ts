@@ -1635,344 +1635,261 @@ export function createNoteSheetTexture(_bgColor: string, title: string, _lines: 
   return tex;
 }
 
-/** Hand-Doodled Lined-Notebook Bio Sheet (Taped Polaroid on Left + Catherine's Exact Bio + Checkboxes & Doodles!) */
+/** Crisp Archival Double-Bordered Bio Sheet (Rounded-Square Portrait + Starburst + Cobalt Brush Marker Handwriting + Crisp Editorial Bio + Off-Clock Strip + Buttons) */
 export function createBioSheetTexture(): THREE.CanvasTexture {
   const W = 1024;
   const H = 720;
   const [c, ctx] = makeCanvas(W, H);
+  const tex = toTexture(c);
+  let loadedPortrait: HTMLImageElement | undefined;
 
-  // 1. Warm cream lined notebook paper stock
-  ctx.fillStyle = '#f5f2ea';
-  ctx.fillRect(0, 0, W, H);
+  const renderBioCard = () => {
+    ctx.clearRect(0, 0, W, H);
 
-  // Organic paper grain fibers
-  for (let i = 0; i < 6500; i++) {
-    ctx.fillStyle = i % 2 === 0 ? 'rgba(40,32,20,0.032)' : 'rgba(255,255,255,0.08)';
-    ctx.fillRect((i * 193) % W, (i * 311) % H, (i % 3) + 1, 1.5);
-  }
+    // 1. Crisp archival white cardstock with fine subtle grain
+    ctx.fillStyle = '#fcfcfd';
+    ctx.fillRect(0, 0, W, H);
 
-  // Ruled horizontal notebook lines
-  ctx.strokeStyle = 'rgba(130, 148, 170, 0.24)';
-  ctx.lineWidth = 1.5;
-  for (let y = 38; y < H - 16; y += 29) {
-    ctx.beginPath();
-    ctx.moveTo(0, y);
-    ctx.lineTo(W, y);
-    ctx.stroke();
-  }
-
-  // Soft diagonal paper crease shadow
-  const crease = ctx.createLinearGradient(0, 0, W, H);
-  crease.addColorStop(0, 'rgba(0,0,0,0)');
-  crease.addColorStop(0.49, 'rgba(0,0,0,0.035)');
-  crease.addColorStop(0.51, 'rgba(255,255,255,0.08)');
-  crease.addColorStop(1, 'rgba(0,0,0,0)');
-  ctx.fillStyle = crease;
-  ctx.fillRect(0, 0, W, H);
-
-  // Helper: hand-drawn checkbox + text
-  const drawCheckItem = (x: number, y: number, text: string, size = 25) => {
-    ctx.save();
-    ctx.strokeStyle = '#18181b';
-    ctx.lineWidth = 2.1;
-    ctx.strokeRect(x, y - 16, 15, 15);
-    ctx.fillStyle = '#18181b';
-    ctx.font = `600 ${size}px "Caveat", cursive`;
-    ctx.textAlign = 'left';
-    ctx.fillText(text, x + 24, y);
-    ctx.restore();
-  };
-
-  // Helper: soft pastel highlighter stroke behind headings
-  const drawWash = (x: number, y: number, w: number, h: number, color: string) => {
-    ctx.save();
-    ctx.fillStyle = color;
-    ctx.beginPath();
-    ctx.roundRect(x, y, w, h, h / 2);
-    ctx.fill();
-    ctx.restore();
-  };
-
-  // Helper: 4-point ink sparkle doodle
-  const drawSparkle = (cx: number, cy: number, r: number) => {
-    ctx.save();
-    ctx.strokeStyle = '#18181b';
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(cx, cy - r);
-    ctx.quadraticCurveTo(cx, cy, cx + r, cy);
-    ctx.quadraticCurveTo(cx, cy, cx, cy + r);
-    ctx.quadraticCurveTo(cx, cy, cx - r, cy);
-    ctx.quadraticCurveTo(cx, cy, cx, cy - r);
-    ctx.stroke();
-    ctx.restore();
-  };
-
-  // 2. LEFT COLUMN: Taped Polaroid Frame (same left placement!)
-  const polCx = 186;
-  const polCy = 204;
-  const polRot = -0.045;
-  const polW = 248;
-  const polH = 298;
-  const phW = 216;
-  const phH = 224;
-
-  const drawPolaroidFrame = (img?: HTMLImageElement) => {
-    ctx.save();
-    ctx.translate(polCx, polCy);
-    ctx.rotate(polRot);
-
-    // Polaroid drop shadow + white cardstock
-    ctx.shadowColor = 'rgba(0,0,0,0.22)';
-    ctx.shadowBlur = 16;
-    ctx.shadowOffsetY = 6;
-    ctx.fillStyle = '#ffffff';
-    ctx.fillRect(-polW / 2, -polH / 2, polW, polH);
-    ctx.shadowColor = 'transparent';
-
-    // Photo window
-    const px = -phW / 2;
-    const py = -polH / 2 + 16;
-    ctx.fillStyle = '#1e1e22';
-    ctx.fillRect(px, py, phW, phH);
-
-    if (img && img.naturalWidth > 0) {
-      ctx.save();
-      ctx.beginPath();
-      ctx.rect(px, py, phW, phH);
-      ctx.clip();
-      const sc = Math.max(phW / img.width, phH / img.height);
-      const dw = img.width * sc;
-      const dh = img.height * sc;
-      ctx.drawImage(img, px + (phW - dw) / 2, py + (phH - dh) / 2, dw, dh);
-      ctx.restore();
+    for (let i = 0; i < 4200; i++) {
+      ctx.fillStyle = i % 2 === 0 ? 'rgba(24,24,27,0.022)' : 'rgba(255,255,255,0.06)';
+      ctx.fillRect((i * 193) % W, (i * 311) % H, (i % 2) + 1, 1.5);
     }
 
-    // Handwritten caption + underline
-    ctx.fillStyle = '#141316';
-    ctx.font = '700 30px "Caveat", cursive';
-    ctx.textAlign = 'center';
-    ctx.fillText('@katto.jsx · ENFJ', 0, polH / 2 - 19);
+    // Clean classic double border (outer slate + inner crisp black)
+    ctx.strokeStyle = '#94a3b8';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(22, 22, W - 44, H - 44);
+
     ctx.strokeStyle = '#18181b';
+    ctx.lineWidth = 2.4;
+    ctx.strokeRect(36, 36, W - 72, H - 72);
+
+    // 2. LEFT COLUMN: Yellow starburst accent + Rounded-Square Portrait + "@katto.jsx · ENFJ"
+    const photoX = 76;
+    const photoY = 78;
+    const photoW = 296;
+    const photoH = 382;
+    const photoR = 26;
+
+    // Yellow 5-point starburst behind top-left corner of portrait
+    ctx.save();
+    ctx.translate(photoX + 4, photoY + 12);
+    ctx.rotate(-0.22);
+    ctx.fillStyle = '#fde047';
+    ctx.beginPath();
+    const spikes = 5;
+    const outerR = 46;
+    const innerR = 17;
+    for (let i = 0; i < spikes * 2; i++) {
+      const r = i % 2 === 0 ? outerR : innerR;
+      const a = (i * Math.PI) / spikes - Math.PI / 2;
+      const sx = Math.cos(a) * r;
+      const sy = Math.sin(a) * r;
+      if (i === 0) ctx.moveTo(sx, sy);
+      else ctx.lineTo(sx, sy);
+    }
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.roundRect(photoX, photoY, photoW, photoH, photoR);
+    ctx.fillStyle = '#e5e7eb';
+    ctx.fill();
+    ctx.clip();
+
+    if (loadedPortrait && loadedPortrait.naturalWidth > 0) {
+      const sc = Math.max(photoW / loadedPortrait.width, photoH / loadedPortrait.height);
+      const dw = loadedPortrait.width * sc;
+      const dh = loadedPortrait.height * sc;
+      ctx.drawImage(
+        loadedPortrait,
+        photoX + (photoW - dw) / 2,
+        photoY + (photoH - dh) / 2,
+        dw,
+        dh
+      );
+    }
+    ctx.restore();
+
+    // Subtle crisp frame stroke
+    ctx.save();
+    ctx.strokeStyle = 'rgba(148, 163, 184, 0.55)';
     ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.moveTo(-84, polH / 2 - 12);
-    ctx.lineTo(84, polH / 2 - 13);
+    ctx.roundRect(photoX, photoY, photoW, photoH, photoR);
     ctx.stroke();
-
-    // Cute translucent blue washi tape across top of Polaroid!
-    ctx.save();
-    ctx.translate(0, -polH / 2 - 2);
-    ctx.rotate(0.05);
-    ctx.fillStyle = 'rgba(130, 168, 220, 0.78)';
-    ctx.fillRect(-48, -14, 96, 26);
     ctx.restore();
 
-    ctx.restore();
-  };
-
-  drawPolaroidFrame();
-  drawSparkle(48, 86, 10);
-  drawSparkle(322, 342, 9);
-
-  // 3. RIGHT COLUMN TOP: "hi, i'm Catherine!" + ink rays + </> laptop & cursor doodle
-  const rx = 354;
-  ctx.fillStyle = '#141316';
-  ctx.font = '700 66px "Caveat", cursive';
-  ctx.textAlign = 'left';
-  ctx.fillText("hi, i'm Catherine!", rx, 84);
-
-  // Bold hand-drawn underline
-  ctx.strokeStyle = '#18181b';
-  ctx.lineWidth = 3;
-  ctx.beginPath();
-  ctx.moveTo(rx + 2, 96);
-  ctx.quadraticCurveTo(rx + 215, 92, rx + 432, 96);
-  ctx.stroke();
-
-  // 3 ink spark rays beside "!"
-  ctx.lineWidth = 3.2;
-  ctx.lineCap = 'round';
-  ctx.beginPath();
-  ctx.moveTo(rx + 420, 44); ctx.lineTo(rx + 434, 30);
-  ctx.moveTo(rx + 428, 60); ctx.lineTo(rx + 446, 54);
-  ctx.moveTo(rx + 424, 74); ctx.lineTo(rx + 438, 82);
-  ctx.stroke();
-
-  // Cute hand-drawn </> laptop doodle top-right!
-  ctx.save();
-  ctx.translate(868, 56);
-  ctx.rotate(-0.12);
-  ctx.strokeStyle = '#18181b';
-  ctx.lineWidth = 2.6;
-  ctx.fillStyle = '#ffffff';
-  ctx.beginPath();
-  ctx.roundRect(-34, -24, 68, 44, 5);
-  ctx.fill();
-  ctx.stroke();
-  ctx.fillStyle = '#18181b';
-  ctx.font = '700 22px "JetBrains Mono", monospace';
-  ctx.textAlign = 'center';
-  ctx.fillText('</>', 0, 5);
-  // Keyboard base
-  ctx.beginPath();
-  ctx.moveTo(-42, 22);
-  ctx.lineTo(42, 22);
-  ctx.lineTo(50, 34);
-  ctx.lineTo(-50, 34);
-  ctx.closePath();
-  ctx.fillStyle = '#e5e7eb';
-  ctx.fill();
-  ctx.stroke();
-  ctx.restore();
-
-  // Tiny cursor arrow doodle below laptop
-  ctx.save();
-  ctx.translate(950, 102);
-  ctx.fillStyle = '#ffffff';
-  ctx.strokeStyle = '#18181b';
-  ctx.lineWidth = 2.4;
-  ctx.beginPath();
-  ctx.moveTo(0, 0);
-  ctx.lineTo(4, 22);
-  ctx.lineTo(10, 16);
-  ctx.lineTo(20, 14);
-  ctx.closePath();
-  ctx.fill();
-  ctx.stroke();
-  ctx.restore();
-  drawSparkle(980, 40, 10);
-
-  // 4. Catherine's updated bio split into 3 clean, scannable blocks with gentle separators (low cognitive load!)
-  const drawBioSeparator = (y: number) => {
+    // Caption below portrait in expressive cobalt marker handwriting
     ctx.save();
-    ctx.strokeStyle = 'rgba(24, 24, 27, 0.22)';
-    ctx.lineWidth = 1.6;
-    ctx.setLineDash([6, 8]);
+    ctx.fillStyle = '#1e32e8';
+    ctx.font = '400 30px "Sedgwick Ave", "Caveat", cursive';
+    ctx.textAlign = 'center';
+    ctx.fillText('@katto.jsx  ·  ENFJ', photoX + photoW / 2, 504);
+    ctx.restore();
+
+    // 3. RIGHT COLUMN: Expressive Cobalt-Blue Brush-Marker Heading + Crisp Editorial Grotesk Bio
+    const rx = 414;
+    const maxBioW = 544;
+
+    // Tiny uppercase mono eyebrow (like "WHO WE VIBE WITH")
+    ctx.save();
+    ctx.fillStyle = '#52525b';
+    ctx.font = '700 13px "JetBrains Mono", monospace';
+    ctx.textAlign = 'left';
+    ctx.fillText('ABOUT  //  DAVAO CITY, PH', rx + 2, 76);
+    ctx.restore();
+
+    // Bold expressive cobalt-blue brush-marker handwriting ("hi, i'm Catherine!")
+    ctx.save();
+    ctx.translate(rx, 134);
+    ctx.rotate(-0.024);
+    ctx.fillStyle = '#1e32e8';
+    ctx.font = '400 62px "Sedgwick Ave", "Caveat", cursive';
+    ctx.textAlign = 'left';
+    ctx.fillText("hi, i'm Catherine!", 0, 0);
+    ctx.restore();
+
+    // Subtle hand-swept cobalt accent underline
+    ctx.save();
+    ctx.strokeStyle = 'rgba(30, 50, 232, 0.28)';
+    ctx.lineWidth = 3.2;
+    ctx.lineCap = 'round';
     ctx.beginPath();
-    ctx.moveTo(rx + 6, y);
-    ctx.lineTo(rx + 460, y);
+    ctx.moveTo(rx + 2, 146);
+    ctx.quadraticCurveTo(rx + 225, 139, rx + 468, 142);
     ctx.stroke();
     ctx.restore();
+
+    // Helper: word-wrap cleanly inside maxBioW so nothing ever clips the inner border
+    const wrapText = (text: string, maxW: number): string[] => {
+      const words = text.split(' ');
+      const out: string[] = [];
+      let cur = '';
+      for (const w of words) {
+        const test = cur ? `${cur} ${w}` : w;
+        if (ctx.measureText(test).width > maxW && cur) {
+          out.push(cur);
+          cur = w;
+        } else {
+          cur = test;
+        }
+      }
+      if (cur) out.push(cur);
+      return out;
+    };
+
+    const drawBioSeparator = (y: number) => {
+      ctx.save();
+      ctx.strokeStyle = 'rgba(24, 24, 27, 0.16)';
+      ctx.lineWidth = 1.4;
+      ctx.setLineDash([5, 7]);
+      ctx.beginPath();
+      ctx.moveTo(rx + 2, y);
+      ctx.lineTo(rx + maxBioW - 14, y);
+      ctx.stroke();
+      ctx.restore();
+    };
+
+    const paragraphs = [
+      'i study information technology at HCDC, and i like the whole process of turning ideas into something real, from planning how things should work to writing code and designing how they look.',
+      'alongside being a student, i work as a freelance developer and applied engineer, building web applications and AI-powered systems with the help of AI-assisted coding, while also creating visual identities, interfaces, and graphic designs.',
+      'i enjoy working across both the technical and creative sides of a project, figuring out how things work, and making products people can actually use.',
+    ];
+
+    // Crisp editorial grotesk body (matching reference pairing!)
+    ctx.fillStyle = '#18181b';
+    ctx.font = '600 18.5px "Manrope", sans-serif';
+    ctx.textAlign = 'left';
+
+    let cursorY = 184;
+    const lineH = 25;
+    paragraphs.forEach((para, pIdx) => {
+      const wrapped = wrapText(para, maxBioW);
+      wrapped.forEach((line) => {
+        ctx.fillText(line, rx, cursorY);
+        cursorY += lineH;
+      });
+      if (pIdx < paragraphs.length - 1) {
+        drawBioSeparator(cursorY - 7);
+        cursorY += 16;
+      }
+    });
+
+    // 4. Compact "when i'm not coding..." strip (ONLY 3 items — "i watch anime" removed!)
+    const offY = Math.max(cursorY + 14, 494);
+    ctx.save();
+    ctx.fillStyle = 'rgba(30, 50, 232, 0.10)';
+    ctx.beginPath();
+    ctx.roundRect(rx - 4, offY - 22, 238, 28, 14);
+    ctx.fill();
+    ctx.fillStyle = '#1e32e8';
+    ctx.font = '400 24px "Sedgwick Ave", "Caveat", cursive';
+    ctx.fillText("when i'm not coding...", rx + 8, offY);
+
+    const hobbies = ['i design jerseys', 'i listen to music', 'i dance'];
+    let hx = rx + 2;
+    const hy = offY + 32;
+    ctx.font = '600 17px "Manrope", sans-serif';
+    hobbies.forEach((label) => {
+      ctx.strokeStyle = '#1e32e8';
+      ctx.lineWidth = 1.9;
+      ctx.strokeRect(hx, hy - 13, 12, 12);
+      ctx.fillStyle = '#18181b';
+      ctx.fillText(label, hx + 19, hy);
+      hx += ctx.measureText(label).width + 42;
+    });
+    ctx.restore();
+
+    // 5. Clickable buttons at bottom — matched cleanly by BIO_LINK_REGIONS!
+    ctx.save();
+    // Red button: see my full portfolio -> (x: 76..372, y: 582..636)
+    ctx.fillStyle = 'rgba(239, 68, 68, 0.06)';
+    ctx.beginPath();
+    ctx.roundRect(76, 582, 296, 54, 12);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(239, 68, 68, 0.55)';
+    ctx.lineWidth = 2.2;
+    ctx.stroke();
+
+    // Blue button: résumé -> (x: 392..578, y: 582..636)
+    ctx.fillStyle = 'rgba(30, 50, 232, 0.07)';
+    ctx.beginPath();
+    ctx.roundRect(392, 582, 186, 54, 12);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(30, 50, 232, 0.62)';
+    ctx.lineWidth = 2.2;
+    ctx.stroke();
+
+    ctx.fillStyle = '#141316';
+    ctx.font = '400 27px "Sedgwick Ave", "Caveat", cursive';
+    ctx.textAlign = 'center';
+    ctx.fillText('see my full portfolio →', 76 + 148, 618);
+    ctx.fillText('résumé →', 392 + 93, 618);
+
+    ctx.fillStyle = '#1e32e8';
+    ctx.font = '400 22px "Sedgwick Ave", "Caveat", cursive';
+    ctx.textAlign = 'left';
+    ctx.fillText('← (or pick up the flashdrive!)', 594, 617);
+    ctx.restore();
+
+    tex.needsUpdate = true;
   };
 
-  const bioBlocks: { yStart: number; lines: string[] }[] = [
-    {
-      yStart: 138,
-      lines: [
-        'i study information technology at HCDC, and i like the whole',
-        'process of turning ideas into something real — from planning',
-        'how things should work to writing code and designing how they look.',
-      ],
-    },
-    {
-      yStart: 274,
-      lines: [
-        'alongside being a student, i work as a freelance developer and',
-        'applied engineer, building web applications and AI-powered',
-        'systems with the help of AI-assisted coding, while also creating',
-        'visual identities, interfaces, and graphic designs.',
-      ],
-    },
-    {
-      yStart: 438,
-      lines: [
-        'i enjoy working across both the technical and creative sides',
-        'of a project, figuring out how things work, and making',
-        'products people can actually use.',
-      ],
-    },
-  ];
+  renderBioCard();
 
-  ctx.fillStyle = '#18181b';
-  ctx.font = '600 26.5px "Caveat", cursive';
-  ctx.textAlign = 'left';
-  bioBlocks.forEach((blk, idx) => {
-    blk.lines.forEach((line, i) => {
-      ctx.fillText(line, rx, blk.yStart + i * 31);
-    });
-    if (idx === 0) drawBioSeparator(234);
-    if (idx === 1) drawBioSeparator(398);
-  });
+  // Re-render once Google Fonts finish loading so "Sedgwick Ave" & "Manrope" are guaranteed crisp!
+  if (typeof document !== 'undefined' && document.fonts) {
+    document.fonts.ready.then(() => renderBioCard());
+  }
 
-  // 5. BOTTOM-LEFT (under Polaroid): "when i'm not coding..." (pink highlighter wash, "i dance")
-  const wx = 56;
-  drawWash(wx - 6, 404, 266, 32, 'rgba(244, 164, 172, 0.52)');
-  ctx.fillStyle = '#141316';
-  ctx.font = '700 31px "Caveat", cursive';
-  ctx.fillText("when i'm not coding...", wx + 6, 429);
-  drawCheckItem(wx + 8, 468, 'i design jerseys', 26);
-  drawCheckItem(wx + 8, 500, 'i watch anime', 26);
-  drawCheckItem(wx + 8, 532, 'i listen to music', 26);
-  drawCheckItem(wx + 8, 564, 'i dance', 26);
-
-  // Cute tiny sleeping cat doodle bottom-right!
-  ctx.save();
-  ctx.translate(946, 656);
-  ctx.fillStyle = '#ffffff';
-  ctx.strokeStyle = '#18181b';
-  ctx.lineWidth = 2.4;
-  // Cat head + ears
-  ctx.beginPath();
-  ctx.ellipse(0, 0, 32, 22, 0, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.stroke();
-  ctx.beginPath();
-  ctx.moveTo(-24, -14); ctx.lineTo(-28, -32); ctx.lineTo(-10, -20);
-  ctx.moveTo(24, -14); ctx.lineTo(28, -32); ctx.lineTo(10, -20);
-  ctx.fill();
-  ctx.stroke();
-  // Sleeping closed eyes + tiny "w" mouth
-  ctx.beginPath();
-  ctx.arc(-11, -2, 5, 0, Math.PI);
-  ctx.moveTo(16, -2);
-  ctx.arc(11, -2, 5, 0, Math.PI);
-  ctx.stroke();
-  ctx.fillStyle = '#fca5a5';
-  ctx.beginPath();
-  ctx.arc(-19, 6, 4, 0, Math.PI * 2);
-  ctx.arc(19, 6, 4, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.restore();
-
-  // 7. Clickable buttons at bottom-left — matched cleanly by BIO_LINK_REGIONS!
-  ctx.save();
-  // Red button: see my full portfolio -> (x: 48..328, y: 632..678)
-  ctx.fillStyle = 'rgba(220, 38, 38, 0.12)';
-  ctx.beginPath();
-  ctx.roundRect(48, 632, 280, 46, 10);
-  ctx.fill();
-  ctx.strokeStyle = 'rgba(220, 38, 38, 0.65)';
-  ctx.lineWidth = 2.2;
-  ctx.stroke();
-
-  // Blue button: résumé -> (x: 344..496, y: 632..678)
-  ctx.fillStyle = 'rgba(37, 99, 235, 0.10)';
-  ctx.beginPath();
-  ctx.roundRect(344, 632, 152, 46, 10);
-  ctx.fill();
-  ctx.strokeStyle = 'rgba(37, 99, 235, 0.65)';
-  ctx.lineWidth = 2.2;
-  ctx.stroke();
-
-  ctx.fillStyle = '#141316';
-  ctx.font = '700 30px "Caveat", cursive';
-  ctx.textAlign = 'center';
-  ctx.fillText('see my full portfolio →', 48 + 140, 665);
-  ctx.fillText('résumé →', 344 + 76, 665);
-
-  ctx.fillStyle = 'rgba(37, 99, 235, 0.85)';
-  ctx.font = '600 24px "Caveat", cursive';
-  ctx.textAlign = 'left';
-  ctx.fillText('← (or pick up the flashdrive!)', 508, 663);
-  ctx.restore();
-
-  const tex = toTexture(c);
   const img = new Image();
   img.crossOrigin = 'anonymous';
   img.onload = () => {
-    drawPolaroidFrame(img);
-    tex.needsUpdate = true;
+    loadedPortrait = img;
+    renderBioCard();
   };
   img.src = '/profile-day.webp';
 
@@ -2303,8 +2220,8 @@ export const PHONE_NOTIF_REGIONS: ClickableRegion[] = [
 ];
 
 export const BIO_LINK_REGIONS: ClickableRegion[] = [
-  { uMin: 0.04, uMax: 0.33, vMin: 0.05, vMax: 0.13, label: 'Full Portfolio', href: 'https://kattojsx.vercel.app' },
-  { uMin: 0.33, uMax: 0.49, vMin: 0.05, vMax: 0.13, label: 'Résumé', action: 'resume' },
+  { uMin: 0.068, uMax: 0.370, vMin: 0.108, vMax: 0.200, label: 'Full Portfolio', href: 'https://kattojsx.vercel.app' },
+  { uMin: 0.376, uMax: 0.572, vMin: 0.108, vMax: 0.200, label: 'Résumé', action: 'resume' },
 ];
 
 /** Laptop screen UI — 4 clickable projects directly on the 3D screen */
